@@ -781,7 +781,7 @@
     <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · אחורה + 👁 סופי</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · גודל פרופורציונלי תמיד</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחתימה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
@@ -976,7 +976,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">הקובץ מעובד במכשיר ולא נשלח לשרת</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · אחורה + 👁 סופי</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · גודל פרופורציונלי תמיד</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1269,23 +1269,39 @@ function displaySample(f){
   return s;
 }
 const measureCtx=document.createElement("canvas").getContext("2d");
-/* exact size the text will get in the final PDF: the preparer's size,
-   shrunk only as much as needed so it never leaves the frame */
+/* exact size the text will get in the final PDF — and the size it
+   shows at in every preview, always, with no click / hold / refresh
+   needed to reveal it. The size is DERIVED FROM THE FRAME at draw
+   time (72% of its height, capped only so the text fits its width),
+   never taken from a stale stored fontSize: a field created with a
+   small stored size inside a big frame used to draw tiny digits in
+   the corner, and only dragging its corner handle (which rewrote
+   fontSize from the frame height) revealed the real look. Now the
+   first paint is already the final look, at any zoom, because the
+   frame and the text scale by the same page scale. Every surface
+   calls this one function — editor fields, fill sheet, signer-card
+   stage, 👁 final, final-approval screen and the exported PDF —
+   so they can never disagree. */
 function fitFontSize(f,text){
   ensureStyle(f);
   /* a size the user chose with − / + is the size that shows, in the
      live preview and in the final PDF alike — the frame follows it
      (fitFrameToFont), it never silently shrinks the datum back */
   if(f.sizeSet) return f.fontSize;
-  /* untouched datum: never taller than the frame, never wider */
-  let size=Math.min(f.fontSize, Math.max(6,f.h*0.82));
-  const avail=Math.max(10,f.w-10);
-  while(size>6){
-    measureCtx.font=(f.bold?800:600)+" "+size+"px "+FONT_STACK[f.font];
-    if(measureCtx.measureText(text||"").width<=avail) break;
-    size-=0.5;
-  }
-  return size;
+  const byHeight=Math.max(6,f.h*0.72);
+  const byWidth=widthFitSize(f,text||"");
+  return Math.max(6,Math.min(byHeight,byWidth));
+}
+/* the webfont can land after the first paint; measuring / drawing
+   with the fallback font first must not freeze a wrong size on
+   screen — repaint everything once the real font is in */
+if(document.fonts&&document.fonts.ready){
+  document.fonts.ready.then(()=>{
+    if(typeof renderFields==="function"&&pages.length) renderFields();
+    const cur=typeof signQueue!=="undefined"?signQueue[signIndex]:null;
+    if(cur&&$("#docStage")&&$("#signMode").classList.contains("on"))
+      layoutStage(cur,false);
+  }).catch(()=>{});
 }
 /* ---- size control while filling (both fill screens) ----
    Drag the datum itself on the form to place it, drag its corner
@@ -1297,7 +1313,10 @@ function sizeReadout(f){
   ensureStyle(f);
   if(f.type==="signature"||f.type==="check")
     return Math.round(f.w)+"×"+Math.round(f.h);
-  return "גודל "+f.fontSize;
+  /* the readout is the size actually on screen (fitFontSize), never
+     a stored number the drawing no longer uses */
+  const txt=f.value?fieldValueText(f):displaySample(f);
+  return "גודל "+Math.round(fitFontSize(f,txt));
 }
 /* the datum starts sized to its line: a 34pt-high blank gets ~21pt
    digits, never tiny 12pt digits lost inside a wide frame. Applied
@@ -1310,21 +1329,38 @@ function widthFitSize(f,text){
   const w100=measureCtx.measureText(text||"").width;
   return w100>0?Math.floor(100*avail/w100):72;
 }
-function autoFitFont(f){
+function autoFitFont(f,hugFrame){
   ensureStyle(f);
-  if((f.type!=="text"&&f.type!=="date")||f.sizeSet) return f;
+  if(f.type!=="text"&&f.type!=="date") return f;
+  const txt=f.value?fieldValueText(f):displaySample(f);
+  if(f.sizeSet){
+    /* a hand-chosen size is respected — unless it is plainly stale:
+       tiny digits lost in a much taller frame that has room for far
+       bigger text (the exact state the user photographed). An
+       intentional shrink hugs the frame, so it never looks like
+       this; a stale one is repaired back to proportional. */
+    if(f.fontSize>=f.h*0.42||widthFitSize(f,txt)<=f.fontSize*1.4) return f;
+    f.sizeSet=false;
+  }
   /* the datum fills its frame: sized to the frame height, capped
      only by the real text width — so the digits sit big on the
      line, centred in the frame, and the size readout is exactly
      the size on screen (never tiny digits in a huge frame) */
-  const txt=f.value?fieldValueText(f):displaySample(f);
   f.fontSize=clamp(Math.min(autoFontTarget(f),widthFitSize(f,txt)),10,34);
-  /* frame hugs the datum, bottom staying on the printed line */
-  const wantH=clamp(Math.round(f.fontSize*1.45),20,60);
-  if(f.h>wantH+4||f.h<f.fontSize*1.25){
-    const bottom=f.y+f.h;
-    f.h=wantH; f.y=Math.max(0,bottom-f.h);
+  /* frame hugs the datum, bottom staying on the printed line —
+     but not on every keystroke (hugFrame===false while typing):
+     the frame the user placed stays put, only the text re-fits
+     inside it, so deleting characters grows it back exactly */
+  if(hugFrame!==false){
+    const wantH=clamp(Math.round(f.fontSize*1.45),20,60);
+    if(f.h>wantH+4||f.h<f.fontSize*1.25){
+      const bottom=f.y+f.h;
+      f.h=wantH; f.y=Math.max(0,bottom-f.h);
+    }
   }
+  /* stored size = the size fitFontSize will actually draw, so the
+     readout, the slider and − / + all start from the real look */
+  f.fontSize=clamp(Math.round(fitFontSize(f,txt)),6,72);
   return f;
 }
 /* grow the frame only as much as the bigger datum needs, keeping
@@ -1356,7 +1392,9 @@ function growField(f,dir){
      size, so one tap fixes tiny digits. The frame only follows
      when the bigger datum needs the room; shrinking leaves the
      frame (the printed blank) exactly where it was. */
-  const base=f.fontSize;
+  /* start from the size on screen, not a stale stored one —
+     otherwise the first + tap could visibly shrink the datum */
+  const base=fitFontSize(f,f.value?fieldValueText(f):displaySample(f));
   const step=Math.max(3,Math.round(base*0.18));
   f.fontSize=clamp(base+(dir>0?step:-step),6,72);
   if(dir>0) fitFrameToFont(f);
@@ -1586,6 +1624,10 @@ async function loadPdf(bytes, name, opts){
   hideSmartBanner(); hideQuiz(); hideReviewBar();
   history=[]; hIndex=-1; commitHistory();
   await buildPages();
+  /* values that arrive already filled (the other side's file, a
+     resumed draft) are re-fitted to their frames on load, so the
+     first paint already shows the final proportional size */
+  fields.forEach(f=>{ if(f.value) autoFitFont(f); });
   $("#empty").style.display="none";
   $("#toolbar").classList.add("on");
   $("#workspace").classList.add("on");
@@ -3194,8 +3236,9 @@ function updateProps(){
   if(isText){
     setVal($("#propFormat"),f.format);
     $("#propFormat").disabled = f.type==="date";
-    setVal($("#propFontSizeRange"),Math.min(40,f.fontSize));
-    setVal($("#propFontSize"),f.fontSize);
+    const shownSize=Math.round(fitFontSize(f,f.value?fieldValueText(f):displaySample(f)));
+    setVal($("#propFontSizeRange"),Math.min(40,shownSize));
+    setVal($("#propFontSize"),shownSize);
     setVal($("#propFont"),f.font);
     setVal($("#propAlign"),f.align);
     setVal($("#propMax"),f.maxLength||"");
@@ -3234,7 +3277,7 @@ function renderPropPreview(f){
   let note="ככה זה ייראה במסמך הסופי";
   if(f.type!=="check"){
     note+=" · גודל כתב "+(Math.round(fit*10)/10)+"pt";
-    if(fit<f.fontSize) note+=" (הוקטן אוטומטית כדי להיכנס למסגרת)";
+    if(!f.sizeSet&&fit<f.h*0.72-0.5) note+=" (מותאם לרוחב המסגרת)";
     if(f.maxLength) note+=" · עד "+f.maxLength+(f.format==="number"?" ספרות":" תווים");
     if(!f.value) note+=" · הדוגמה לא תופיע במסמך";
   }
@@ -3571,6 +3614,10 @@ function renderFillSheet(){
         f.value=v.trim()?{text:v}:null;
       }
       clearConfirmed(f.signer);
+      /* every keystroke: the datum re-fits its frame immediately,
+         so what is on the form while typing is the final size */
+      autoFitFont(f,false);
+      const ro=$("#fillSize"); if(ro) ro.textContent=sizeReadout(f);
       renderFields(); refreshSignerUI(); updateHint(); updateFillProgress();
     });
     inp.addEventListener("change",()=>commitHistory());
@@ -3859,8 +3906,12 @@ $("#zoomOut").addEventListener("click",()=>setZoom(zoom/1.3));
 let resizeTimer;
 window.addEventListener("resize",()=>{
   if(!pdfDoc) return;
+  /* frames and text re-scale together immediately (layoutPages
+     re-renders every field at the new page scale); only the sharp
+     canvas re-render waits for the resize to settle */
+  layoutPages();
   clearTimeout(resizeTimer);
-  resizeTimer=setTimeout(()=>{ layoutPages(); pages.forEach(p=>p.renderedAt=0); observePages(); },200);
+  resizeTimer=setTimeout(()=>{ pages.forEach(p=>p.renderedAt=0); observePages(); },200);
 });
 document.addEventListener("keydown",e=>{
   const tag=(document.activeElement||{}).tagName;
@@ -4283,6 +4334,9 @@ async function renderCard(){
         f.value=v.trim()?{text:v}:null;
       }
       clearConfirmed(f.signer);
+      /* every keystroke: re-fit to the frame before repainting, so
+         the stage always shows the final proportional size */
+      autoFitFont(f,false);
       updateStageCur(f);
     };
     inp.addEventListener("input",upd); upd();
