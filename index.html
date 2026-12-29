@@ -46,8 +46,14 @@
     border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:40px}
   input:focus,select:focus,textarea:focus{outline:2px solid #2563eb;outline-offset:1px}
 
-  header{position:sticky;top:0;z-index:40;background:var(--panel);border-bottom:1px solid var(--line);
+  /* sticky on BOTH axes (inset-inline-start = right in RTL): the
+     document pans sideways under a centred field, the toolbar must
+     stay pinned to the screen, never slide off with the page */
+  header{position:sticky;top:0;inset-inline-start:0;width:100vw;z-index:40;background:var(--panel);border-bottom:1px solid var(--line);
     padding:5px 10px;display:none;flex-direction:column;gap:5px}
+  /* with a document open the body is as wide as the panning canvas
+     (page + room around it); on the home screen it is a normal page */
+  body.hasDoc:not(.appHome){width:max-content;min-width:100%}
   /* while filling, the document IS the screen: no toolbar at all,
      only the slim panel below the form (⋯ holds send / preview) */
   body.fillMode header{display:none!important}
@@ -257,9 +263,15 @@
 
   /* the page runs edge to edge — every pixel that is not a control
      belongs to the document the user is working on */
-  #workspace{padding:20px 0 calc(120px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  /* room around the page on every side: the selected field must be
+     able to sit at the exact centre of the screen even when it is
+     in a corner of the page, so the page needs somewhere to pan to.
+     Without this room an RTL page wider than the screen cannot be
+     scrolled to its right side at all — the field leaves the screen
+     and the result is invisible. */
+  #workspace{padding:56vh 52vw calc(82vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:56dvh 52vw calc(82dvh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     display:none;flex-direction:column;align-items:center;gap:26px}
-  body.fillMode #workspace{padding-top:6px}
   #workspace.on{display:flex}
   .pageWrap{position:relative;background:#fff;box-shadow:var(--shadow);border-radius:3px;flex:none}
   /* PDF canvases must stay LTR even though the page is RTL: pdf.js draws
@@ -419,7 +431,6 @@
     box-shadow:0 3px 12px rgba(37,99,235,.55)}
   body.fillMode #dock{display:none}
   body.fillMode .fieldX,body.fillMode .fieldDup,body.fillMode .field .tag{display:none}
-  body.fillMode #workspace{padding-bottom:calc(280px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   @media (max-width:640px){
     #fillMineBtn,#saveSendBtn,#finalPreviewBtn{min-height:48px;font-size:14.5px;padding:6px 12px}
     #renameSignerBtn{display:none}
@@ -453,7 +464,7 @@
      lives INSIDE its frame on its line at real document scale and
      is dragged / resized by its corner handle right here. */
   .docStage{position:relative;overflow:hidden;
-    background:#fff;flex:1;min-height:200px;
+    background:var(--bg);flex:1;min-height:200px;
     touch-action:pan-y pinch-zoom;cursor:grab}
   .docStageInner{position:absolute;left:0;top:0;transform-origin:0 0;direction:ltr}
   .docStageInner img.pageImg{display:block;direction:ltr;user-select:none;-webkit-user-drag:none}
@@ -605,8 +616,6 @@
     #smartBanner{flex-wrap:wrap;padding:10px 12px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     #smartBanner .txt{flex:1 1 100%;font-size:15px}
     #smartBanner button{flex:1;min-height:50px}
-    #workspace{padding:18px 0 calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    body.fillMode #workspace{padding-top:4px}
     .signInner{padding:12px 10px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .signInner.fillInner{padding:0}
     .card{padding:16px 14px;border-radius:16px}
@@ -781,7 +790,7 @@
     <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · תצוגה סופית תמיד</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · השדה תמיד במרכז</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחתימה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
@@ -976,7 +985,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">הקובץ מעובד במכשיר ולא נשלח לשרת</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · תצוגה סופית תמיד</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · השדה תמיד במרכז</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1308,7 +1317,7 @@ if(document.fonts&&document.fonts.ready){
     if(typeof renderFields==="function"&&pages.length) renderFields();
     const cur=typeof signQueue!=="undefined"?signQueue[signIndex]:null;
     if(cur&&$("#docStage")&&$("#signMode").classList.contains("on"))
-      layoutStage(cur,false);
+      layoutStage(cur,true);
   }).catch(()=>{});
 }
 /* ---- size control while filling (both fill screens) ----
@@ -1643,7 +1652,7 @@ async function loadPdf(bytes, name, opts){
   setTool("select");
   $("#fileInfo").textContent = fileName + " · " + pdfDoc.numPages + " עמודים";
   refreshSignerUI(); renderFields(); updateHint();
-  window.scrollTo(0,0);
+  scrollPageTop();
   if(!fields.length && !opts.goSign){
     /* fresh document to prepare: 2–3 quick questions that save editing,
        while detection already runs in the background */
@@ -2663,37 +2672,91 @@ function selectField(id){
   renderFields();
   if(id!=null) ensureFieldVisible(getField(id));
 }
-/* the selected field must never hide behind the header, the dock or the
-   mini-bar: scroll just enough to bring it into the visible band */
+/* ===== the selected / current field lives at the centre =====
+   Selecting a field, moving to the next/back field, placing,
+   duplicating, resizing or nudging all pan the page so the field
+   sits at the exact centre of the free screen band (below the
+   toolbar, above the dock / mini-bar / editor sheet / fill panel).
+   While dragging, the page pans with the field (follow-cam): the
+   field stays centred and can never leave the screen, so the
+   result is always visible; holding the finger near a screen edge
+   keeps panning, so a field can be dragged to any corner. The
+   workspace carries room around the page (see #workspace padding)
+   so even a corner field can reach the centre. */
+function visibleBand(){
+  const tb=$("#toolbar");
+  const top=tb?tb.offsetHeight:0;
+  let bottomObs=0;
+  const sheet=$("#fillSheet");
+  if(fillOpen&&sheet&&sheet.classList.contains("on")) bottomObs=Math.max(bottomObs,sheet.offsetHeight);
+  const props=$("#propsBar");
+  if(props&&props.classList.contains("on")) bottomObs=Math.max(bottomObs,props.offsetHeight);
+  const quiz=$("#quiz");
+  if(quiz&&quiz.classList.contains("on")) bottomObs=Math.max(bottomObs,quiz.offsetHeight);
+  const dock=$("#dock");
+  if(dock&&dock.offsetHeight){
+    let d=dock.offsetHeight;
+    const mini=$("#miniBar");
+    if(mini&&mini.classList.contains("on")) d+=mini.offsetHeight+14;
+    bottomObs=Math.max(bottomObs,d);
+  }
+  const bottom=Math.max(top+80,window.innerHeight-bottomObs);
+  return {left:0,right:window.innerWidth,top:top,bottom:bottom,
+          cx:window.innerWidth/2,cy:(top+bottom)/2};
+}
+function centerFieldNow(f,el){
+  if(!f||finalPreview) return;
+  el=el||document.querySelector('.field[data-id="'+f.id+'"]');
+  if(!el) return;
+  const r=el.getBoundingClientRect(), band=visibleBand();
+  const dx=(r.left+r.width/2)-band.cx, dy=(r.top+r.height/2)-band.cy;
+  if(Math.abs(dx)>0.5||Math.abs(dy)>0.5) window.scrollBy(dx,dy);
+}
 function ensureFieldVisible(f){
   if(!f) return;
   requestAnimationFrame(()=>{
-    const el=document.querySelector('.field[data-id="'+f.id+'"]');
-    if(!el) return;
-    const r=el.getBoundingClientRect();
-    if(fillOpen){
-      /* close zoom: the current line sits centred in the free
-         screen above the panel. scrollIntoView handles the
-         over-wide page in RTL and LTR alike; then a plain
-         vertical shift lifts it clear of the panel. */
-      el.scrollIntoView({block:"center",inline:"center",behavior:"auto"});
-      const sheetH=$("#fillSheet").offsetHeight||170;
-      const r2=el.getBoundingClientRect();
-      const dy=(r2.top+r2.height/2)-(window.innerHeight-sheetH)/2;
-      if(Math.abs(dy)>2) window.scrollBy({top:dy,behavior:"auto"});
-      return;
-    }
-    const top=($("#toolbar").offsetHeight||0)+12;
-    const bottomPad=propsExpanded?window.innerHeight*0.58:140;
-    const bottom=window.innerHeight-bottomPad;
-    if(r.left<6||r.right>window.innerWidth-6)
-      el.scrollIntoView({block:"nearest",inline:"center",behavior:"auto"});
-    const r2=el.getBoundingClientRect();
-    let dy=0;
-    if(r2.top<top) dy=r2.top-top-8;
-    else if(r2.bottom>bottom) dy=r2.bottom-bottom+8;
-    if(dy) window.scrollBy({top:dy,behavior:"smooth"});
+    if(finalPreview){ scrollPageTop(); return; }
+    centerFieldNow(f);
   });
+}
+/* whole-page view (final look / fresh document): page top under the
+   toolbar, centred sideways when it fits, right edge aligned when
+   zoomed wider than the screen (Hebrew reading start) */
+function scrollPageTop(){
+  const p=pages[0]; if(!p||!p.wrap) return;
+  const r=p.wrap.getBoundingClientRect();
+  const tb=$("#toolbar"), head=tb?tb.offsetHeight:0;
+  const dx=r.width>=window.innerWidth ? r.right-window.innerWidth
+                                      : r.left-(window.innerWidth-r.width)/2;
+  const dy=r.top-(head+10);
+  if(Math.abs(dx)>0.5||Math.abs(dy)>0.5) window.scrollBy(dx,dy);
+}
+/* edge auto-pan while dragging: pointer held near an edge of the
+   free band keeps the page panning (px/sec, faster nearer the edge),
+   so the centred field can be carried past one finger-travel */
+function edgePanVelocity(e,b){
+  const EDGE=72, MAX=950;
+  let vx=0, vy=0;
+  if(e.clientX<b.left+EDGE) vx=-MAX*Math.min(1,Math.max(0,1-(e.clientX-b.left)/EDGE));
+  else if(e.clientX>b.right-EDGE) vx=MAX*Math.min(1,Math.max(0,1-(b.right-e.clientX)/EDGE));
+  if(e.clientY<b.top+EDGE) vy=-MAX*Math.min(1,Math.max(0,1-(e.clientY-b.top)/EDGE));
+  else if(e.clientY>b.bottom-EDGE) vy=MAX*Math.min(1,Math.max(0,1-(b.bottom-e.clientY)/EDGE));
+  return [vx,vy];
+}
+function startEdgePan(getEvent,getBounds,apply){
+  let raf=0, alive=true, last=performance.now();
+  const tick=t=>{
+    if(!alive) return;
+    const dt=Math.min(50,t-last)/1000; last=t;
+    const e=getEvent();
+    if(e){
+      const v=edgePanVelocity(e,getBounds());
+      if(v[0]||v[1]) apply(v[0]*dt,v[1]*dt,e);
+    }
+    raf=requestAnimationFrame(tick);
+  };
+  raf=requestAnimationFrame(tick);
+  return ()=>{ alive=false; cancelAnimationFrame(raf); };
 }
 function getField(id){ return fields.find(f=>f.id===id); }
 
@@ -2988,7 +3051,8 @@ function onFieldDupPointerDown(ev,f){
   const el2=document.querySelector('.field[data-id="'+c.id+'"]');
   const startX=ev.clientX, startY=ev.clientY;
   const orig={x:f.x,y:f.y};
-  let moved=false;
+  let moved=false, panX=0, panY=0, lastE=null;
+  centerFieldNow(c,el2);   /* the copy is born at screen centre */
   const guides=[];
   const showGuide=(kind,pos)=>{
     let g=guides.find(x=>x.dataset.k===kind);
@@ -2997,7 +3061,8 @@ function onFieldDupPointerDown(ev,f){
   };
   const hideGuides=()=>{ guides.forEach(g=>g.remove()); guides.length=0; };
   function move(e){
-    const dx=(e.clientX-startX)/s, dy=(e.clientY-startY)/s;
+    lastE=e;
+    const dx=(e.clientX-startX+panX)/s, dy=(e.clientY-startY+panY)/s;
     if(Math.hypot(e.clientX-startX,e.clientY-startY)>7) moved=true;
     if(!moved) return;
     const snapped=snapDragPosition(c,
@@ -3007,10 +3072,13 @@ function onFieldDupPointerDown(ev,f){
     if(snapped.gx!=null) showGuide("v",snapped.gx);
     if(snapped.gy!=null) showGuide("h",snapped.gy);
     if(el2){ el2.style.left=(c.x*s)+"px"; el2.style.top=(c.y*s)+"px"; }
-    if(e.clientY<90) window.scrollBy(0,-12);
-    else if(e.clientY>window.innerHeight-170) window.scrollBy(0,12);
+    centerFieldNow(c,el2);   /* page pans with the copy: it stays centred */
   }
+  const stopPan=startEdgePan(()=>lastE,visibleBand,(px,py,e)=>{
+    if(!moved) return; panX+=px; panY+=py; move(e);
+  });
   function up(){
+    stopPan();
     window.removeEventListener("pointermove",move);
     window.removeEventListener("pointerup",up);
     window.removeEventListener("pointercancel",up);
@@ -3049,7 +3117,7 @@ function onPagePointerDown(ev){
   }
   if(ev.pointerType==="mouse") ev.preventDefault();
   const type=activeTool;
-  let rectEl=null, cur=start;
+  let rectEl=null, cur=start, lastE=null;
   function draw(){
     const x=Math.min(start.x,cur.x), y=Math.min(start.y,cur.y);
     const w=Math.abs(cur.x-start.x), h=Math.abs(cur.y-start.y);
@@ -3059,13 +3127,18 @@ function onPagePointerDown(ev){
     rectEl.style.width=(w*s)+"px"; rectEl.style.height=(h*s)+"px";
   }
   function move(e){
+    lastE=e;
     const r=wrap.getBoundingClientRect();
     cur={x:clamp((e.clientX-r.left)/s,0,p.wPt), y:clamp((e.clientY-r.top)/s,0,p.hPt)};
     draw();
-    if(e.clientY<90) window.scrollBy(0,-14);
-    else if(e.clientY>window.innerHeight-170) window.scrollBy(0,14);
   }
+  /* finger held at an edge: the page pans under it, the drawn area
+     keeps growing past the screen instead of stopping at the edge */
+  const stopPan=startEdgePan(()=>lastE,visibleBand,(px,py,e)=>{
+    if(!rectEl) return; window.scrollBy(px,py); move(e);
+  });
   function up(){
+    stopPan();
     window.removeEventListener("pointermove",move);
     window.removeEventListener("pointerup",up);
     window.removeEventListener("pointercancel",cancel);
@@ -3088,6 +3161,7 @@ function onPagePointerDown(ev){
     addField(f);
   }
   function cancel(){
+    stopPan();
     window.removeEventListener("pointermove",move);
     window.removeEventListener("pointerup",up);
     window.removeEventListener("pointercancel",cancel);
@@ -3125,7 +3199,8 @@ function onFieldPointerDown(ev,f,el){
   const el2=document.querySelector('.field[data-id="'+f.id+'"]');
   const startX=ev.clientX, startY=ev.clientY;
   const orig={x:f.x,y:f.y,w:f.w,h:f.h};
-  let moved=false;
+  let moved=false, panX=0, panY=0, lastE=null;
+  centerFieldNow(f,el2);   /* grabbed = centred, before the first move */
   const guides=[];
   function showGuide(kind,pos){
     let g=guides.find(x=>x.dataset.k===kind);
@@ -3134,7 +3209,8 @@ function onFieldPointerDown(ev,f,el){
   }
   function hideGuides(){ guides.forEach(g=>g.remove()); guides.length=0; }
   function move(e){
-    const dx=(e.clientX-startX)/s, dy=(e.clientY-startY)/s;
+    lastE=e;
+    const dx=(e.clientX-startX+panX)/s, dy=(e.clientY-startY+panY)/s;
     if(Math.abs(dx)+Math.abs(dy)>1.5) moved=true;
     hideGuides();
     if(isHandle){
@@ -3154,16 +3230,22 @@ function onFieldPointerDown(ev,f,el){
       f.x=snapped.x; f.y=snapped.y;
       if(snapped.gx!=null) showGuide("v",snapped.gx);
       if(snapped.gy!=null) showGuide("h",snapped.gy);
-      if(e.clientY<90) window.scrollBy(0,-12);
-      else if(e.clientY>window.innerHeight-170) window.scrollBy(0,12);
     }
     if(el2){ el2.style.left=(f.x*s)+"px"; el2.style.top=(f.y*s)+"px";
              el2.style.width=(f.w*s)+"px"; el2.style.height=(f.h*s)+"px";
              const inn=el2.querySelector(".inner");
              if(inn&&(f.type==="text"||f.type==="date"))
                inn.style.fontSize=(fitFontSize(f,f.value?fieldValueText(f):displaySample(f))*s)+"px"; }
+    /* follow-cam: the page pans with the field, so the square stays
+       at screen centre and the result is always in view — dragging
+       to a page corner pans the page, never loses the field */
+    centerFieldNow(f,el2);
   }
+  const stopPan=startEdgePan(()=>lastE,visibleBand,(px,py,e)=>{
+    if(!moved) return; panX+=px; panY+=py; move(e);
+  });
   function up(){
+    stopPan();
     window.removeEventListener("pointermove",move);
     window.removeEventListener("pointerup",up);
     window.removeEventListener("pointercancel",up);
@@ -3179,6 +3261,7 @@ function onFieldPointerDown(ev,f,el){
       /* second tap on the selected field opens the editor sheet */
       propsExpanded=true; renderFields();
     }
+    if(!moved&&!fillOpen) ensureFieldVisible(f);
   }
   window.addEventListener("pointermove",move);
   window.addEventListener("pointerup",up);
@@ -3351,6 +3434,7 @@ $("#sheetCollapse").addEventListener("click",()=>{
 });
 $("#miniLabel").addEventListener("click",()=>{
   propsExpanded=true; renderFields();
+  ensureFieldVisible(getField(selectedId));   /* centre above the sheet */
 });
 $("#miniClose").addEventListener("click",()=>selectField(null));
 $("#miniDel").addEventListener("click",()=>deleteField(selectedId));
@@ -3369,7 +3453,7 @@ document.querySelectorAll("[data-nudge]").forEach(b=>b.addEventListener("click",
   const f=getField(selectedId); if(!f) return;
   const p=pages[f.page-1], d=b.dataset.nudge.split(",").map(Number);
   f.x=clamp(f.x+d[0],0,p.wPt-f.w); f.y=clamp(f.y+d[1],0,p.hPt-f.h);
-  commitHistory(); renderFields();
+  commitHistory(); renderFields(); ensureFieldVisible(f);
 }));
 document.querySelectorAll("[data-resize]").forEach(b=>b.addEventListener("click",()=>{
   const f=getField(selectedId); if(!f) return;
@@ -3380,7 +3464,7 @@ document.querySelectorAll("[data-resize]").forEach(b=>b.addEventListener("click"
   if(d[0]==="h"&&(f.type==="text"||f.type==="date")){
     f.fontSize=clamp(Math.round(f.h*0.75),6,72); f.sizeSet=true;
   }
-  commitHistory(); renderFields();
+  commitHistory(); renderFields(); ensureFieldVisible(f);
 }));
 $("#propDup").addEventListener("click",()=>{
   const f=getField(selectedId); if(!f) return;
@@ -3392,7 +3476,7 @@ function styleChanged(commit){
   const f=getField(selectedId); if(!f) return;
   ensureStyle(f);
   if(commit) commitHistory();
-  renderFields();
+  renderFields(); ensureFieldVisible(f);
 }
 $("#propFormat").addEventListener("change",e=>{
   const f=getField(selectedId); if(!f) return;
@@ -3497,6 +3581,7 @@ function closeFillSheet(){
   $("#fillSheet").classList.remove("on");
   setZoom(1);   /* back to the whole page, edge to edge */
   renderFields(); refreshSignerUI(); updateHint();
+  ensureFieldVisible(getField(selectedId));   /* centred in the editor band */
 }
 /* tapping/dragging another field of the same signer on the document
    jumps the fill sheet to that field — one screen, no mode switch */
@@ -3593,7 +3678,7 @@ function renderFillSheet(){
     else if(act==="backup") exportPackage();
   });
   wireCtl("fill",fillCurrent,
-    cur=>{ renderFields(); },
+    cur=>{ renderFields(); ensureFieldVisible(cur); },
     ()=>{ fillFocus=true; renderFillSheet(); refreshSignerUI(); updateHint(); });
   $("#fillNext").addEventListener("click",()=>{
     const qq=myQueue(fillSigner);
@@ -3784,6 +3869,8 @@ function toggleFinalPreview(force){
     return;
   }
   renderFields();
+  if(finalPreview) requestAnimationFrame(scrollPageTop);
+  else ensureFieldVisible(getField(selectedId));
 }
 /* save my filled side and hand the file to the other side: no server,
    so no personal link — one self-contained file, shared in one tap
@@ -3904,8 +3991,27 @@ $("#signerChips").addEventListener("click",e=>{
 $("#undoBtn").addEventListener("click",undo);
 let zoomTimer;
 function setZoom(z){
+  const cur=finalPreview?null:(fillOpen?fillCurrent():getField(selectedId));
+  let anchor=null;
+  if(!cur&&pages.length){
+    const band=visibleBand();
+    for(const p of pages){
+      const r=p.wrap.getBoundingClientRect();
+      if(band.cx>=r.left&&band.cx<=r.right&&band.cy>=r.top&&band.cy<=r.bottom){
+        anchor={p:p,fx:(band.cx-r.left)/r.width,fy:(band.cy-r.top)/r.height,
+                cx:band.cx,cy:band.cy};
+        break;
+      }
+    }
+  }
   zoom=clamp(z,0.5,3.4);
   layoutPages();
+  if(cur) centerFieldNow(cur);
+  else if(anchor){
+    const r=anchor.p.wrap.getBoundingClientRect();
+    window.scrollBy((r.left+anchor.fx*r.width)-anchor.cx,
+                    (r.top+anchor.fy*r.height)-anchor.cy);
+  }
   clearTimeout(zoomTimer);
   zoomTimer=setTimeout(()=>{ pages.forEach(p=>{p.renderedAt=0;}); observePages(); },160);
 }
@@ -3918,6 +4024,8 @@ window.addEventListener("resize",()=>{
      re-renders every field at the new page scale); only the sharp
      canvas re-render waits for the resize to settle */
   layoutPages();
+  const cur=fillOpen?fillCurrent():getField(selectedId);
+  if(cur&&!finalPreview) centerFieldNow(cur);
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(()=>{ pages.forEach(p=>p.renderedAt=0); observePages(); },200);
 });
@@ -4108,12 +4216,12 @@ function layoutStage(f,center){
     const rw=clamp(f.w*1.35,p.wPt*0.34,p.wPt*0.66);
     scale=sw/rw;
     if(center||stageView.page!==f.page){
-      stageView.rx=clamp(f.x+f.w/2-rw/2,0,Math.max(0,p.wPt-rw));
-      const visH=sh/scale;
-      stageView.ry=clamp(f.y+f.h/2-visH/2,0,Math.max(0,p.hPt-visH));
-    }else{
-      stageView.rx=clamp(stageView.rx,0,Math.max(0,p.wPt-rw));
-      stageView.ry=clamp(stageView.ry,0,Math.max(0,p.hPt-sh/scale));
+      /* exact centre, even for a corner field: rx/ry may go past the
+         page edge — the grey stage shows where the page ends. The
+         old clamp to page bounds pushed corner fields off-centre
+         and let a drag carry the field out of the crop entirely. */
+      stageView.rx=f.x+f.w/2-rw/2;
+      stageView.ry=f.y+f.h/2-(sh/scale)/2;
     }
   }
   stageView.page=f.page; stageView.scale=scale;
@@ -4129,6 +4237,16 @@ function layoutStage(f,center){
   }
   wireStageField(f);
 }
+/* pan the crop so the current field sits at the exact centre of
+   the stage — the stage twin of centerFieldNow */
+function centerStageOn(f){
+  const stage=$("#docStage"), inner=$("#docStageInner");
+  if(!stage||!inner||!stageView||showFullPage) return;
+  const s=stageView.scale;
+  stageView.rx=f.x+f.w/2-(stage.clientWidth/s)/2;
+  stageView.ry=f.y+f.h/2-(stage.clientHeight/s)/2;
+  inner.style.transform="translate("+(-stageView.rx*s)+"px,"+(-stageView.ry*s)+"px)";
+}
 /* repaint only the current datum (value / position / size changed) */
 function updateStageCur(f){
   if(!stageView) return;
@@ -4140,6 +4258,7 @@ function updateStageCur(f){
   el.classList.toggle("filled",!!f.value);
   el.innerHTML=stageValueHtml(f,s)+'<span class="sHandle" aria-hidden="true"></span>';
   wireStageField(f);
+  centerStageOn(f);
   const ro=$("#cardSize"); if(ro) ro.textContent=sizeReadout(f);
 }
 function wireStageField(f){
@@ -4153,9 +4272,11 @@ function wireStageField(f){
     const isHandle=!!ev.target.closest(".sHandle");
     const startX=ev.clientX, startY=ev.clientY;
     const orig={x:f.x,y:f.y,w:f.w,h:f.h};
-    let moved=false;
+    let moved=false, panX=0, panY=0, lastE=null;
+    centerStageOn(f);
     function move(e){
-      const dx=(e.clientX-startX)/s, dy=(e.clientY-startY)/s;
+      lastE=e;
+      const dx=(e.clientX-startX+panX)/s, dy=(e.clientY-startY+panY)/s;
       if(Math.abs(dx)+Math.abs(dy)>1) moved=true;
       if(isHandle){
         f.w=clamp(orig.w+dx,24,p.wPt-f.x);
@@ -4179,12 +4300,21 @@ function wireStageField(f){
           inn.style.fontSize=(fitFontSize(f,fieldValueText(f))*s)+"px";
         if(inn&&f.type==="check") inn.style.fontSize=(f.h*s*0.8)+"px";
       }
+      /* follow-cam: the crop pans with the field — it stays at the
+         centre of the stage and never slides out of view */
+      centerStageOn(f);
     }
+    const stopPan=startEdgePan(()=>lastE,()=>{
+      const r=$("#docStage").getBoundingClientRect();
+      return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+    },(px,py,e)=>{ if(!moved) return; panX+=px; panY+=py; move(e); });
     function up(){
+      stopPan();
       window.removeEventListener("pointermove",move);
       window.removeEventListener("pointerup",up);
       window.removeEventListener("pointercancel",up);
       if(moved){ commitHistory(); updateStageCur(f); }
+      else centerStageOn(f);
     }
     window.addEventListener("pointermove",move);
     window.addEventListener("pointerup",up);
@@ -4204,9 +4334,10 @@ function wireStage(f){
     const startX=ev.clientX, startY=ev.clientY;
     const orig={rx:stageView.rx,ry:stageView.ry};
     function move(e){
-      stageView.rx=clamp(orig.rx-(e.clientX-startX)/s,0,Math.max(0,p.wPt-stage.clientWidth/s));
+      const visW=stage.clientWidth/s, visH=stage.clientHeight/s;
+      stageView.rx=clamp(orig.rx-(e.clientX-startX)/s,-visW/2,p.wPt-visW/2);
       if(ev.pointerType==="mouse")
-        stageView.ry=clamp(orig.ry-(e.clientY-startY)/s,0,Math.max(0,p.hPt-stage.clientHeight/s));
+        stageView.ry=clamp(orig.ry-(e.clientY-startY)/s,-visH/2,p.hPt-visH/2);
       const inner=$("#docStageInner");
       if(inner) inner.style.transform=
         "translate("+(-stageView.rx*s)+"px,"+(-stageView.ry*s)+"px)";
@@ -4223,7 +4354,7 @@ function wireStage(f){
 }
 window.addEventListener("resize",()=>{
   const f=signQueue[signIndex];
-  if(f&&$("#docStage")&&$("#signMode").classList.contains("on")) layoutStage(f,false);
+  if(f&&$("#docStage")&&$("#signMode").classList.contains("on")) layoutStage(f,true);
 });
 
 let padState=null;
@@ -5226,6 +5357,12 @@ $("#sampleBtn").addEventListener("click",async()=>{
   function leaveHome(){
     document.body.classList.remove("appHome");
     more.classList.remove("on"); chrome();
+    requestAnimationFrame(()=>{
+      const f=(typeof selectedId!=="undefined"&&selectedId!=null
+               &&typeof getField==="function")?getField(selectedId):null;
+      if(f&&typeof ensureFieldVisible==="function") ensureFieldVisible(f);
+      else if(typeof scrollPageTop==="function") scrollPageTop();
+    });
   }
   tabBar.addEventListener("click",e=>{
     const b=e.target.closest("[data-tab]"); if(!b) return;
