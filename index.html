@@ -3,12 +3,21 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#16a34a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="חתימת PDF" />
+<meta name="application-name" content="חתימת PDF" />
+<meta name="description" content="חתימת חוזים וטפסי PDF מהטלפון — בלי הרשמה, חינם." />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<link rel="icon" href="data:," />
-<title>חתימת PDF חינם — חוזים וטפסים מהטלפון</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<title>חתימת PDF — חוזים וטפסים מהטלפון</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -592,6 +601,138 @@
     .drop{padding:28px 14px}
     .drop .row button{width:100%}
   }
+
+  /* ============ APP SHELL: bright green / white / grey ============ */
+  :root{--bg:#f2f5f3;--panel:#ffffff;--panel2:#eef3f0;--ink:#1c2b24;--muted:#57685e;
+    --line:#dde6df;--navy:#14532d;--accent:#15803d;--accent2:#22c55e;--accent-ink:#fff;
+    --good:#15803d;--shadow:0 8px 28px rgba(20,60,35,.10);--radius:20px}
+  @media (prefers-color-scheme:dark){:root{--bg:#f2f5f3;--panel:#fff;--panel2:#eef3f0;
+    --ink:#1c2b24;--muted:#57685e;--line:#dde6df;--navy:#14532d;
+    --shadow:0 8px 28px rgba(20,60,35,.10)}}
+  html{color-scheme:light}
+  body{background:var(--bg);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+  button{border-radius:14px}
+  button:focus-visible,a:focus-visible{outline:3px solid #22c55e;outline-offset:2px}
+  input:focus,select:focus,textarea:focus{outline:2px solid #16a34a}
+  button.primary{background:linear-gradient(135deg,#22c55e,#15803d);border-color:#15803d;
+    box-shadow:0 6px 18px rgba(22,163,74,.30)}
+  header{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .signerChip{background:var(--panel2);border-color:transparent}
+  .signerChip.active{background:var(--navy);color:#fff}
+  #fillMineBtn{background:#15803d;border-color:#15803d}
+  #saveSendBtn{background:linear-gradient(135deg,#22c55e,#15803d);border-color:#15803d}
+  #dock{background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    border-radius:22px 22px 0 0;box-shadow:0 -8px 28px rgba(20,60,35,.12)}
+  .tool{border-color:transparent;background:var(--panel2);border-radius:16px;color:var(--ink)}
+  .tool.pointSmart{background:linear-gradient(135deg,#22c55e,#15803d);border-color:#15803d;
+    box-shadow:0 6px 16px rgba(22,163,74,.35)}
+  .tool.smart{color:#15803d;background:#e8f7ee}
+  .tool.active{background:var(--navy);color:#fff}
+  #miniBar,#propsBar,#fillSheet,#quiz{border-color:var(--line)}
+  #miniBar{border:1px solid var(--line);border-radius:20px}
+  #miniDup{background:#16a34a;border-color:#16a34a}
+  .fieldDup{background:#16a34a}
+  .field.selected{box-shadow:0 0 0 3px rgba(34,197,94,.45)}
+  .field .handle::after{border-color:#16a34a}
+  body.fillMode .field.selected .handle::after{background:#16a34a;box-shadow:0 3px 12px rgba(22,163,74,.5)}
+  .stageField.cur{box-shadow:0 0 0 3px rgba(34,197,94,.45)}
+  .stageField .sHandle::after{background:#16a34a;box-shadow:0 3px 12px rgba(22,163,74,.5)}
+  .drawRect{border-color:#16a34a;background:rgba(34,197,94,.13)}
+  .guide{background:#16a34a}
+  #smartBanner{border-color:#22c55e;border-radius:22px}
+  #reviewBar{border-color:#14532d;border-radius:22px}
+  .card{border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+  .checkBig .box{color:#14532d}
+  .readyBanner{background:#dcfce7;border-color:#22c55e;color:#14532d}
+  .signerPick .st.done{background:#dcfce7;color:#14532d}
+  .doneIcon{background:#dcfce7;color:#15803d}
+  #toast{background:#14532d;color:#fff;border-radius:16px}
+  .modeTab{background:var(--panel2);border-color:transparent}
+  .modeTab.active{background:var(--navy);color:#fff}
+  .step,.use,.modeCard{border-radius:20px;box-shadow:0 4px 16px rgba(20,60,35,.06)}
+  .step .n,.howStep .n{background:#16a34a;color:#fff}
+  .badge{background:#e8f7ee;border-color:#c9ecd6;color:#14532d}
+  .badge svg{color:#16a34a}
+  .langBar{background:var(--panel2);border-color:transparent}
+  .langBar button.active{background:#15803d;color:#fff}
+  .verTag{border-color:#c9ecd6;background:#e8f7ee;color:#3f5c4a}
+  /* home screen */
+  #empty{max-width:560px;min-height:100dvh;margin:0 auto;padding:16px 18px
+    calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    animation:appIn .28s ease both}
+  @media (min-width:700px){#empty{background:#f7faf8;box-shadow:0 0 44px rgba(20,60,35,.10)}}
+  .appTop{display:flex;align-items:center;gap:12px;padding:6px 0 4px}
+  .appIcon{width:50px;height:50px;border-radius:17px;flex:none;box-shadow:0 8px 20px rgba(22,163,74,.35)}
+  .appTop>span{flex:1;min-width:0}.appName{font-size:18.5px;font-weight:800;line-height:1.15;white-space:nowrap}
+  .appSub{color:var(--muted);font-size:12px}
+  .installPill{margin-inline-start:auto;background:#e8f7ee;border:1.5px solid #22c55e;color:#14532d;
+    border-radius:999px;min-height:46px;padding:8px 11px;font-size:12.5px;font-weight:800;white-space:nowrap}
+  .appHello{font-size:29px;font-weight:800;margin:26px 0 6px;line-height:1.25}
+  .appHelloSub{color:var(--muted);font-size:16px;line-height:1.55;margin:0 0 20px}
+  .drop{border:none;background:transparent;padding:0;text-align:start}
+  .drop.over{outline:3px dashed #22c55e;outline-offset:6px;border-radius:24px;background:transparent}
+  .actionCard{width:100%;display:flex;align-items:center;gap:14px;text-align:start;
+    border-radius:24px;padding:18px;min-height:88px;margin-bottom:12px;font-size:18px;font-weight:800}
+  .actionCard .aIcon{width:52px;height:52px;border-radius:50%;flex:none;display:flex;
+    align-items:center;justify-content:center}
+  .actionCard .aIcon svg{width:27px;height:27px}
+  .actionCard .aTxt{flex:1;min-width:0;line-height:1.3}
+  .actionCard .aTxt small{display:block;font-size:14px;font-weight:600;opacity:.85;margin-top:2px}
+  .actionCard .chev{font-size:22px;opacity:.55;flex:none}
+  .actionCard.primaryCard{background:linear-gradient(135deg,#22c55e,#15803d);border-color:#15803d;
+    color:#fff;box-shadow:0 12px 28px rgba(22,163,74,.32);min-height:98px;font-size:20px}
+  .actionCard.primaryCard .aIcon{background:rgba(255,255,255,.22);color:#fff}
+  .actionCard.whiteCard{background:#fff;border:1px solid var(--line);color:var(--ink);
+    box-shadow:0 6px 20px rgba(20,60,35,.07)}
+  .actionCard.whiteCard .aIcon{background:#e8f7ee;color:#15803d}
+  .actionCard:active{transform:scale(.985)}
+  .actionCard[hidden]{display:none!important}
+  .resumeCard{background:#14532d;border-color:#14532d;color:#fff}
+  .resumeCard .aIcon{background:rgba(255,255,255,.18);color:#fff}
+  .resumeCard small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dropHint{color:var(--muted);font-size:13.5px;text-align:center;margin:4px 0 16px}
+  .homeBadges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 14px}
+  .homeVer{text-align:center}
+  /* more screen */
+  #moreScreen{position:fixed;inset:0;z-index:66;background:var(--bg);overflow-y:auto;display:none}
+  #moreScreen.on{display:block;animation:appIn .28s ease both}
+  .moreInner{max-width:640px;margin:0 auto;padding:20px 18px
+    calc(116px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .moreInner h2.moreH{font-size:27px;font-weight:800;margin:4px 0 16px}
+  .moreCard{background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px;
+    box-shadow:0 6px 20px rgba(20,60,35,.06);margin-bottom:14px}
+  .moreCard h3{margin:0 0 8px;font-size:18px}
+  .moreCard p,.moreCard li{color:var(--muted);font-size:15px;line-height:1.6}
+  .moreCard ol{margin:8px 0;padding-inline-start:22px}
+  .installBig{width:100%;min-height:58px;border-radius:18px;font-size:17px;margin-top:10px}
+  #moreScreen .steps,#moreScreen .modes,#moreScreen .uses{grid-template-columns:1fr}
+  #moreScreen .secTitle{margin:26px 0 12px;font-size:20px}
+  /* bottom tab bar */
+  #tabBar{position:fixed;inset-inline:0;bottom:0;z-index:70;margin:0 auto;max-width:560px;
+    background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+    padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media (min-width:700px){#tabBar{border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(20,60,35,.14);
+    border-inline:1px solid var(--line)}}
+  #tabBar.hiddenBar{display:none}
+  .tabBtn{flex-direction:column;gap:2px;border:none;background:none;min-height:56px;border-radius:16px;
+    font-size:12.5px;font-weight:700;color:var(--muted);padding:6px 2px}
+  .tabBtn svg{width:25px;height:25px}
+  .tabBtn.active{color:#14532d;background:#e8f7ee}
+  .tabBtn .plusDisc{width:50px;height:50px;border-radius:50%;margin-top:-22px;flex:none;
+    background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;display:flex;align-items:center;
+    justify-content:center;box-shadow:0 10px 22px rgba(22,163,74,.40);border:3px solid #fff}
+  .tabBtn .plusDisc svg{width:26px;height:26px}
+  .tabBtn.newTab{color:#14532d}
+  /* home overlay while a document is loaded: document stays in memory */
+  body.appHome #empty{display:block!important}
+  body.appHome #workspace,body.appHome header,body.appHome #dock,
+  body.appHome #miniBar,body.appHome #propsBar{display:none!important}
+  .sendInner{padding-bottom:calc(116px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #signMode.on,#sendMode.on{animation:appIn .28s ease both}
+  @keyframes appIn{from{transform:translateY(10px)}to{transform:none}}
+  @media (prefers-reduced-motion:reduce){#empty,#moreScreen.on,#signMode.on,#sendMode.on{animation:none}
+    .actionCard:active{transform:none}}
 </style>
 </head>
 <body>
@@ -603,7 +744,7 @@
     <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · אזור עבודה ענק, ספרות גדולות 🔍</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · אפליקציה 📱</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחתימה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
@@ -762,36 +903,70 @@
 <div id="fillSheet" role="dialog" aria-label="מילוי הצד שלי בתוך המסמך"><div id="fillSheetInner"></div></div>
 
 <main id="empty">
-  <div class="siteHead">
-    <div class="brand">
-      <span class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg></span>
-      <span><span class="brandName" data-i18n="brand">חתימת PDF חינם</span><br/>
-      <span class="brandSub" data-i18n="brandSub">חוזים וטפסים — מהטלפון, בלי הרשמה</span><br/>
-      <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · אזור עבודה ענק, ספרות גדולות 🔍</span></span>
-    </div>
-    <nav class="langBar" id="langBar" aria-label="Language / שפה">
-      <button data-lang="he" class="active">עברית</button>
-      <button data-lang="en">English</button>
-      <button data-lang="ar">العربية</button>
-      <button data-lang="ru">Русский</button>
-    </nav>
+  <div class="appTop">
+    <img class="appIcon" src="data:image/png;base64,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" alt="" width="56" height="56" />
+    <span><span class="appName" data-i18n="brand">חתימת PDF חינם</span><br/>
+    <span class="appSub" data-i18n="brandSub">חוזים וטפסים — מהטלפון, בלי הרשמה</span></span>
+    <button type="button" class="installPill installBtn" data-i18n="installApp">התקנה למסך הבית</button>
   </div>
-  <h1 data-i18n="heroTitle">מעלים חוזה או טופס PDF, מסמנים איפה חותמים — ושולחים לחתימה מהטלפון.</h1>
-  <p class="lead" data-i18n="heroLead">עונים על שתי שאלות קצרות, והזיהוי החכם מסמן לבד את כל מקומות המילוי ומשייך כל שדה לחותם הנכון. או מקישים על מקום במסמך — והמערכת מבינה לבד מה צריך שם. ממלאים את הצד שלכם בתוך המסמך, רואים מיד איך זה ייראה בטופס הסופי, וגוררים כל נתון בדיוק על השורה שלו. כשמסיימים — שומרים ושולחים לצד השני, והוא ממלא רק את שלו. כשכולם חתמו יוצא PDF סופי אחד.</p>
-  <div class="badges">
+  <h1 class="appHello" data-i18n="appHello">מה חותמים היום?</h1>
+  <p class="appHelloSub" data-i18n="appHelloSub">טופס חדש או קובץ שקיבלתם לחתימה — הכול מהטלפון, בלי הרשמה.</p>
+  <button type="button" id="resumeBtn" class="actionCard resumeCard" hidden>
+    <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
+    <span class="aTxt"><span data-i18n="resumeDoc">המשך במסמך</span><small id="resumeName"></small></span>
+    <span class="chev" aria-hidden="true">‹</span>
+  </button>
+  <div class="drop" id="drop">
+    <button type="button" class="actionCard primaryCard" id="pickPdfBtn">
+      <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="aTxt"><span data-i18n="pickPdf">בחירת PDF</span><small data-i18n="newFormSub">בחירת PDF מהמכשיר</small></span>
+      <span class="chev" aria-hidden="true">‹</span>
+    </button>
+    <button type="button" class="actionCard whiteCard" id="pickPackBtn">
+      <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg></span>
+      <span class="aTxt" data-i18n="pickPack">פתיחת קובץ שקיבלתי לחתימה</span>
+      <span class="chev" aria-hidden="true">‹</span>
+    </button>
+    <button type="button" class="actionCard whiteCard" id="sampleBtn">
+      <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 15c1.5-3 2.5-4.5 3-4.5S11.5 14 12.5 14s2-4 3-4"/></svg></span>
+      <span class="aTxt" data-i18n="sample">נסו עם טופס לדוגמה</span>
+      <span class="chev" aria-hidden="true">‹</span>
+    </button>
+    <p class="dropHint" data-i18n="dropTitle">גררו לכאן קובץ PDF</p>
+  </div>
+  <div class="homeBadges">
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeFree">חינם לגמרי</span></span>
-    <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה ובלי התקנה</span></span>
+    <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">הקובץ מעובד במכשיר ולא נשלח לשרת</span></span>
   </div>
-  <div class="drop" id="drop">
-    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15c1.5-3 2.5-4.5 3-4.5S11.5 14 12.5 14s2-4 3-4"/></svg>
-    <div class="big" data-i18n="dropTitle">גררו לכאן קובץ PDF</div>
-    <div class="small" data-i18n="dropSub">או בחרו קובץ מהמכשיר. קיבלתם קובץ לחתימה? פתחו אותו כאן ותיכנסו ישר למסך החתימה.</div>
-    <div class="row">
-      <button class="primary" id="pickPdfBtn" style="min-height:54px;padding:10px 26px;font-size:16.5px" data-i18n="pickPdf">בחירת PDF</button>
-      <button id="pickPackBtn" style="min-height:54px;padding:10px 22px;font-size:16px" data-i18n="pickPack">פתיחת קובץ שקיבלתי לחתימה</button>
-      <button id="sampleBtn" style="min-height:54px;padding:10px 22px;font-size:16px" data-i18n="sample">נסו עם טופס לדוגמה</button>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · אפליקציה 📱</span></p>
+</main>
+
+<section id="moreScreen" aria-label="עוד">
+ <div class="moreInner">
+  <h2 class="moreH" data-i18n="moreTitle">עוד</h2>
+  <div class="moreCard" id="installCard">
+    <h3>📱 <span data-i18n="installApp">התקנה למסך הבית</span></h3>
+    <p id="installState">מתקינים פעם אחת — ואז חתימת PDF נפתחת מהאייקון במסך הבית, במסך מלא כמו אפליקציה.</p>
+    <button type="button" class="primary installBig installBtn" data-i18n="installApp">התקנה למסך הבית</button>
+    <div id="iosSteps">
+      <p><b>באייפון (Safari):</b></p>
+      <ol>
+        <li>מקישים על כפתור השיתוף ⎋ בתחתית המסך</li>
+        <li>גוללים ובוחרים «הוספה למסך הבית»</li>
+        <li>מקישים «הוספה» — האייקון מופיע במסך הבית</li>
+      </ol>
     </div>
+    <p id="androidSteps"><b>באנדרואיד (Chrome):</b> מקישים על «התקנה למסך הבית» למעלה, או על ⋮ בדפדפן ואז «התקנת אפליקציה» / «הוספה למסך הבית».</p>
+  </div>
+  <div class="moreCard">
+    <h3>🌐 שפה / Language</h3>
+    <nav class="langBar" id="langBar" aria-label="Language / שפה">
+      <button type="button" data-lang="he" class="active">עברית</button>
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="ar">العربية</button>
+      <button type="button" data-lang="ru">Русский</button>
+    </nav>
   </div>
   <h2 class="secTitle" data-i18n="howTitle">איך זה עובד</h2>
   <div class="steps">
@@ -814,8 +989,24 @@
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. הקובץ לא עולה לשום שרת — כל העיבוד קורה במכשיר שלכם.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy" aria-label="גרסת האתר">גרסה 29.12.2026 · 🔍 אזור העבודה כמעט כל המסך: זום קרוב אוטומטי על השדה, ו־−/+ משנים את גודל הנתון עצמו</p>
-</main>
+  <p class="privacy">גרסה 29.12.2026 · 📱 אפליקציה: מסך בית, ניווט תחתון והתקנה למסך הבית</p>
+ </div>
+</section>
+
+<nav id="tabBar" aria-label="ניווט ראשי">
+  <button type="button" class="tabBtn active" data-tab="home" aria-label="בית">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+    <span data-i18n="tabHome">בית</span></button>
+  <button type="button" class="tabBtn newTab" data-tab="new" aria-label="טופס חדש">
+    <span class="plusDisc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></span>
+    <span data-i18n="tabNew">טופס חדש</span></button>
+  <button type="button" class="tabBtn" data-tab="send" aria-label="שליחה">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>
+    <span data-i18n="tabSend">שליחה</span></button>
+  <button type="button" class="tabBtn" data-tab="more" aria-label="עוד">
+    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    <span data-i18n="tabMore">עוד</span></button>
+</nav>
 
 <div id="workspace"></div>
 
@@ -861,9 +1052,9 @@ const I18N={
 he:{dir:"rtl",brand:"חתימת PDF חינם",brandSub:"חוזים וטפסים — מהטלפון, בלי הרשמה",
 heroTitle:"מעלים חוזה או טופס PDF, מסמנים איפה חותמים — ושולחים לחתימה מהטלפון.",
 heroLead:"עונים על שתי שאלות קצרות, והזיהוי החכם מסמן לבד את כל מקומות המילוי ומשייך כל שדה לחותם הנכון. או מקישים על מקום במסמך — והמערכת מבינה לבד מה צריך שם. ממלאים את הצד שלכם בתוך המסמך, רואים מיד איך זה ייראה בטופס הסופי, וגוררים כל נתון בדיוק על השורה שלו. כשמסיימים — שומרים ושולחים לצד השני, והוא ממלא רק את שלו. כשכולם חתמו יוצא PDF סופי אחד.",
-badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה ובלי התקנה",badgePrivate:"הקובץ מעובד במכשיר ולא נשלח לשרת",
+badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה",badgePrivate:"הקובץ מעובד במכשיר ולא נשלח לשרת",
 dropTitle:"גררו לכאן קובץ PDF",dropSub:"או בחרו קובץ מהמכשיר. קיבלתם קובץ לחתימה? פתחו אותו כאן ותיכנסו ישר למסך החתימה.",
-pickPdf:"בחירת PDF",pickPack:"פתיחת קובץ שקיבלתי לחתימה",sample:"נסו עם טופס לדוגמה",
+appHello:"מה חותמים היום?",appHelloSub:"טופס חדש או קובץ שקיבלתם לחתימה — הכול מהטלפון, בלי הרשמה.",newFormSub:"בחירת PDF מהמכשיר",installApp:"התקנה למסך הבית",tabHome:"בית",tabNew:"טופס חדש",tabSend:"שליחה",tabMore:"עוד",resumeDoc:"המשך במסמך",moreTitle:"עוד",pickPdf:"בחירת PDF",pickPack:"פתיחת קובץ שקיבלתי לחתימה",sample:"נסו עם טופס לדוגמה",
 howTitle:"איך זה עובד",step1t:"מעלים קובץ",step1d:"חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.",
 step2t:"מסמנים שדות",step2d:"שאלון קצר (כמה חותמים?) ואז הזיהוי החכם מסמן הכול ומשייך לכל חותם את שלו — מסירים מיותר ב־✕. או הקשה אחת על מקום במסמך, והסוג והגודל נקבעים לבד.",
 step3t:"ממלאים ושולחים לצד השני",step3d:"ממלאים את הצד שלכם בתוך המסמך וגוררים לדיוק על השורה. אז «שמור ושלח לצד השני» בוואטסאפ או במייל — הצד שלכם כבר מלא ונראה לו, והוא ממלא רק את שלו.",
@@ -884,9 +1075,9 @@ hintTail:"«✍️ מלא את הצד שלי» — המילוי מתחת לטו�
 en:{dir:"ltr",brand:"Free PDF Signing",brandSub:"Contracts & forms — from your phone, no sign-up",
 heroTitle:"Upload a contract or PDF form, mark where to sign — and send it for signing from your phone.",
 heroLead:"Smart detection finds the fill-in spots by itself, or mark an area with your finger. Fill your own side inside the document, see exactly how it will look in the final form, and drag each entry precisely onto its line. When you finish, save and send it to the other side — they fill only theirs. When everyone has signed, you get one final PDF.",
-badgeFree:"Completely free",badgeNoSignup:"No sign-up, no install",badgePrivate:"Your file is processed on your device, never sent to a server",
+badgeFree:"Completely free",badgeNoSignup:"No sign-up",badgePrivate:"Your file is processed on your device, never sent to a server",
 dropTitle:"Drop a PDF file here",dropSub:"Or choose a file from your device. Received a file to sign? Open it here and go straight to the signing screen.",
-pickPdf:"Choose PDF",pickPack:"Open a file I received to sign",sample:"Try a sample form",
+appHello:"What are we signing today?",appHelloSub:"A new form or a file you received to sign — all from your phone, no sign-up.",newFormSub:"Choose a PDF from your device",installApp:"Install to home screen",tabHome:"Home",tabNew:"New form",tabSend:"Send",tabMore:"More",resumeDoc:"Continue document",moreTitle:"More",pickPdf:"Choose PDF",pickPack:"Open a file I received to sign",sample:"Try a sample form",
 howTitle:"How it works",step1t:"Upload a file",step1d:"A contract, a form or any PDF — from phone or computer, no account and no password.",
 step2t:"Mark the fields",step2d:"“Smart detection” adds signatures, dates and checkboxes automatically. Or tap the document and place fields manually, each signer with their own area.",
 step3t:"Send for signing",step3d:"Send by WhatsApp or email. The signer opens it on their phone, fills only their fields and approves in their name.",
@@ -907,9 +1098,9 @@ hintTail:"Tap a field to edit, drag a selected field to move it, ⧉ beside the 
 ar:{dir:"rtl",brand:"توقيع PDF مجانًا",brandSub:"عقود ونماذج — من الهاتف، بدون تسجيل",
 heroTitle:"ارفع عقدًا أو نموذج PDF، حدّد أين يوقّع كل طرف — وأرسله للتوقيع من هاتفك.",
 heroLead:"الاكتشاف الذكي يجد أماكن التعبئة بنفسه، أو حدّد منطقة بإصبعك. كل موقّع يحصل على حقوله فقط، يعبّئها واحدًا تلو الآخر ويوافق باسمه — وعندما يوقّع الجميع تحصل على PDF نهائي واحد.",
-badgeFree:"مجاني تمامًا",badgeNoSignup:"بدون تسجيل وبدون تثبيت",badgePrivate:"يُعالج الملف على جهازك ولا يُرسل إلى أي خادم",
+badgeFree:"مجاني تمامًا",badgeNoSignup:"بدون تسجيل",badgePrivate:"يُعالج الملف على جهازك ولا يُرسل إلى أي خادم",
 dropTitle:"اسحب ملف PDF إلى هنا",dropSub:"أو اختر ملفًا من جهازك. وصلك ملف للتوقيع؟ افتحه هنا وادخل مباشرة إلى شاشة التوقيع.",
-pickPdf:"اختيار PDF",pickPack:"فتح ملف وصلني للتوقيع",sample:"جرّب نموذجًا تجريبيًا",
+appHello:"ماذا نوقّع اليوم؟",appHelloSub:"نموذج جديد أو ملف وصلك للتوقيع — كل شيء من الهاتف، بدون تسجيل.",newFormSub:"اختيار PDF من الجهاز",installApp:"التثبيت على الشاشة الرئيسية",tabHome:"الرئيسية",tabNew:"نموذج جديد",tabSend:"إرسال",tabMore:"المزيد",resumeDoc:"متابعة المستند",moreTitle:"المزيد",pickPdf:"اختيار PDF",pickPack:"فتح ملف وصلني للتوقيع",sample:"جرّب نموذجًا تجريبيًا",
 howTitle:"كيف يعمل",step1t:"رفع الملف",step1d:"عقد أو نموذج أو أي PDF — من الهاتف أو الحاسوب، بدون حساب وبدون كلمة مرور.",
 step2t:"تحديد الحقول",step2d:"«الاكتشاف الذكي» يضيف التواقيع والتواريخ وخانات الاختيار تلقائيًا. أو انقر على المستند وضع الحقول يدويًا، لكل موقّع منطقته.",
 step3t:"الإرسال للتوقيع",step3d:"أرسل عبر واتساب أو البريد. يفتح الموقّع الملف على هاتفه، يعبّئ حقوله فقط ويوافق باسمه.",
@@ -930,9 +1121,9 @@ hintTail:"انقر على حقل لتحريره، واسحب الحقل المح
 ru:{dir:"ltr",brand:"Бесплатная подпись PDF",brandSub:"Договоры и формы — с телефона, без регистрации",
 heroTitle:"Загрузите договор или PDF-форму, отметьте, где подписывать, — и отправьте на подпись с телефона.",
 heroLead:"Умное распознавание само находит места для заполнения, или отметьте область пальцем. Каждый подписант получает только свои поля, заполняет их по одному и подтверждает от своего имени — когда все подписали, вы получаете один итоговый PDF.",
-badgeFree:"Полностью бесплатно",badgeNoSignup:"Без регистрации и установки",badgePrivate:"Файл обрабатывается на вашем устройстве и не отправляется на сервер",
+badgeFree:"Полностью бесплатно",badgeNoSignup:"Без регистрации",badgePrivate:"Файл обрабатывается на вашем устройстве и не отправляется на сервер",
 dropTitle:"Перетащите сюда PDF-файл",dropSub:"Или выберите файл на устройстве. Получили файл на подпись? Откройте его здесь — и сразу на экран подписания.",
-pickPdf:"Выбрать PDF",pickPack:"Открыть файл, полученный на подпись",sample:"Попробовать образец формы",
+appHello:"Что подписываем сегодня?",appHelloSub:"Новая форма или полученный на подпись файл — всё с телефона, без регистрации.",newFormSub:"Выбрать PDF на устройстве",installApp:"Установить на главный экран",tabHome:"Главная",tabNew:"Новая форма",tabSend:"Отправка",tabMore:"Ещё",resumeDoc:"Продолжить документ",moreTitle:"Ещё",pickPdf:"Выбрать PDF",pickPack:"Открыть файл, полученный на подпись",sample:"Попробовать образец формы",
 howTitle:"Как это работает",step1t:"Загрузите файл",step1d:"Договор, форма или любой PDF — с телефона или компьютера, без аккаунта и пароля.",
 step2t:"Отметьте поля",step2d:"«Умное распознавание» само добавляет подписи, даты и флажки. Или нажимайте на документ и ставьте поля вручную — у каждого подписанта своя область.",
 step3t:"Отправьте на подпись",step3d:"Отправьте в WhatsApp или по почте. Подписант открывает на телефоне, заполняет только свои поля и подтверждает от своего имени.",
@@ -4127,6 +4318,8 @@ function buildStandaloneHtml(pack){
   q("#signMode").className=""; q("#signInner").innerHTML="";
   const sm=q("#sendMode"); if(sm){ sm.className=""; q("#sendInner").innerHTML=""; }
   q("#empty").removeAttribute("style");
+  const ms=q("#moreScreen"); if(ms) ms.className="";
+  const rb=q("#resumeBtn"); if(rb) rb.hidden=true;
   q("#modal").className=""; q("#toast").className=""; q("#toast").textContent="";
   q("#propsBar").className=""; q("#miniBar").className="";
   const fsh=q("#fillSheet"); if(fsh){ fsh.className=""; q("#fillSheetInner").innerHTML=""; }
@@ -4604,6 +4797,139 @@ $("#sampleBtn").addEventListener("click",async()=>{
   uid=1;
   await loadPdf(bytes,"טופס-לדוגמה",{fields:[]});
 });
+</script>
+
+<script>
+/* ================= app shell: tabs, install, PWA ================= */
+(function(){
+  const $a = s=>document.querySelector(s);
+  const tabBar=$a("#tabBar"), more=$a("#moreScreen");
+  let deferredPrompt=null;
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone===true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+
+  function chrome(){
+    const hasDoc=document.body.classList.contains("hasDoc");
+    const signOn=$a("#signMode").classList.contains("on");
+    const sendOn=$a("#sendMode").classList.contains("on");
+    const moreOn=more.classList.contains("on");
+    const homeOn=!hasDoc || document.body.classList.contains("appHome");
+    /* in the editor the field dock is the bottom bar, and while
+       filling/signing the panel below the form is — the tab bar
+       belongs to home / send / more only, so the document keeps
+       almost the whole screen */
+    const hide = signOn || document.body.classList.contains("fillMode")
+      || (hasDoc && !homeOn && !sendOn && !moreOn);
+    tabBar.classList.toggle("hiddenBar", !!hide);
+    const active = moreOn ? "more" : sendOn ? "send" : "home";
+    tabBar.querySelectorAll(".tabBtn").forEach(b=>
+      b.classList.toggle("active", b.dataset.tab===active));
+    const rb=$a("#resumeBtn");
+    if(rb){ rb.hidden=!hasDoc;
+      const rn=$a("#resumeName"); if(rn) rn.textContent=$a("#fileInfo").textContent||""; }
+  }
+  function goHome(){
+    more.classList.remove("on");
+    $a("#sendMode").classList.remove("on");
+    if(document.body.classList.contains("hasDoc"))
+      document.body.classList.add("appHome");
+    window.scrollTo(0,0); chrome();
+  }
+  function leaveHome(){
+    document.body.classList.remove("appHome");
+    more.classList.remove("on"); chrome();
+  }
+  tabBar.addEventListener("click",e=>{
+    const b=e.target.closest("[data-tab]"); if(!b) return;
+    const tab=b.dataset.tab;
+    if(tab==="home") goHome();
+    else if(tab==="new"){ $a("#pdfInput").click(); }
+    else if(tab==="more"){ more.classList.add("on"); more.scrollTop=0; chrome(); }
+    else if(tab==="send"){
+      if(typeof pdfDoc!=="undefined" && pdfDoc
+         && typeof fields!=="undefined" && fields.length){
+        leaveHome(); openSendCenter();
+      }else{
+        goHome();
+        if(typeof toast==="function")
+          toast("קודם פתחו טופס ומקמו שדות — ואז אפשר לשלוח לחתימה.");
+      }
+      chrome();
+    }
+  });
+  const rb=$a("#resumeBtn");
+  if(rb) rb.addEventListener("click",leaveHome);
+  /* a newly picked file takes over the screen; if loading fails the
+     previous document (if any) is still there in the editor */
+  ["#pdfInput","#packInput"].forEach(sel=>{
+    const inp=$a(sel);
+    if(inp) inp.addEventListener("change",()=>{ if(inp.files.length) leaveHome(); });
+  });
+  const sample=$a("#sampleBtn");
+  if(sample) sample.addEventListener("click",leaveHome);
+  const obs=new MutationObserver(chrome);
+  obs.observe(document.body,{attributes:true,attributeFilter:["class"]});
+  obs.observe($a("#signMode"),{attributes:true,attributeFilter:["class"]});
+  obs.observe($a("#sendMode"),{attributes:true,attributeFilter:["class"]});
+  obs.observe(more,{attributes:true,attributeFilter:["class"]});
+  chrome();
+
+  /* ---- install to home screen ---- */
+  function installUI(){
+    const btns=document.querySelectorAll(".installBtn");
+    if(isStandalone){
+      btns.forEach(b=>b.style.display="none");
+      const st=$a("#installState");
+      if(st) st.textContent="האפליקציה כבר מותקנת במסך הבית ✓";
+      const ios=$a("#iosSteps"), and=$a("#androidSteps");
+      if(ios) ios.style.display="none";
+      if(and) and.style.display="none";
+      return;
+    }
+    if(isIOS){ const and=$a("#androidSteps"); if(and) and.style.display="none"; }
+    else{ const ios=$a("#iosSteps"); if(ios) ios.style.display="none"; }
+  }
+  window.addEventListener("beforeinstallprompt",e=>{
+    e.preventDefault(); deferredPrompt=e; installUI();
+  });
+  window.addEventListener("appinstalled",()=>{
+    deferredPrompt=null;
+    document.querySelectorAll(".installBtn").forEach(b=>b.style.display="none");
+    const st=$a("#installState");
+    if(st) st.textContent="הותקן ✓ האייקון מחכה במסך הבית.";
+    if(typeof toast==="function") toast("הותקן למסך הבית ✓");
+  });
+  document.querySelectorAll(".installBtn").forEach(b=>
+    b.addEventListener("click",async()=>{
+      if(deferredPrompt){
+        deferredPrompt.prompt();
+        try{ await deferredPrompt.userChoice; }catch(err){}
+        deferredPrompt=null;
+      }else{
+        /* no native prompt (iOS, or not yet offered): show the steps */
+        more.classList.add("on"); chrome();
+        const card=$a("#installCard");
+        if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
+      }
+    }));
+  installUI();
+
+  /* ---- service worker (offline shell). Guarded: a standalone
+     signing file opened from disk, or an embedded preview, simply
+     skips it and everything else keeps working. ---- */
+  if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener("load",()=>{
+      /* root first: on the live site sw.js sits next to index.html and
+         controls the whole app (installable + offline). The assets/
+         fallback covers previews where only assets/ is served. */
+      navigator.serviceWorker.register("sw.js")
+        .catch(()=>navigator.serviceWorker.register("data:application/javascript;base64,Lyog15fXqteZ157XqiBQREYg4oCUIHNlcnZpY2Ugd29ya2VyOiBvZmZsaW5lIGFwcCBzaGVsbC4KICAgUGF0aHMgYXJlIHJlc29sdmVkIGZyb20gdGhlIHJlZ2lzdHJhdGlvbiBzY29wZSwgc28gdGhpcyBmaWxlIHdvcmtzCiAgIGJvdGggdW5kZXIgYXNzZXRzLyAoTXVzZSBhcnRpZmFjdCkgYW5kIGF0IHRoZSBzaXRlIHJvb3QgbmV4dCB0bwogICBpbmRleC5odG1sIChHaXRIdWIgUGFnZXMpLiAqLwp2YXIgQ0FDSEUgPSAicGRmLXNpZ24tdjEiOwp2YXIgU0hFTEwgPSBbCiAgImluZGV4Lmh0bWwiLAogICJtYW5pZmVzdC53ZWJtYW5pZmVzdCIsCiAgImFzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCIsCiAgImFzc2V0cy9pY29uLTE5Mi5wbmciLAogICJhc3NldHMvaWNvbi01MTIucG5nIiwKICAiYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiwKICAiaWNvbi0xOTIucG5nIiwKICAiaWNvbi01MTIucG5nIiwKICAiYXBwbGUtdG91Y2gtaWNvbi5wbmciCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgdmFyIHNjb3BlID0gc2VsZi5yZWdpc3RyYXRpb24uc2NvcGU7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChTSEVMTC5tYXAoZnVuY3Rpb24gKHBhdGgpIHsKICAgICAgICByZXR1cm4gY2FjaGUuYWRkKG5ldyBVUkwocGF0aCwgc2NvcGUpLmhyZWYpLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcihmdW5jdGlvbiAoaykgeyByZXR1cm4gayAhPT0gQ0FDSEU7IH0pCiAgICAgICAgLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCi8qIE5ldHdvcmsgZmlyc3QgKGFsd2F5cyB0aGUgZnJlc2hlc3QgdmVyc2lvbiB3aGVuIG9ubGluZSksIGNhY2hlIGFzCiAgIHRoZSBvZmZsaW5lIGZhbGxiYWNrLiBPbmx5IEdFVCByZXF1ZXN0cyBhcmUgaGFuZGxlZC4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICBldmVudC5yZXNwb25kV2l0aCgKICAgIGZldGNoKGV2ZW50LnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24gKHJlc3BvbnNlKSB7CiAgICAgIGlmIChyZXNwb25zZSAmJiByZXNwb25zZS5vayAmJiBuZXcgVVJMKGV2ZW50LnJlcXVlc3QudXJsKS5vcmlnaW4gPT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSB7CiAgICAgICAgdmFyIGNvcHkgPSByZXNwb25zZS5jbG9uZSgpOwogICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgeyBjYWNoZS5wdXQoZXZlbnQucmVxdWVzdCwgY29weSk7IH0pOwogICAgICB9CiAgICAgIHJldHVybiByZXNwb25zZTsKICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaChldmVudC5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgICBpZiAoaGl0KSByZXR1cm4gaGl0OwogICAgICAgIGlmIChldmVudC5yZXF1ZXN0Lm1vZGUgPT09ICJuYXZpZ2F0ZSIpCiAgICAgICAgICByZXR1cm4gY2FjaGVzLm1hdGNoKG5ldyBVUkwoImluZGV4Lmh0bWwiLCBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSkuaHJlZik7CiAgICAgICAgcmV0dXJuIFJlc3BvbnNlLmVycm9yKCk7CiAgICAgIH0pOwogICAgfSkKICApOwp9KTsK"))
+        .catch(()=>{});
+    });
+  }
+})();
 </script>
 </body>
 </html>

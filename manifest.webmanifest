@@ -1,0 +1,33 @@
+{
+  "name": "חתימת PDF — חתימה על מסמכים",
+  "short_name": "חתימת PDF",
+  "description": "חתימה על PDF מהטלפון — מסמנים, שולחים, חותמים.",
+  "lang": "he",
+  "dir": "rtl",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": "./index.html",
+  "scope": "./",
+  "background_color": "#f2f5f3",
+  "theme_color": "#16a34a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
