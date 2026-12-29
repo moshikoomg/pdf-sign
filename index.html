@@ -296,6 +296,58 @@
   @media (prefers-color-scheme: dark){ #toast{color:#14213d} }
   #toast.on{opacity:1}
   .hidden{display:none!important}
+  /* ---- send center: 2 signers / chain / bulk pairs, big touch targets ---- */
+  #sendMode{position:fixed;inset:0;z-index:65;background:var(--bg);overflow-y:auto;display:none}
+  #sendMode.on{display:block}
+  .sendInner{max-width:760px;margin:0 auto;padding:16px 12px calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .modeTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0 14px}
+  .modeTab{flex-direction:column;gap:2px;min-height:72px;border-radius:16px;font-size:15.5px;font-weight:800;padding:10px 4px;line-height:1.3}
+  .modeTab small{font-weight:600;color:var(--muted);font-size:12.5px}
+  .modeTab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .modeTab.active small{color:inherit;opacity:.85}
+  @media (prefers-color-scheme:dark){ .modeTab.active{color:#14213d} }
+  .howSteps{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+  .howStep{display:flex;gap:11px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);
+    border-radius:13px;padding:11px 13px;font-size:15px;line-height:1.5}
+  .howStep .n{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;
+    display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}
+  @media (prefers-color-scheme:dark){ .howStep .n{color:#14213d} }
+  .sendRow{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:14px;padding:10px 12px;margin-bottom:9px;flex-wrap:wrap}
+  .sendRow .who2{flex:1;min-width:130px;font-weight:800;font-size:16px}
+  .sendRow .st{font-size:13px;font-weight:800;border-radius:999px;padding:3px 11px;background:var(--panel);color:var(--muted)}
+  .sendRow .st.done{background:#dcfae6;color:var(--good)}
+  .sendRow .st.wait{background:#fef0c7;color:#93370d}
+  .sendRow button{min-height:54px;border-radius:13px;font-size:15.5px;padding:8px 16px}
+  .sendRow .ordBtn{min-width:48px;padding:6px}
+  .bigBtn{width:100%;min-height:60px;border-radius:15px;font-size:17px;margin-top:10px}
+  .pairForm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .pairForm input{min-height:54px;font-size:16px;width:100%}
+  .bulkPaste{width:100%;min-height:96px;font-size:16px;line-height:1.6;resize:vertical}
+  .pairCard{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:13px;margin-bottom:11px}
+  .pairCard.done{border-color:var(--good)}
+  .pairHead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+  .pairHead .ttl{flex:1;font-weight:800;font-size:16.5px;min-width:140px}
+  .pairHead select{min-height:48px;font-weight:800;font-size:14.5px;border-radius:11px}
+  .pairNames{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .pairNames input{min-height:50px;font-size:16px;width:100%}
+  .pairBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pairBtns button{min-height:56px;border-radius:13px;font-size:15px;padding:7px 8px}
+  .pairBtns .waBtn{grid-column:span 1;min-height:48px;font-size:14px;color:var(--muted)}
+  .pairDel{color:var(--accent);min-height:48px}
+  .bulkBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
+  .bulkBar .cnt{font-weight:800;font-size:16px;flex:1}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .modeCard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .modeCard h3{margin:0 0 6px;font-size:16px}
+  .modeCard p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  @media (max-width:640px){
+    .modes{grid-template-columns:1fr}
+    .modeTab{font-size:14px;min-height:68px}
+    .pairForm,.pairNames{grid-template-columns:1fr 1fr}
+    .sendRow button{flex:1}
+    .sendRow .ordBtn{flex:none}
+  }
   button{touch-action:manipulation}
   /* phone: compact toolbar, big tap targets, sticky card actions */
   @media (max-width:640px){
@@ -342,7 +394,7 @@
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
     <span class="spacer"></span>
-    <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחותם</button>
+    <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחתימה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
   </div>
   <div class="bar">
@@ -500,6 +552,12 @@
     <div class="step"><div class="n">3</div><h3 data-i18n="step3t">שולחים לחתימה</h3><p data-i18n="step3d">שולחים בוואטסאפ או במייל. החותם פותח בטלפון, ממלא רק את השדות שלו ומאשר בשמו.</p></div>
     <div class="step"><div class="n">4</div><h3 data-i18n="step4t">מקבלים PDF חתום</h3><p data-i18n="step4d">רואים מי חתם ומי נשאר. כשכל הצדדים סיימו — מורידים או שולחים PDF סופי אחד, חתום ומוכן.</p></div>
   </div>
+  <h2 class="secTitle" data-i18n="modesTitle">שלוש דרכי שליחה — בוחרים מה שמתאים</h2>
+  <div class="modes">
+    <div class="modeCard"><h3 data-i18n="mode1t">שני חותמים במקביל</h3><p data-i18n="mode1d">שולחים את אותו טופס לשני אנשים. כל אחד חותם את החלק שלו ומחזיר — וממזגים את החתימות למסמך אחד, עד שכולם חתמו.</p></div>
+    <div class="modeCard"><h3 data-i18n="mode2t">שרשרת: אחד מעביר לשני</h3><p data-i18n="mode2d">שולחים לחותם הראשון. כשהוא מסיים, כפתור אחד מעביר את המסמך לחותם הבא — ובסוף יוצא PDF סופי חתום.</p></div>
+    <div class="modeCard"><h3 data-i18n="mode3t">שליחה מרוכזת לזוגות</h3><p data-i18n="mode3d">אותו טופס ל־30–40 זוגות: רשימת זוגות עם שמות וטלפונים, קובץ נפרד לכל זוג, שליחה בוואטסאפ ומעקב מי כבר חתם.</p></div>
+  </div>
   <h2 class="secTitle" data-i18n="useTitle">למי זה מתאים</h2>
   <div class="uses">
     <div class="use"><h3 data-i18n="use1t">חוזים והסכמים</h3><p data-i18n="use1d">שכירות, עבודה, שירותים ומכירה — שני צדדים או יותר, כל אחד חותם באזור שלו.</p></div>
@@ -513,6 +571,7 @@
 <div id="workspace"></div>
 
 <section id="signMode"><div class="signInner" id="signInner"></div></section>
+<section id="sendMode"><div class="sendInner" id="sendInner"></div></section>
 
 <div id="modal"><div class="modalBox">
   <h3 id="modalTitle"></h3>
@@ -527,6 +586,7 @@
 <input type="file" id="pdfInput" accept="application/pdf,.pdf" class="hidden" />
 <input type="file" id="packInput" accept=".json,.html,.htm,application/json,text/html" class="hidden" />
 <input type="file" id="sigImgInput" accept="image/*" class="hidden" />
+<input type="file" id="mergeInput" accept=".json,.html,.htm,application/json,text/html" multiple class="hidden" />
 
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -563,7 +623,7 @@ nudgeLabel:"הזזה מדויקת בלי גרירה:",sizeLabel:"גודל המס
 tapToPlace:"הקישו על המסמך להוספת",
 hintEmpty:"הקישו «זיהוי חכם» למטה וכל מקומות המילוי יסומנו לבד, או בחרו סוג שדה והקישו על המסמך.",
 hintDone:"כולם חתמו ואישרו ✓ המסמך מוכן לשליחה.",fieldsWord:"שדות",filledWord:"מולאו",
-hintTail:"הקישו על שדה כדי לערוך, גררו שדה נבחר כדי להזיז. גלילה באצבע תמיד עובדת."},
+hintTail:"הקישו על שדה כדי לערוך, גררו שדה נבחר כדי להזיז. גלילה באצבע תמיד עובדת.",modesTitle:"שלוש דרכי שליחה — בוחרים מה שמתאים",mode1t:"שני חותמים במקביל",mode1d:"שולחים את אותו טופס לשני אנשים. כל אחד חותם את החלק שלו ומחזיר — וממזגים את החתימות למסמך אחד, עד שכולם חתמו.",mode2t:"שרשרת: אחד מעביר לשני",mode2d:"שולחים לחותם הראשון. כשהוא מסיים, כפתור אחד מעביר את המסמך לחותם הבא — ובסוף יוצא PDF סופי חתום.",mode3t:"שליחה מרוכזת לזוגות",mode3d:"אותו טופס ל־30–40 זוגות: רשימת זוגות עם שמות וטלפונים, קובץ נפרד לכל זוג, שליחה בוואטסאפ ומעקב מי כבר חתם."},
 en:{dir:"ltr",brand:"Free PDF Signing",brandSub:"Contracts & forms — from your phone, no sign-up",
 heroTitle:"Upload a contract or PDF form, mark where to sign — and send it for signing from your phone.",
 heroLead:"Smart detection finds the fill-in spots by itself, or mark an area with your finger. Each signer gets only their own fields, fills them one by one and approves in their name — when everyone has signed, you get one final PDF.",
@@ -586,7 +646,7 @@ nudgeLabel:"Move precisely without dragging:",sizeLabel:"Frame size:",styleSumma
 tapToPlace:"Tap the document to add",
 hintEmpty:"Tap “Smart detect” below and every fill-in spot is marked for you, or pick a field type and tap the document.",
 hintDone:"Everyone signed and approved ✓ The document is ready to send.",fieldsWord:"fields",filledWord:"filled",
-hintTail:"Tap a field to edit, drag a selected field to move it. Finger scrolling always works."},
+hintTail:"Tap a field to edit, drag a selected field to move it. Finger scrolling always works.",modesTitle:"Three ways to send — pick what fits",mode1t:"Two signers in parallel",mode1d:"Send the same form to two people. Each signs their part and returns it — then merge the signatures into one document until everyone has signed.",mode2t:"Chain: one passes to the next",mode2d:"Send to the first signer. When they finish, one button passes the document to the next signer — ending with one final signed PDF.",mode3t:"Bulk sending to pairs",mode3d:"The same form to 30–40 pairs: a pair list with names and phones, a separate file per pair, WhatsApp sending and tracking of who already signed."},
 ar:{dir:"rtl",brand:"توقيع PDF مجانًا",brandSub:"عقود ونماذج — من الهاتف، بدون تسجيل",
 heroTitle:"ارفع عقدًا أو نموذج PDF، حدّد أين يوقّع كل طرف — وأرسله للتوقيع من هاتفك.",
 heroLead:"الاكتشاف الذكي يجد أماكن التعبئة بنفسه، أو حدّد منطقة بإصبعك. كل موقّع يحصل على حقوله فقط، يعبّئها واحدًا تلو الآخر ويوافق باسمه — وعندما يوقّع الجميع تحصل على PDF نهائي واحد.",
@@ -609,7 +669,7 @@ nudgeLabel:"تحريك دقيق بدون سحب:",sizeLabel:"حجم الإطار
 tapToPlace:"انقر على المستند لإضافة",
 hintEmpty:"انقر «اكتشاف ذكي» في الأسفل وستُحدَّد كل أماكن التعبئة تلقائيًا، أو اختر نوع حقل وانقر على المستند.",
 hintDone:"وقّع الجميع ووافقوا ✓ المستند جاهز للإرسال.",fieldsWord:"حقول",filledWord:"عُبّئت",
-hintTail:"انقر على حقل لتحريره، واسحب الحقل المحدد لتحريكه. التمرير بالإصبع يعمل دائمًا."},
+hintTail:"انقر على حقل لتحريره، واسحب الحقل المحدد لتحريكه. التمرير بالإصبع يعمل دائمًا.",modesTitle:"ثلاث طرق للإرسال — اختر ما يناسبك",mode1t:"موقّعان بالتوازي",mode1d:"أرسل النموذج نفسه إلى شخصين. كل واحد يوقّع جزأه ويعيده — ثم ادمج التواقيع في مستند واحد حتى يوقّع الجميع.",mode2t:"سلسلة: واحد يمرّر للثاني",mode2d:"أرسل إلى الموقّع الأول. عندما ينتهي، زر واحد يمرّر المستند إلى الموقّع التالي — وفي النهاية PDF نهائي موقّع.",mode3t:"إرسال جماعي للأزواج",mode3d:"النموذج نفسه إلى 30–40 زوجًا: قائمة أزواج بالأسماء والهواتف، ملف منفصل لكل زوج، إرسال عبر واتساب ومتابعة من وقّع."},
 ru:{dir:"ltr",brand:"Бесплатная подпись PDF",brandSub:"Договоры и формы — с телефона, без регистрации",
 heroTitle:"Загрузите договор или PDF-форму, отметьте, где подписывать, — и отправьте на подпись с телефона.",
 heroLead:"Умное распознавание само находит места для заполнения, или отметьте область пальцем. Каждый подписант получает только свои поля, заполняет их по одному и подтверждает от своего имени — когда все подписали, вы получаете один итоговый PDF.",
@@ -632,7 +692,7 @@ nudgeLabel:"Точное перемещение без перетаскиван�
 tapToPlace:"Нажмите на документ, чтобы добавить",
 hintEmpty:"Нажмите «Умный поиск» внизу — все места заполнения отметятся сами, или выберите тип поля и нажмите на документ.",
 hintDone:"Все подписали и подтвердили ✓ Документ готов к отправке.",fieldsWord:"полей",filledWord:"заполнено",
-hintTail:"Нажмите на поле, чтобы изменить, перетаскивайте выбранное поле, чтобы переместить. Прокрутка пальцем работает всегда."}
+hintTail:"Нажмите на поле, чтобы изменить, перетаскивайте выбранное поле, чтобы переместить. Прокрутка пальцем работает всегда.",modesTitle:"Три способа отправки — выберите подходящий",mode1t:"Два подписанта параллельно",mode1d:"Отправьте одну форму двум людям. Каждый подписывает свою часть и возвращает — затем объедините подписи в один документ, пока не подпишут все.",mode2t:"Цепочка: один передаёт другому",mode2d:"Отправьте первому подписанту. Когда он закончит, одна кнопка передаст документ следующему — в конце один итоговый подписанный PDF.",mode3t:"Массовая отправка парам",mode3d:"Одна форма для 30–40 пар: список пар с именами и телефонами, отдельный файл для каждой пары, отправка в WhatsApp и отслеживание, кто уже подписал."}
 };
 let lang="he";
 const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.he[k]||k;
@@ -665,6 +725,11 @@ let signQueue = [], signIndex = 0, signFilter = null, showFullPage = false;
 let inkColor = "#16337a";
 let confirmedSigners = [];   /* names that filled their fields and approved in their name */
 let smartCache = null, smartBusy = false, smartDismissed = false;
+let docMeta = null;          /* how this document was sent: mode, pair, order */
+let chainOrder = [];         /* signing order for the chain route */
+let bulkPairs = [];          /* pairs list for bulk sending (this session) */
+let sendTab = "parallel";
+let bulkPasteDraft = "", pairDraft = {aName:"",aPhone:"",bName:"",bPhone:""};
 
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 const FONT_STACK = {heebo:'"Heebo",Arial,sans-serif', arial:'Arial,Helvetica,sans-serif',
@@ -776,6 +841,9 @@ async function loadPdf(bytes, name, opts){
   fields = sanitizeFields(opts.fields || []);
   confirmedSigners = Array.isArray(opts.confirmed)
     ? opts.confirmed.filter(n=>typeof n==="string").map(n=>n.slice(0,60)) : [];
+  docMeta = (opts.meta && typeof opts.meta==="object") ? opts.meta : null;
+  chainOrder = docMeta && Array.isArray(docMeta.order)
+    ? docMeta.order.filter(n=>typeof n==="string").map(n=>n.slice(0,60)) : [];
   uid = fields.reduce((m,f)=>Math.max(m,f.id+1),1);
   selectedId = null; propsExpanded = false; pageImgCache = {}; zoom = 1;
   smartCache = null; smartDismissed = false;
@@ -1660,6 +1728,18 @@ function signerStatus(name){
     filled:mine.length>0&&done===mine.length,
     confirmed:confirmedSigners.includes(name)};
 }
+function orderedSigners(){
+  const list=signersList().filter(n=>fields.some(f=>f.signer===n));
+  const first=chainOrder.filter(n=>list.includes(n));
+  return first.concat(list.filter(n=>!first.includes(n)));
+}
+function statusBadge(name){
+  const st=signerStatus(name);
+  if(st.filled&&st.confirmed) return '<span class="st done">חתם ואישר ✓</span>';
+  if(st.filled) return '<span class="st wait">חתם · ממתין לאישור</span>';
+  if(st.done) return '<span class="st wait">באמצע · '+st.done+'/'+st.total+'</span>';
+  return '<span class="st">ממתין לחתימה</span>';
+}
 function allSignersDone(){
   const list=signersList().filter(n=>fields.some(f=>f.signer===n));
   return list.length>0&&list.every(n=>{ const st=signerStatus(n); return st.filled&&st.confirmed; });
@@ -1758,7 +1838,7 @@ function openSignStart(){
   const list=signersList().filter(n=>fields.some(f=>f.signer===n));
   const total=fields.length, filled=fields.filter(f=>f.value).length;
   const ready=allSignersDone();
-  const remaining=list.filter(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
+  const remaining=orderedSigners().filter(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
   let html='<div class="signTop"><button id="signClose">→ חזרה להכנה</button>'+
     '<span class="who">'+esc(fileName)+'</span></div>'+
     '<div class="card"><h2>'+(list.length>1?"מי חותם עכשיו?":"חתימה")+'</h2>'+
@@ -1788,6 +1868,7 @@ function openSignStart(){
       : '<button id="sendSigner" class="primary">שליחה לחותם'+(remaining.length?' הבא: '+esc(remaining[0]):'')+' בוואטסאפ / שיתוף</button>'+
         '<button id="shareSigned">שליחת PDF חתום (גם אם לא כולם סיימו)</button>'+
         '<button id="dlSigned">הורדת PDF חתום</button>')+
+    '<button id="openSendCenter">מרכז שליחה: שני חותמים · שרשרת · זוגות</button>'+
     '<button id="exportPack2">הורדת קובץ הכנה (.json) — גיבוי</button>'+
     '</div></div>';
   $("#signInner").innerHTML=html;
@@ -1795,7 +1876,8 @@ function openSignStart(){
   document.querySelectorAll("[data-signer]").forEach(b=>b.addEventListener("click",()=>{
     startCards(b.dataset.signer==="__all__"?null:b.dataset.signer);
   }));
-  $("#sendSigner").addEventListener("click",sendToSigner);
+  $("#sendSigner").addEventListener("click",()=>sendChainNext());
+  $("#openSendCenter").addEventListener("click",()=>openSendCenter());
   $("#shareSigned").addEventListener("click",shareSignedPdf);
   $("#dlSigned").addEventListener("click",downloadSignedPdf);
   $("#exportPack2").addEventListener("click",exportPackage);
@@ -2091,7 +2173,7 @@ function renderSummary(){
   const allFilled=fields.filter(f=>f.value).length;
   const ready=allSignersDone();
   const queueSigners=[...new Set(mine.map(f=>f.signer))];
-  const remaining=signersList().filter(n=>fields.some(f=>f.signer===n))
+  const remaining=orderedSigners()
     .filter(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
   let items="";
   mine.forEach((f,i)=>{
@@ -2124,7 +2206,8 @@ function renderSummary(){
     (ready
       ? '<button id="shareSigned" class="primary">שליחת PDF סופי חתום בוואטסאפ / שיתוף</button>'+
         '<button id="dlSigned">הורדת PDF סופי חתום</button>'
-      : '<button id="sendSigner" class="primary">שליחה לחותם'+(remaining.length?' הבא: '+esc(remaining[0]):'')+'</button>'+
+      : '<button id="sendSigner" class="primary">העברה לחותם הבא'+(remaining.length?': '+esc(remaining[0]):'')+' בוואטסאפ / שיתוף</button>'+
+        '<button id="returnPack">החזרת הקובץ למי ששלח לי (למיזוג החתימות)</button>'+
         '<button id="shareSigned">שליחת PDF חתום (גם אם לא כולם סיימו)</button>'+
         '<button id="dlSigned">הורדת PDF חתום</button>')+
     '<button id="backPrepare">חזרה למסך ההכנה</button>'+
@@ -2134,7 +2217,9 @@ function renderSummary(){
   $("#shareSigned").addEventListener("click",shareSignedPdf);
   $("#dlSigned").addEventListener("click",downloadSignedPdf);
   const sendNext=$("#sendSigner");
-  if(sendNext) sendNext.addEventListener("click",sendToSigner);
+  if(sendNext) sendNext.addEventListener("click",()=>sendChainNext());
+  const retBtn=$("#returnPack");
+  if(retBtn) retBtn.addEventListener("click",sendReturnPack);
   $("#backPrepare").addEventListener("click",closeSign);
   document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{
     signIndex=+b.dataset.goto; renderCard();
@@ -2180,13 +2265,14 @@ function dataUrlBytes(u){
   for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
   return arr;
 }
-async function buildSignedPdfBlob(){
-  const filled=fields.filter(f=>f.value);
+async function buildSignedPdfBlob(optFields,optBytes){
+  const useFields=optFields||fields;
+  const filled=useFields.filter(f=>f.value);
   if(!filled.length){ toast("עדיין לא מולא אף שדה — אין מה לשלוח."); return null; }
   toast("מכין את הקובץ החתום…");
   try{
     await document.fonts.load('600 30px Heebo').catch(()=>{});
-    const doc=await PDFLib.PDFDocument.load(pdfBytes.slice());
+    const doc=await PDFLib.PDFDocument.load((optBytes||pdfBytes).slice());
     for(const f of filled){
       const page=doc.getPage(f.page-1);
       const ph=page.getHeight();
@@ -2261,9 +2347,18 @@ function b64ToBytes(b64){
   for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
   return arr;
 }
-function packObject(){
-  return {app:"vrk-pdf",version:1,name:fileName,
-    pdfBase64:bytesToB64(pdfBytes),fields:fields,confirmed:confirmedSigners};
+function docIdFor(bytes){
+  let h=5381;
+  for(let i=0;i<bytes.length;i++) h=((h<<5)+h+bytes[i])>>>0;
+  return bytes.length+"-"+h.toString(36);
+}
+function packObject(over){
+  over=over||{};
+  return {app:"vrk-pdf",version:2,name:over.name||fileName,docId:docIdFor(pdfBytes),
+    pdfBase64:bytesToB64(pdfBytes),
+    fields:over.fields||fields,
+    confirmed:over.confirmed||confirmedSigners,
+    meta:over.meta!==undefined?over.meta:docMeta};
 }
 function exportPackage(){
   if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר לשלוח לחותם."); return; }
@@ -2274,12 +2369,14 @@ function exportPackage(){
 /* one self-contained signing file: this same page with the document and
    fields embedded, so the signer just opens the file on any phone and
    lands straight in the cards — no separate site, no app to install */
-function buildStandaloneHtml(){
+function buildStandaloneHtml(pack){
+  pack=pack||packObject();
   const clone=document.documentElement.cloneNode(true);
   const q=s=>clone.querySelector(s);
   clone.querySelector("body").className="";
   q("#toolbar").className=""; q("#workspace").className=""; q("#workspace").innerHTML="";
   q("#signMode").className=""; q("#signInner").innerHTML="";
+  const sm=q("#sendMode"); if(sm){ sm.className=""; q("#sendInner").innerHTML=""; }
   q("#empty").removeAttribute("style");
   q("#modal").className=""; q("#toast").className=""; q("#toast").textContent="";
   q("#propsBar").className=""; q("#miniBar").className="";
@@ -2288,53 +2385,411 @@ function buildStandaloneHtml(){
   q("#labelChips").innerHTML=""; q("#smartBanner").className="";
   q("#placePill").className=""; q("#placePill").textContent="";
   clone.querySelectorAll(".tool").forEach(b=>b.classList.remove("active"));
-  clone.querySelector("title").textContent=fileName+" — לחתימה";
-  const json=JSON.stringify(packObject()).replace(/</g,"\\u003c")
+  clone.querySelector("title").textContent=(pack.name||fileName)+" — לחתימה";
+  const json=JSON.stringify(pack).replace(/</g,"\\u003c")
     .replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
   const s=document.createElement("script");
   s.textContent="/*VRK_PACK_START*/window.__VRK_PACK__="+json+";/*VRK_PACK_END*/\n"+
     "window.addEventListener('load',function(){var p=window.__VRK_PACK__;"+
     "if(p&&typeof loadPdf==='function'&&typeof b64ToBytes==='function')"+
-    "loadPdf(b64ToBytes(p.pdfBase64),p.name,{fields:p.fields,goSign:true});});";
+    "loadPdf(b64ToBytes(p.pdfBase64),p.name,{fields:p.fields,confirmed:p.confirmed||[],meta:p.meta||null,goSign:true});});";
   clone.querySelector("body").appendChild(s);
   return "<!doctype html>\n"+clone.outerHTML;
 }
-async function sendToSigner(){
-  if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר לשלוח לחותם."); return; }
-  const blob=new Blob([buildStandaloneHtml()],{type:"text/html"});
-  const res=await shareOrDownload(blob, fileName+"-לחתימה.html",
-    fileName+" — לחתימה",
-    "שלום, מצורף מסמך לחתימה: "+fileName+". פתחו את הקובץ בדפדפן בטלפון, מלאו שדה־שדה, ובסוף לחצו «שליחת PDF חתום» כדי לשלוח חזרה.");
+async function shareSigningFile(pack,filename,title,text){
+  const blob=new Blob([buildStandaloneHtml(pack)],{type:"text/html"});
+  const res=await shareOrDownload(blob,filename,title,text);
   if(res==="downloaded")
     toast("קובץ החתימה ירד למכשיר. שלחו אותו בוואטסאפ — החותם פותח אותו בדפדפן וחותם כרטיס־כרטיס.");
+  return res;
 }
-$("#exportPackBtn").addEventListener("click",sendToSigner);
+async function sendToSigner(){
+  if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר לשלוח לחותם."); return; }
+  await shareSigningFile(packObject(), fileName+"-לחתימה.html",
+    fileName+" — לחתימה",
+    "שלום, מצורף מסמך לחתימה: "+fileName+". פתחו את הקובץ בדפדפן בטלפון, מלאו שדה־שדה, ובסוף שלחו חזרה או העבירו לחותם הבא.");
+}
+/* chain: keep every signature so far, hand the file to the next signer */
+async function sendChainNext(){
+  if(!fields.length){ toast("קודם מקמו שדות על המסמך."); return; }
+  const order=orderedSigners();
+  const next=order.find(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
+  const meta=Object.assign({},docMeta||{},{mode:(docMeta&&docMeta.mode)||"chain",order:order});
+  await shareSigningFile(packObject({meta:meta}), fileName+"-לחתימה.html",
+    fileName+" — לחתימה",
+    "שלום"+(next?" "+next:"")+", מצורף מסמך לחתימה: "+fileName+". פתחו את הקובץ בדפדפן בטלפון ומלאו רק את השדות שלכם. בסוף, אם נשאר עוד חותם, לחצו «העברה לחותם הבא».");
+}
+/* parallel: the signer returns this file and the organizer merges it */
+async function sendReturnPack(){
+  const meta=Object.assign({},docMeta||{},{mode:(docMeta&&docMeta.mode)||"parallel",order:orderedSigners()});
+  await shareSigningFile(packObject({meta:meta}), fileName+"-חתום-להחזרה.html",
+    fileName+" — חתום, להחזרה",
+    "הנה המסמך עם החתימה שלי: "+fileName+". פתחו אותו באתר החתימה כדי למזג את החתימות למסמך אחד.");
+}
+$("#exportPackBtn").addEventListener("click",()=>{
+  if(!fields.length){ toast("קודם מקמו לפחות שדה אחד — למשל «זיהוי חכם» למטה."); return; }
+  openSendCenter();
+});
 
+async function parsePackFile(file){
+  const text=await file.text();
+  if(/\.html?$/i.test(file.name)||file.type==="text/html"||text.trimStart().startsWith("<")){
+    const m=text.match(/\/\*VRK_PACK_START\*\/window\.__VRK_PACK__=([\s\S]*?);\/\*VRK_PACK_END\*\//);
+    if(!m) throw new Error("bad");
+    return JSON.parse(m[1]);
+  }
+  return JSON.parse(text);
+}
+function packSignerDone(pack,name){
+  const mine=(pack.fields||[]).filter(f=>f.signer===name);
+  return mine.length>0 && mine.every(f=>f.value) && (pack.confirmed||[]).includes(name);
+}
+function upsertPairFromPack(pack){
+  const m=pack.meta||{};
+  let pair=bulkPairs.find(x=>x.id===m.pairId);
+  if(!pair){
+    pair={id:m.pairId||("pair-"+Date.now()),aName:m.aName||"",aPhone:m.aPhone||"",
+      bName:m.bName||"",bPhone:m.bPhone||"",status:"sent",returnedPack:null};
+    bulkPairs.push(pair);
+  }
+  pair.returnedPack=pack;
+  const aDone=pair.aName&&packSignerDone(pack,pair.aName);
+  const bDone=pair.bName&&packSignerDone(pack,pair.bName);
+  pair.status=(aDone&&bDone)?"done":aDone?"a":bDone?"b":pair.status;
+  return pair;
+}
 async function importPackObject(pack){
   if(!pack||pack.app!=="vrk-pdf"||!pack.pdfBase64) throw new Error("bad");
+  const sameDoc=pdfDoc && pack.docId && pack.docId===docIdFor(pdfBytes);
+  if(sameDoc && pack.meta && pack.meta.pairId){
+    const pair=upsertPairFromPack(pack);
+    toast("החתימות של הזוג "+pairLabel(pair)+" עודכנו במעקב ✓");
+    openSendCenter("bulk");
+    return;
+  }
+  if(sameDoc && pack.meta && pack.meta.mode){
+    /* a signer returned the file: merge their values into this document */
+    const incoming=sanitizeFields(pack.fields||[]);
+    let merged=0;
+    for(const inc of incoming){
+      const mine=fields.find(f=>f.id===inc.id);
+      if(mine && inc.value && JSON.stringify(mine.value)!==JSON.stringify(inc.value)){
+        mine.value=inc.value; merged++;
+      }
+    }
+    for(const n of (pack.confirmed||[]))
+      if(typeof n==="string" && !confirmedSigners.includes(n)) confirmedSigners.push(n.slice(0,60));
+    commitHistory(); refreshSignerUI(); renderFields(); updateHint();
+    toast(merged?("מוזגו "+merged+" שדות חתומים ✓ "+(allSignersDone()?"כולם חתמו — המסמך מוכן!":"עדיין ממתינים לחותמים נוספים."))
+                :"הקובץ נקלט. לא נמצאו חתימות חדשות למיזוג.");
+    $("#sendMode").classList.remove("on");
+    openSignStart();
+    return;
+  }
+  if(!pdfDoc && pack.meta && pack.meta.pairId) upsertPairFromPack(pack);
   const ok=await loadPdf(b64ToBytes(pack.pdfBase64), pack.name||"מסמך",
-    {fields:pack.fields||[], confirmed:pack.confirmed||[], goSign:true});
+    {fields:pack.fields||[], confirmed:pack.confirmed||[], meta:pack.meta||null, goSign:true});
   if(ok) toast("המסמך נטען. בחרו מי חותם ומתחילים.");
 }
 async function importPackage(file){
   try{
-    await importPackObject(JSON.parse(await file.text()));
-  }catch(e){
-    toast("זה לא קובץ הכנה תקין של עורך ה־PDF.");
-  }
-}
-/* a standalone signing file can also be opened here, in case the phone
-   would not open it straight in the browser */
-async function importStandalone(file){
-  try{
-    const text=await file.text();
-    const m=text.match(/\/\*VRK_PACK_START\*\/window\.__VRK_PACK__=([\s\S]*?);\/\*VRK_PACK_END\*\//);
-    if(!m) throw new Error("bad");
-    await importPackObject(JSON.parse(m[1]));
+    await importPackObject(await parsePackFile(file));
   }catch(e){
     toast("זה לא קובץ חתימה תקין של עורך ה־PDF.");
   }
 }
+/* a standalone signing file can also be opened here, in case the phone
+   would not open it straight in the browser */
+async function importStandalone(file){ return importPackage(file); }
+
+
+/* ================= send center: parallel / chain / bulk pairs ================= */
+const PAIR_STATUS={new:"לא נשלח",sent:"נשלח",a:"צד א חתם ✓",b:"צד ב חתם ✓",done:"הושלם ✓✓"};
+function pairLabel(pair){
+  return [pair.aName,pair.bName].filter(Boolean).join(" + ")||"זוג ללא שם";
+}
+function templateSigners(){
+  return signersList().filter(n=>fields.some(f=>f.signer===n));
+}
+function waPhone(raw){
+  let d=String(raw||"").replace(/\D/g,"");
+  if(d.startsWith("00")) d=d.slice(2);
+  if(d.startsWith("0")) d="972"+d.slice(1);
+  return d;
+}
+function openSendCenter(tab){
+  if(tab) sendTab=tab;
+  $("#sendMode").classList.add("on");
+  $("#sendMode").scrollTop=0;
+  renderSendCenter();
+}
+function closeSendCenter(){ $("#sendMode").classList.remove("on"); }
+function howSteps(list){
+  return '<div class="howSteps">'+list.map((x,i)=>
+    '<div class="howStep"><span class="n">'+(i+1)+'</span><span>'+x+'</span></div>').join("")+'</div>';
+}
+function renderSendCenter(){
+  const signers=templateSigners();
+  let html='<div class="signTop"><button id="sendClose">→ חזרה למסמך</button>'+
+    '<span class="who">שליחה לחתימה</span></div>'+
+    '<div class="card"><h2>איך שולחים את «'+esc(fileName)+'»?</h2>'+
+    '<div class="sub">בוחרים דרך אחת. החותם מקבל קובץ, פותח אותו בטלפון בדפדפן וחותם כרטיס־כרטיס — בלי הרשמה ובלי להתקין כלום.</div>'+
+    '<div class="modeTabs">'+
+    '<button class="modeTab'+(sendTab==="parallel"?" active":"")+'" data-tab="parallel">שני חותמים<small>במקביל, ואז ממזגים</small></button>'+
+    '<button class="modeTab'+(sendTab==="chain"?" active":"")+'" data-tab="chain">שרשרת<small>אחד מעביר לשני</small></button>'+
+    '<button class="modeTab'+(sendTab==="bulk"?" active":"")+'" data-tab="bulk">זוגות<small>30–40 זוגות + מעקב</small></button>'+
+    '</div><div id="sendTabBody"></div></div>';
+  $("#sendInner").innerHTML=html;
+  $("#sendClose").addEventListener("click",closeSendCenter);
+  document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+    sendTab=b.dataset.tab; renderSendCenter();
+  }));
+  const body=$("#sendTabBody");
+  if(signers.length<1){
+    body.innerHTML='<div class="waitBanner">קודם מקמו שדות על המסמך — למשל עם «זיהוי חכם».</div>';
+    return;
+  }
+  if(sendTab==="parallel") renderParallelTab(body,signers);
+  else if(sendTab==="chain") renderChainTab(body,signers);
+  else renderBulkTab(body,signers);
+}
+function twoSignersNote(signers){
+  if(signers.length>=2) return "";
+  return '<div class="waitBanner">בטופס יש כרגע חותם אחד ('+esc(signers[0])+'). '+
+    'כדי ששני אנשים יחתמו, חזרו למסמך, הוסיפו חותם שני עם «＋ חותם» ומקמו גם את השדות שלו.</div>';
+}
+function renderParallelTab(body,signers){
+  let html=howSteps([
+    "שולחים לכל חותם את הקובץ שלו בוואטסאפ — אפשר לשני החותמים באותו זמן.",
+    "כל חותם ממלא רק את השדות שלו, מאשר בשמו, ולוחץ «החזרת הקובץ למי ששלח לי».",
+    "כשהקובץ חוזר אליכם, לוחצים כאן «קיבלתי קובץ חתום — מיזוג». המערכת מסדרת מי חתם ומי נשאר, ובסוף מורידים PDF סופי אחד."]);
+  html+=twoSignersNote(signers);
+  for(const n of signers){
+    html+='<div class="sendRow"><span class="swatch" style="background:'+signerColor(n)+'"></span>'+
+      '<span class="who2">'+esc(n)+'</span>'+statusBadge(n)+
+      '<button class="primary" data-send-parallel="'+esc(n)+'">שליחה ל'+esc(n)+'</button></div>';
+  }
+  html+='<button class="bigBtn" id="mergeBtn">קיבלתי קובץ חתום — מיזוג לתוך המסמך</button>';
+  if(allSignersDone())
+    html+='<div class="readyBanner">כולם חתמו ואישרו ✓</div>'+
+      '<button class="bigBtn primary" id="sendFinalPdf">שליחת PDF סופי חתום</button>';
+  body.innerHTML=html;
+  body.querySelectorAll("[data-send-parallel]").forEach(b=>b.addEventListener("click",async()=>{
+    const target=b.dataset.sendParallel;
+    const cleanFields=fields.map(f=>Object.assign({},f,
+      {value:f.signer===target?f.value:null}));
+    const pack=packObject({fields:cleanFields,
+      confirmed:confirmedSigners.filter(n=>n===target),
+      meta:{mode:"parallel",target:target,order:signers}});
+    await shareSigningFile(pack,fileName+"-לחתימה-"+target+".html",
+      fileName+" — לחתימה",
+      "שלום "+target+", מצורף מסמך לחתימה: "+fileName+". פתחו את הקובץ בדפדפן בטלפון, מלאו את השדות שלכם, אשרו בשמכם, ולחצו «החזרת הקובץ למי ששלח לי».");
+  }));
+  $("#mergeBtn").addEventListener("click",()=>$("#mergeInput").click());
+  const fin=$("#sendFinalPdf");
+  if(fin) fin.addEventListener("click",shareSignedPdf);
+}
+function renderChainTab(body,signers){
+  const order=orderedSigners();
+  let html=howSteps([
+    "מסדרים את סדר החתימה עם החצים, ושולחים לחותם הראשון.",
+    "החותם ממלא את השדות שלו ומאשר. בסוף מופיע לו כפתור «העברה לחותם הבא» — הוא שולח את אותו קובץ, עם החתימה שלו בפנים, לחותם הבא בוואטסאפ.",
+    "האחרון בשרשרת שולח PDF סופי חתום. ככה כל החתימות מצטברות במסמך אחד, בלי למזג ידנית."]);
+  html+=twoSignersNote(signers);
+  order.forEach((n,i)=>{
+    html+='<div class="sendRow"><span class="n" style="width:28px;height:28px;border-radius:50%;background:'+signerColor(n)+
+      ';color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">'+(i+1)+'</span>'+
+      '<span class="who2">'+esc(n)+'</span>'+statusBadge(n)+
+      '<button class="ordBtn" data-move="-1" data-name="'+esc(n)+'" aria-label="הזז למעלה">↑</button>'+
+      '<button class="ordBtn" data-move="1" data-name="'+esc(n)+'" aria-label="הזז למטה">↓</button></div>';
+  });
+  const next=order.find(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
+  html+='<button class="bigBtn primary" id="chainSend">'+
+    (next?("שליחה לחותם הבא בשרשרת: "+esc(next)):"כולם חתמו ✓")+'</button>';
+  body.innerHTML=html;
+  body.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>{
+    const cur=orderedSigners(), i=cur.indexOf(b.dataset.name), j=i+ +b.dataset.move;
+    if(j<0||j>=cur.length) return;
+    const tmp=cur[i]; cur[i]=cur[j]; cur[j]=tmp;
+    chainOrder=cur; renderSendCenter();
+  }));
+  $("#chainSend").addEventListener("click",()=>{
+    if(allSignersDone()){ shareSignedPdf(); return; }
+    chainOrder=orderedSigners(); sendChainNext();
+  });
+}
+/* ---- bulk pairs ---- */
+function pairPack(pair){
+  const signers=templateSigners();
+  const map={};
+  if(signers[0]) map[signers[0]]=pair.aName||signers[0];
+  if(signers[1]) map[signers[1]]=pair.bName||signers[1];
+  const pairFields=fields.map(f=>Object.assign({},f,
+    {signer:map[f.signer]||f.signer,value:null}));
+  return packObject({fields:pairFields,confirmed:[],
+    meta:{mode:"bulk",pairId:pair.id,aName:pair.aName,aPhone:pair.aPhone,
+      bName:pair.bName,bPhone:pair.bPhone,
+      order:[pair.aName,pair.bName].filter(Boolean)}});
+}
+async function sharePair(pair,side){
+  const name=side==="a"?pair.aName:pair.bName;
+  const res=await shareSigningFile(pairPack(pair),
+    fileName+"-"+pairLabel(pair)+"-לחתימה.html",
+    fileName+" — לחתימה",
+    "שלום"+(name?" "+name:"")+", מצורף מסמך לחתימה: "+fileName+
+    ". פתחו את הקובץ בדפדפן בטלפון ומלאו את השדות שלכם. בסוף העבירו לבן/בת הזוג עם «העברה לחותם הבא», או החזירו אליי.");
+  if(res!=="cancelled" && pair.status==="new"){ pair.status="sent"; renderPairList(); }
+}
+function pairWaLink(pair,side){
+  const name=side==="a"?pair.aName:pair.bName;
+  const phone=waPhone(side==="a"?pair.aPhone:pair.bPhone);
+  const text="שלום"+(name?" "+name:"")+", שולח לך מסמך לחתימה: "+fileName+
+    ". הקובץ מצורף כאן בהודעה הבאה — פותחים אותו בטלפון, ממלאים וחותמים.";
+  return "https://wa.me/"+phone+"?text="+encodeURIComponent(text);
+}
+function renderBulkTab(body,signers){
+  let html=howSteps([
+    "מוסיפים זוגות: שם וטלפון של צד א, שם וטלפון של צד ב. אפשר גם להדביק רשימה שלמה בבת אחת.",
+    "לכל זוג לוחצים «שליחה לצד א» (או לצד ב) — נוצר קובץ נפרד עם השמות של הזוג, ונפתח שיתוף לוואטסאפ.",
+    "צד אחד חותם ומעביר לשני מתוך הקובץ. כשקובץ חוזר אליכם, «מיזוג קבצים שחזרו» מעדכן לבד את המעקב: מי חתם ומי נשאר."]);
+  html+=twoSignersNote(signers);
+  if(signers.length>=2)
+    html+='<div class="hint" style="margin:4px 0 10px">בטופס: צד א = <b>'+esc(signers[0])+
+      '</b> · צד ב = <b>'+esc(signers[1])+'</b>. בשליחה השמות מתחלפים לשמות של כל זוג.</div>';
+  html+='<div class="pairForm">'+
+    '<input id="pdAName" placeholder="שם צד א" value="'+esc(pairDraft.aName)+'" />'+
+    '<input id="pdAPhone" placeholder="טלפון צד א" inputmode="tel" value="'+esc(pairDraft.aPhone)+'" />'+
+    '<input id="pdBName" placeholder="שם צד ב" value="'+esc(pairDraft.bName)+'" />'+
+    '<input id="pdBPhone" placeholder="טלפון צד ב" inputmode="tel" value="'+esc(pairDraft.bPhone)+'" />'+
+    '</div><button class="bigBtn primary" id="addPairBtn" style="margin-top:0">＋ הוספת זוג</button>'+
+    '<details style="margin-top:14px"><summary style="font-weight:800;font-size:15.5px;padding:10px 2px;cursor:pointer">הדבקת רשימה שלמה (30–40 זוגות בבת אחת)</summary>'+
+    '<p class="hint" style="margin:6px 0">שורה לכל זוג, בפסיקים: שם א, טלפון א, שם ב, טלפון ב. אפשר להדביק מאקסל או מהודעה.</p>'+
+    '<textarea class="bulkPaste" id="bulkPaste" placeholder="דנה כהן, 050-1234567, אבי כהן, 052-7654321">'+esc(bulkPasteDraft)+'</textarea>'+
+    '<button class="bigBtn" id="addPasteBtn">הוספת כל הזוגות מהרשימה</button></details>'+
+    '<div class="bulkBar"><span class="cnt" id="bulkCount"></span>'+
+    '<button id="mergePairsBtn">מיזוג קבצים שחזרו</button>'+
+    '<button id="csvBtn">הורדת מעקב</button></div>'+
+    '<div class="progress"><div id="bulkProgress" style="width:0%"></div></div>'+
+    '<div id="pairList"></div>';
+  body.innerHTML=html;
+  const draftMap={pdAName:"aName",pdAPhone:"aPhone",pdBName:"bName",pdBPhone:"bPhone"};
+  for(const id in draftMap)
+    $("#"+id).addEventListener("input",e=>{ pairDraft[draftMap[id]]=e.target.value; });
+  $("#bulkPaste").addEventListener("input",e=>{ bulkPasteDraft=e.target.value; });
+  $("#addPairBtn").addEventListener("click",()=>{
+    const d={aName:pairDraft.aName.trim(),aPhone:pairDraft.aPhone.trim(),
+             bName:pairDraft.bName.trim(),bPhone:pairDraft.bPhone.trim()};
+    if(!d.aName&&!d.bName){ toast("כתבו לפחות שם אחד לזוג."); $("#pdAName").focus(); return; }
+    bulkPairs.push(Object.assign({id:"pair-"+Date.now()+"-"+bulkPairs.length,
+      status:"new",returnedPack:null},d));
+    pairDraft={aName:"",aPhone:"",bName:"",bPhone:""};
+    renderSendCenter();
+    toast("הזוג נוסף ✓ עכשיו אפשר לשלוח לו מהרשימה למטה.");
+  });
+  $("#addPasteBtn").addEventListener("click",()=>{
+    const added=parsePairsPaste(bulkPasteDraft);
+    if(!added){ toast("לא נמצאו זוגות ברשימה. שורה לכל זוג: שם א, טלפון א, שם ב, טלפון ב."); return; }
+    bulkPasteDraft="";
+    renderSendCenter();
+    toast("נוספו "+added+" זוגות ✓");
+  });
+  $("#mergePairsBtn").addEventListener("click",()=>$("#mergeInput").click());
+  $("#csvBtn").addEventListener("click",downloadPairsCsv);
+  renderPairList();
+}
+function parsePairsPaste(text){
+  let added=0;
+  for(const line of String(text||"").split(/\r?\n/)){
+    const parts=line.split(/[,;\t]/).map(x=>x.trim()).filter(Boolean);
+    if(!parts.length) continue;
+    const isPhone=x=>/^[+\d][\d\s\-()]{6,}$/.test(x);
+    let pair=null;
+    if(parts.length>=4) pair={aName:parts[0],aPhone:parts[1],bName:parts[2],bPhone:parts[3]};
+    else if(parts.length===3) pair=isPhone(parts[1])
+      ? {aName:parts[0],aPhone:parts[1],bName:parts[2],bPhone:""}
+      : {aName:parts[0],aPhone:"",bName:parts[1],bPhone:parts[2]};
+    else if(parts.length===2) pair=isPhone(parts[1])
+      ? {aName:parts[0],aPhone:parts[1],bName:"",bPhone:""}
+      : {aName:parts[0],aPhone:"",bName:parts[1],bPhone:""};
+    else pair={aName:parts[0],aPhone:"",bName:"",bPhone:""};
+    bulkPairs.push(Object.assign({id:"pair-"+Date.now()+"-"+bulkPairs.length,
+      status:"new",returnedPack:null},pair));
+    added++;
+  }
+  return added;
+}
+function renderPairList(){
+  const wrap=$("#pairList"); if(!wrap) return;
+  const done=bulkPairs.filter(x=>x.status==="done").length;
+  const cnt=$("#bulkCount");
+  if(cnt) cnt.textContent=bulkPairs.length
+    ? (bulkPairs.length+" זוגות · "+done+" הושלמו")
+    : "עדיין אין זוגות ברשימה";
+  const bar=$("#bulkProgress");
+  if(bar) bar.style.width=(bulkPairs.length?Math.round(done/bulkPairs.length*100):0)+"%";
+  if(!bulkPairs.length){
+    wrap.innerHTML='<div class="waitBanner">מוסיפים זוג ראשון למעלה, או מדביקים רשימה שלמה.</div>';
+    return;
+  }
+  wrap.innerHTML=bulkPairs.map((pair,i)=>{
+    const opts=Object.keys(PAIR_STATUS).map(k=>
+      '<option value="'+k+'"'+(pair.status===k?" selected":"")+'>'+PAIR_STATUS[k]+'</option>').join("");
+    return '<div class="pairCard'+(pair.status==="done"?" done":"")+'" data-pair="'+i+'">'+
+      '<div class="pairHead"><span class="ttl">'+(i+1)+'. '+esc(pairLabel(pair))+'</span>'+
+      '<select data-pair-status aria-label="סטטוס הזוג">'+opts+'</select>'+
+      '<button class="pairDel" data-pair-del aria-label="מחיקת הזוג">מחיקה</button></div>'+
+      '<div class="pairNames">'+
+      '<input data-pair-field="aName" placeholder="שם צד א" value="'+esc(pair.aName)+'" />'+
+      '<input data-pair-field="aPhone" placeholder="טלפון צד א" inputmode="tel" value="'+esc(pair.aPhone)+'" />'+
+      '<input data-pair-field="bName" placeholder="שם צד ב" value="'+esc(pair.bName)+'" />'+
+      '<input data-pair-field="bPhone" placeholder="טלפון צד ב" inputmode="tel" value="'+esc(pair.bPhone)+'" />'+
+      '</div><div class="pairBtns">'+
+      '<button class="primary" data-pair-send="a">שליחת קובץ לצד א'+(pair.aName?": "+esc(pair.aName):"")+'</button>'+
+      '<button class="primary" data-pair-send="b">שליחת קובץ לצד ב'+(pair.bName?": "+esc(pair.bName):"")+'</button>'+
+      (waPhone(pair.aPhone)?'<button class="waBtn" data-pair-wa="a">הודעת וואטסאפ לצד א</button>':"")+
+      (waPhone(pair.bPhone)?'<button class="waBtn" data-pair-wa="b">הודעת וואטסאפ לצד ב</button>':"")+
+      (pair.returnedPack?'<button data-pair-pdf>הורדת PDF חתום של הזוג</button>':"")+
+      '</div></div>';
+  }).join("");
+  wrap.querySelectorAll(".pairCard").forEach(card=>{
+    const pair=bulkPairs[+card.dataset.pair];
+    card.querySelector("[data-pair-status]").addEventListener("change",e=>{
+      pair.status=e.target.value; renderPairList();
+    });
+    card.querySelector("[data-pair-del]").addEventListener("click",()=>{
+      bulkPairs=bulkPairs.filter(x=>x!==pair); renderPairList();
+    });
+    card.querySelectorAll("[data-pair-field]").forEach(inp=>
+      inp.addEventListener("change",()=>{ pair[inp.dataset.pairField]=inp.value.trim(); renderPairList(); }));
+    card.querySelectorAll("[data-pair-send]").forEach(b=>
+      b.addEventListener("click",()=>sharePair(pair,b.dataset.pairSend)));
+    card.querySelectorAll("[data-pair-wa]").forEach(b=>
+      b.addEventListener("click",()=>window.open(pairWaLink(pair,b.dataset.pairWa),"_blank")));
+    const pdfBtn=card.querySelector("[data-pair-pdf]");
+    if(pdfBtn) pdfBtn.addEventListener("click",async()=>{
+      const pack=pair.returnedPack;
+      const blob=await buildSignedPdfBlob(sanitizeFields(pack.fields||[]),b64ToBytes(pack.pdfBase64));
+      if(blob) downloadBlob(blob,fileName+"-"+pairLabel(pair)+"-חתום.pdf");
+    });
+  });
+}
+function downloadPairsCsv(){
+  if(!bulkPairs.length){ toast("אין עדיין זוגות להורדה."); return; }
+  const cell=v=>'"'+String(v||"").replace(/"/g,'""')+'"';
+  const rows=[["צד א","טלפון א","צד ב","טלפון ב","סטטוס"].map(cell).join(",")]
+    .concat(bulkPairs.map(x=>[x.aName,x.aPhone,x.bName,x.bPhone,PAIR_STATUS[x.status]].map(cell).join(",")));
+  downloadBlob(new Blob(["\ufeff"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"}),
+    fileName+"-מעקב-זוגות.csv");
+  toast("רשימת המעקב ירדה ✓");
+}
+$("#mergeInput").addEventListener("change",async e=>{
+  const files=[...e.target.files]; e.target.value="";
+  for(const f of files){
+    try{ await importPackObject(await parsePackFile(f)); }
+    catch(err){ toast("אחד הקבצים לא תקין ולא מוזג."); }
+  }
+  if($("#sendMode").classList.contains("on") && sendTab==="bulk") renderPairList();
+});
 
 /* ================= file picking / drop ================= */
 async function handleFile(file){
