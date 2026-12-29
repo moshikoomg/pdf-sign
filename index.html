@@ -1,0 +1,2411 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>חתימת PDF חינם — חוזים וטפסים מהטלפון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#e9ecf2; --panel:#ffffff; --panel2:#f4f6fa; --ink:#17233b; --muted:#5b6b84;
+    --line:#d7dde8; --navy:#1b2a4a; --accent:#d92d20; --accent-ink:#ffffff;
+    --good:#067647; --shadow:0 10px 30px rgba(23,35,59,.16);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#11151d; --panel:#1a2130; --panel2:#222b3d; --ink:#eef2f9; --muted:#9fb0c7;
+      --line:#303c52; --navy:#dbe6f7; --shadow:0 10px 30px rgba(0,0,0,.5); }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Heebo",Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+  button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:10px;padding:8px 14px;font-size:15px;font-weight:600;min-height:40px;
+    display:inline-flex;align-items:center;gap:7px;justify-content:center}
+  button:hover{border-color:var(--muted)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button svg{width:18px;height:18px;flex:none}
+  input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink);background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:40px}
+  input:focus,select:focus,textarea:focus{outline:2px solid #2563eb;outline-offset:1px}
+
+  header{position:sticky;top:0;z-index:40;background:var(--panel);border-bottom:1px solid var(--line);
+    padding:8px 12px;display:none;flex-direction:column;gap:7px}
+  header.on{display:flex}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .bar .spacer{flex:1}
+  .fileinfo{font-size:13px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hint{font-size:13.5px;color:var(--muted)}
+  .hint b{color:var(--ink)}
+  /* signer chips: one tap chooses whose fields you place */
+  .signerChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .signerChip{border-radius:999px;padding:7px 13px;min-height:40px;font-size:14.5px}
+  .signerChip .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .signerChip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .signerChip.active{color:#14213d} }
+  .iconBtn{min-width:44px;min-height:44px;padding:8px}
+  /* bottom dock: field types in thumb reach, always visible while preparing */
+  #dock{position:fixed;inset-inline:0;bottom:0;z-index:45;display:none;
+    padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(23,35,59,.14)}
+  body.hasDoc #dock{display:block}
+  .dockInner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .tool{flex-direction:column;gap:3px;padding:8px 2px;font-size:13.5px;font-weight:700;min-height:58px;border-radius:14px}
+  .tool svg{width:22px;height:22px}
+  .tool.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .tool.active{color:#14213d} }
+  .tool.smart{border-color:var(--accent);color:var(--accent)}
+  .tool.smart.busy{opacity:.55}
+  #placePill{position:fixed;inset-inline:0;margin:auto;width:fit-content;max-width:94vw;z-index:46;
+    bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;
+    box-shadow:var(--shadow);display:none;text-align:center;pointer-events:none}
+  @media (prefers-color-scheme: dark){ #placePill{color:#14213d} }
+  #placePill.on{display:block}
+  /* smart-detection offer banner */
+  #smartBanner{position:fixed;inset-inline:10px;margin:auto;max-width:640px;z-index:46;display:none;
+    bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--panel);border:2px solid var(--accent);border-radius:18px;padding:14px 16px;
+    box-shadow:var(--shadow);align-items:center;gap:12px}
+  #smartBanner.on{display:flex}
+  #smartBanner .txt{flex:1;font-size:15.5px;font-weight:600;line-height:1.45}
+  #smartBanner button{min-height:52px;border-radius:13px;font-size:15.5px}
+  /* selected field: a slim one-row bar by default so the document stays
+     visible and the next field can be placed immediately; the full
+     editor sheet opens only when the user asks for it */
+  #miniBar{position:fixed;inset-inline:8px;margin:auto;max-width:680px;z-index:47;display:none;
+    bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--panel);border:1.5px solid var(--navy);border-radius:16px;
+    box-shadow:var(--shadow);padding:6px;gap:6px;align-items:stretch}
+  #miniBar.on{display:flex}
+  #miniBar button{min-height:52px;border-radius:12px;font-size:15px}
+  #miniLabel{flex:1;min-width:0;justify-content:flex-start;font-weight:800;overflow:hidden}
+  #miniLabel .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  #miniLabel .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #miniDel{color:var(--accent)}
+  #miniClose{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:800}
+  @media (prefers-color-scheme:dark){ #miniClose{color:#14213d} }
+  /* full editor sheet: on demand only, anchored to the very bottom
+     (over the dock) so it steals as little document height as possible */
+  #propsBar{position:fixed;inset-inline:0;margin:auto;max-width:680px;z-index:50;display:none;
+    bottom:0;
+    background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;
+    box-shadow:var(--shadow);padding:8px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    max-height:56dvh;overflow-y:auto;overscroll-behavior:contain}
+  #propsBar.on{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+  .sheetHead{display:flex;align-items:center;gap:8px;position:sticky;top:-8px;background:var(--panel);
+    padding:8px 0 4px;z-index:2}
+  .sheetHead .ttl{flex:1;font-weight:800;font-size:16.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sheetHead button{min-height:46px;border-radius:12px}
+  .nudgeRow{display:flex;gap:6px;align-items:center}
+  .nudgeRow .hint{flex:1}
+  .nudgeRow button{min-width:52px;min-height:52px;font-size:19px;border-radius:12px;padding:4px}
+  .propsRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  #propsBar label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  #propsBar input[type=color]{width:48px;padding:3px;min-height:44px}
+  #propsBar input[type=range]{width:120px;padding:0;min-height:44px}
+  #propLabel{flex:1;min-width:150px;font-size:17px;min-height:52px;font-weight:600}
+  .typeChips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .typeChip{flex-direction:column;gap:2px;min-height:54px;border-radius:13px;font-size:13.5px;padding:6px 2px}
+  .typeChip svg{width:20px;height:20px}
+  .typeChip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .typeChip.active{color:#14213d} }
+  .labelChips{display:flex;flex-wrap:wrap;gap:6px}
+  .labelChip{border-radius:999px;min-height:40px;padding:6px 14px;font-size:14px;background:var(--panel2)}
+  .sheetActions{display:flex;gap:8px}
+  .sheetActions button{flex:1;min-height:50px;border-radius:13px;font-size:15px}
+  #styleDetails{border-top:1px solid var(--line);padding-top:8px}
+  #styleDetails summary{cursor:pointer;font-weight:700;font-size:15px;padding:8px 2px;min-height:40px}
+  #styleDetails .propsRow{margin-top:6px}
+  #propBold.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  @media (prefers-color-scheme:dark){ #propBold.active{color:#14213d} }
+  #propPreviewWrap{display:none}
+  #propPreviewWrap.on{display:block}
+  #propPreview{background:#fff;border:2px dashed var(--muted);border-radius:8px;overflow:hidden;
+    display:flex;align-items:center;margin-top:4px;max-width:100%}
+  #propPreviewInner{width:100%;padding:0 6px;white-space:nowrap;overflow:hidden;box-sizing:border-box}
+  .stylePreview{background:#fff;border:2px dashed var(--muted);border-radius:10px;overflow:hidden;
+    display:flex;align-items:center;margin-top:12px;min-height:52px}
+  .stylePreviewInner{width:100%;padding:0 8px;white-space:nowrap;overflow:hidden;box-sizing:border-box}
+  .fieldHint{font-size:13px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;gap:10px}
+  .swatch{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}
+
+  #empty{max-width:820px;margin:0 auto;padding:0 18px 60px}
+  .siteHead{display:flex;align-items:center;gap:10px;padding:14px 0 10px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
+  .brandMark{width:44px;height:44px;border-radius:13px;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none}
+  .brandMark svg{width:26px;height:26px}
+  .brandName{font-weight:800;font-size:19px;line-height:1.15}
+  .brandSub{color:var(--muted);font-size:13.5px}
+  .langBar{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:4px}
+  .langBar button{border:none;background:none;border-radius:999px;min-height:44px;
+    padding:7px 13px;font-size:14.5px;font-weight:700;color:var(--muted)}
+  .langBar button.active{background:var(--navy);color:#fff}
+  @media (prefers-color-scheme:dark){ .langBar button.active{color:#14213d} }
+  #empty h1{font-size:32px;line-height:1.25;margin:16px 0 10px;font-weight:800}
+  #empty p.lead{font-size:17.5px;color:var(--muted);line-height:1.6;margin:0 0 16px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .badge{background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    padding:8px 15px;font-weight:700;font-size:14.5px;display:inline-flex;gap:7px;align-items:center}
+  .badge svg{width:17px;height:17px;color:var(--good)}
+  .secTitle{font-size:21px;font-weight:800;margin:34px 0 14px}
+  .uses{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .use{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .use h3{margin:0 0 6px;font-size:16px}
+  .use p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  .siteFoot{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:13.5px;text-align:center;line-height:1.6}
+  @media (max-width:640px){ .uses{grid-template-columns:1fr} .brand{min-width:0}
+    .langBar{width:100%} .langBar button{flex:1;padding:7px 4px} }
+  .drop{border:2px dashed var(--muted);border-radius:20px;background:var(--panel);padding:38px 20px;text-align:center;transition:.15s}
+  .drop.over{border-color:var(--accent);background:var(--panel2)}
+  .drop .big{font-size:19px;font-weight:700;margin:10px 0 4px}
+  .drop .small{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .drop .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .step .n{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;
+    display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  @media (prefers-color-scheme: dark){ .step .n{color:#14213d} }
+  .step h3{margin:0 0 6px;font-size:16px}
+  .step p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  .privacy{margin-top:20px;font-size:13.5px;color:var(--muted);text-align:center}
+  @media (max-width:640px){ .steps{grid-template-columns:1fr} #empty h1{font-size:25px} }
+
+  #workspace{padding:26px 10px calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:none;flex-direction:column;align-items:center;gap:30px}
+  #workspace.on{display:flex}
+  .pageWrap{position:relative;background:#fff;box-shadow:var(--shadow);border-radius:3px;flex:none}
+  /* PDF canvases must stay LTR even though the page is RTL: pdf.js draws
+     glyph-by-glyph with fillText and never sets ctx.direction, so an RTL
+     canvas makes textAlign:start resolve to "right" and every glyph is
+     shifted left by its own width — Hebrew letters overlap and vanish. */
+  .pageWrap canvas.page{display:block;width:100%;height:100%;border-radius:3px;direction:ltr}
+  .preview canvas{direction:ltr}
+  .pageNum{position:absolute;top:-22px;inset-inline-start:2px;font-size:12.5px;color:var(--muted)}
+  /* placing: tap adds, sideways drag draws the area, vertical drag still
+     scrolls the document — the page must never be trapped */
+  body.placing .pageWrap{cursor:crosshair;touch-action:pan-y pinch-zoom}
+  .drawRect{position:absolute;border:2.5px solid var(--accent);background:rgba(217,45,32,.13);
+    border-radius:8px;pointer-events:none;z-index:6}
+  .guide{position:absolute;background:#2563eb;pointer-events:none;z-index:5;opacity:.75}
+  .guide.v{top:0;bottom:0;width:1.5px}
+  .guide.h{left:0;right:0;height:1.5px}
+  /* unselected field: a vertical swipe starting on it scrolls the page,
+     a tap selects it; once selected, dragging moves it */
+  .field{position:absolute;border:2px dashed;border-radius:8px;cursor:grab;touch-action:pan-y pinch-zoom;
+    display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
+  .field.selected{touch-action:none}
+  /* generous invisible grab area so small fields are easy to catch with a finger */
+  .field::before{content:"";position:absolute;inset:-12px;border-radius:14px}
+  .field.selected{z-index:4}
+  .field .tag{position:absolute;top:-13px;inset-inline-start:6px;font-size:11.5px;font-weight:700;color:#fff;
+    padding:1px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;max-width:170%;overflow:hidden;text-overflow:ellipsis}
+  .field .inner{font-weight:700;font-size:14px;pointer-events:none;text-align:center;padding:2px 6px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .field img{max-width:100%;max-height:100%;pointer-events:none}
+  .field.selected{border-style:solid;box-shadow:0 0 0 3px rgba(37,99,235,.35)}
+  .field .handle{position:absolute;right:-20px;bottom:-20px;width:42px;height:42px;border-radius:50%;
+    background:rgba(255,255,255,.001);cursor:nwse-resize;display:none;touch-action:none;z-index:3}
+  .field .handle::after{content:"";position:absolute;inset:9px;border-radius:50%;
+    background:#fff;border:2.5px solid #2563eb;box-shadow:0 2px 8px rgba(23,35,59,.3)}
+  .field.selected .handle{display:block}
+  .field.filled{border-style:solid}
+
+  #signMode{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;display:none}
+  #signMode.on{display:block}
+  .signInner{max-width:700px;margin:0 auto;padding:18px 14px calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .signTop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .signTop .who{font-weight:800;font-size:18px}
+  .progress{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:8px}
+  .progress>div{height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+  .progressTxt{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 4px;font-size:23px;font-weight:800}
+  .card .sub{color:var(--muted);font-size:14.5px;margin-bottom:16px}
+  .preview{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;margin-bottom:8px}
+  .preview img,.preview canvas{display:block;width:100%}
+  .preview .hl{position:absolute;border:3px solid var(--accent);border-radius:6px;
+    box-shadow:0 0 0 9999px rgba(20,30,55,.38);pointer-events:none}
+  .preview .hl::after{content:"";position:absolute;inset:-3px;border-radius:6px;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,45,32,.45)}100%{box-shadow:0 0 0 14px rgba(217,45,32,0)}}
+  @media (prefers-reduced-motion:reduce){ .preview .hl::after{animation:none} }
+  .previewBar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
+  .previewBar .where{font-size:13px;color:var(--muted)}
+  .previewBar button{min-height:34px;padding:5px 12px;font-size:13.5px}
+  .card input[type=text],.card input[type=date]{width:100%;font-size:19px;padding:14px;min-height:56px}
+  .padWrap{border:2px dashed var(--muted);border-radius:14px;background:#fff;position:relative;overflow:hidden}
+  .padWrap canvas{display:block;width:100%;height:190px;touch-action:none;cursor:crosshair}
+  .padWrap .padHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#98a5bb;font-size:16px;pointer-events:none}
+  .padRow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+  .inkBtn{border-radius:999px;padding:6px 14px;min-height:36px}
+  .inkBtn.active{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .checkBig{width:100%;min-height:110px;border:2px dashed var(--muted);border-radius:14px;background:var(--panel2);
+    font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:14px}
+  .checkBig .box{width:44px;height:44px;border:3px solid var(--muted);border-radius:9px;background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:32px;color:#16337a;font-weight:800;flex:none}
+  .checkBig.on{border-color:var(--good);border-style:solid}
+  .checkBig.on .box{border-color:var(--good)}
+  .cardNav{display:flex;gap:10px;margin-top:20px}
+  .cardNav .next{flex:1;min-height:56px;font-size:18px;border-radius:14px}
+  .cardNav .prev{min-height:56px;border-radius:14px;padding:8px 20px}
+  .skipRow{text-align:center;margin-top:12px}
+  .skipRow button{border:none;background:none;color:var(--muted);text-decoration:underline;min-height:36px}
+  .signerPick{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .signerPick button{justify-content:flex-start;min-height:64px;font-size:17px;border-radius:14px;padding:12px 16px;text-align:start;flex-wrap:wrap}
+  .signerPick .meta{margin-inline-start:auto;font-size:13.5px;color:var(--muted);font-weight:500}
+  .signerPick .st{font-size:13.5px;font-weight:800;border-radius:999px;padding:3px 11px;background:var(--panel2);color:var(--muted)}
+  .signerPick .st.done{background:#dcfae6;color:var(--good)}
+  .signerPick .st.wait{background:#fef0c7;color:#93370d}
+  .readyBanner{background:#dcfae6;border:1.5px solid var(--good);color:#054f31;border-radius:14px;
+    padding:14px 16px;font-weight:800;font-size:16.5px;margin-top:14px;text-align:center}
+  .waitBanner{background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;
+    padding:12px 16px;font-weight:700;font-size:15px;margin-top:14px;text-align:center}
+  .confirmBtn{width:100%;min-height:60px;border-radius:14px;font-size:17px;margin-top:14px}
+  .confirmBtn.done{background:#dcfae6;border-color:var(--good);color:#054f31}
+  .summaryList{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+  .summaryList .item{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:11px 14px;font-size:15px;text-align:start;width:100%}
+  .summaryList .st{margin-inline-start:auto;font-weight:700;font-size:13.5px;flex:none}
+  .st.ok{color:var(--good)} .st.miss{color:var(--accent)}
+  .doneIcon{width:74px;height:74px;border-radius:50%;background:#dcfae6;color:var(--good);
+    display:flex;align-items:center;justify-content:center;margin:6px auto 14px}
+  .center{text-align:center}
+  .stack{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .stack button{min-height:54px;font-size:16.5px;border-radius:14px}
+
+  #modal{position:fixed;inset:0;z-index:80;background:rgba(15,22,38,.55);display:none;align-items:center;justify-content:center;padding:18px}
+  #modal.on{display:flex}
+  .modalBox{background:var(--panel);border-radius:18px;padding:22px;max-width:420px;width:100%;box-shadow:var(--shadow)}
+  .modalBox h3{margin:0 0 14px;font-size:19px}
+  .modalBox input{width:100%}
+  .modalBox .row{display:flex;gap:10px;margin-top:16px}
+  .modalBox .row button{flex:1;min-height:48px}
+  #toast{position:fixed;bottom:calc(100px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    inset-inline:0;margin:auto;width:fit-content;max-width:92vw;z-index:90;background:var(--navy);color:#fff;
+    padding:12px 20px;border-radius:12px;font-weight:600;font-size:15px;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:opacity .25s;text-align:center}
+  @media (prefers-color-scheme: dark){ #toast{color:#14213d} }
+  #toast.on{opacity:1}
+  .hidden{display:none!important}
+  button{touch-action:manipulation}
+  /* phone: compact toolbar, big tap targets, sticky card actions */
+  @media (max-width:640px){
+    /* slim sticky header: actions row + signer row, no hint line eating
+       document height (the dock and pill already say what to do) */
+    header{padding:6px 8px;gap:5px}
+    .bar{gap:6px}
+    .bar button{min-height:46px}
+    #undoBtn,#zoomIn,#zoomOut{min-width:44px;padding:6px}
+    .fileinfo{display:none}
+    #exportPackBtn,#toSignBtn{flex:1;min-height:50px;font-size:16px}
+    .hint{font-size:13px}
+    #hintRow,#signerForLabel{display:none}
+    .signerChip{min-height:42px;padding:5px 11px;font-size:14px}
+    .tool{min-height:54px;font-size:13px}
+    #propsBar{inset-inline:0;border-radius:20px 20px 0 0;max-height:58dvh}
+    #propsBar input,#propsBar select{font-size:16px;min-height:46px}
+    #miniBar{inset-inline:6px;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #miniBar button{padding:6px 10px}
+    #placePill{font-size:14px;padding:8px 14px;bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.hasSelection #placePill{display:none}
+    #smartBanner{flex-wrap:wrap;padding:10px 12px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #smartBanner .txt{flex:1 1 100%;font-size:15px}
+    #smartBanner button{flex:1;min-height:50px}
+    #workspace{padding:24px 6px calc(156px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .signInner{padding:12px 10px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .card{padding:16px 14px;border-radius:16px}
+    .padWrap canvas{height:230px}
+    .cardNav{position:sticky;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      background:var(--panel);padding:8px 0 2px;z-index:5}
+    .stack button,.signerPick button{min-height:58px}
+    .drop{padding:28px 14px}
+    .drop .row button{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header id="toolbar">
+  <div class="bar">
+    <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
+    <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
+    <span class="fileinfo" id="fileInfo"></span>
+    <span class="spacer"></span>
+    <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחותם</button>
+    <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
+  </div>
+  <div class="bar">
+    <span class="hint" id="signerForLabel" data-i18n="placingFor">ממקם עבור:</span>
+    <div class="signerChips" id="signerChips"></div>
+    <button id="addSignerBtn" class="signerChip" data-i18n="addSigner">＋ חותם</button>
+    <button id="renameSignerBtn" class="signerChip" title="שינוי שם החותם הנבחר" data-i18n="rename">שם…</button>
+  </div>
+  <div class="bar" id="hintRow"><span class="hint" id="hint"></span></div>
+</header>
+
+<div id="dock"><div class="dockInner" id="tools">
+  <button class="tool" data-tool="signature">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg><span data-i18n="type_signature">חתימה</span></button>
+  <button class="tool" data-tool="text">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span data-i18n="type_text">טקסט</span></button>
+  <button class="tool" data-tool="date">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="type_date">תאריך</span></button>
+  <button class="tool" data-tool="check">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="type_check">סימון V</span></button>
+  <button class="tool smart" id="smartBtn" title="זיהוי אוטומטי של מקומות למילוי בטופס">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span data-i18n="smart">זיהוי חכם</span></button>
+</div></div>
+<div id="placePill"></div>
+<div id="smartBanner">
+  <div class="txt" id="smartBannerTxt"></div>
+  <button id="smartAccept" class="primary">הוספת הכול</button>
+  <button id="smartDismiss">לא עכשיו</button>
+</div>
+
+<div id="miniBar">
+  <button id="miniLabel" title="עריכת השדה"><span class="dot" id="miniDot"></span><span class="txt" id="miniTxt"></span><span aria-hidden="true">▾</span></button>
+  <button id="miniDup" data-i18n="duplicate">שכפול</button>
+  <button id="miniDel" data-i18n="delete">מחיקה</button>
+  <button id="miniClose" data-i18n="done">✓ סיום</button>
+</div>
+
+<div id="propsBar">
+  <div class="sheetHead">
+    <span class="ttl" id="sheetTitle"></span>
+    <button id="sheetCollapse" data-i18n="collapse">סגירה ▾</button>
+  </div>
+  <div class="typeChips" id="typeChips">
+    <button class="typeChip" data-settype="signature">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg><span data-i18n="type_signature">חתימה</span></button>
+    <button class="typeChip" data-settype="text">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span data-i18n="type_text">טקסט</span></button>
+    <button class="typeChip" data-settype="date">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="type_date">תאריך</span></button>
+    <button class="typeChip" data-settype="check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="type_check">סימון V</span></button>
+  </div>
+  <div class="propsRow">
+    <input id="propLabel" type="text" placeholder="שם השדה, למשל: שם מלא" />
+    <span class="hint" id="propState"></span>
+  </div>
+  <div class="labelChips" id="labelChips"></div>
+  <div class="propsRow">
+    <span class="hint">שייך ל:</span>
+    <div class="signerChips" id="propSignerChips"></div>
+  </div>
+  <div class="sheetActions">
+    <button id="propDup" data-i18n="duplicate">שכפול</button>
+    <button id="propDel" style="color:var(--accent)" data-i18n="delete">מחיקה</button>
+    <button id="propClose" data-i18n="doneCheck">סיום ✓</button>
+  </div>
+  <div class="nudgeRow">
+    <span class="hint" data-i18n="nudgeLabel">הזזה מדויקת בלי גרירה:</span>
+    <button data-nudge="0,-3" aria-label="הזז למעלה">↑</button>
+    <button data-nudge="0,3" aria-label="הזז למטה">↓</button>
+    <button data-nudge="3,0" aria-label="הזז ימינה">→</button>
+    <button data-nudge="-3,0" aria-label="הזז שמאלה">←</button>
+  </div>
+  <div class="nudgeRow">
+    <span class="hint" data-i18n="sizeLabel">גודל המסגרת:</span>
+    <button data-resize="w,14" aria-label="הרחב">↔＋</button>
+    <button data-resize="w,-14" aria-label="הצר">↔−</button>
+    <button data-resize="h,8" aria-label="הגבה">↕＋</button>
+    <button data-resize="h,-8" aria-label="הנמך">↕−</button>
+  </div>
+  <details id="styleDetails">
+    <summary data-i18n="styleSummary">עיצוב, פורמט וגודל כתב</summary>
+    <div class="propsRow" id="styleControls">
+      <label id="wrapFormat">פורמט
+        <select id="propFormat">
+          <option value="text">טקסט חופשי</option>
+          <option value="number">מספרים בלבד</option>
+          <option value="date">תאריך</option>
+        </select></label>
+      <label id="wrapFontSize">גודל כתב
+        <input id="propFontSizeRange" type="range" min="8" max="40" step="1" />
+        <input id="propFontSize" type="number" min="6" max="72" step="1" style="width:64px" /> pt</label>
+      <label id="wrapFont">פונט
+        <select id="propFont">
+          <option value="heebo">היבו</option>
+          <option value="arial">Arial</option>
+          <option value="serif">סריף (Times)</option>
+          <option value="mono">מכונת כתיבה</option>
+        </select></label>
+      <label id="wrapAlign">יישור
+        <select id="propAlign">
+          <option value="right">ימין</option>
+          <option value="center">מרכז</option>
+          <option value="left">שמאל</option>
+        </select></label>
+      <label>צבע <input id="propColor" type="color" /></label>
+      <button id="propBold" type="button" aria-pressed="false">מודגש</button>
+      <label id="wrapMax"><span id="propMaxLabel">מקס׳ תווים</span>
+        <input id="propMax" type="number" min="0" max="200" step="1" style="width:70px" placeholder="ללא" /></label>
+      <label id="wrapSample">דוגמה לתצוגה
+        <input id="propSample" type="text" style="width:160px" placeholder="טקסט לדוגמה" /></label>
+    </div>
+    <div id="propPreviewWrap">
+      <span class="hint" id="propPreviewNote"></span>
+      <div id="propPreview"><span id="propPreviewInner"></span></div>
+    </div>
+  </details>
+</div>
+
+<main id="empty">
+  <div class="siteHead">
+    <div class="brand">
+      <span class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg></span>
+      <span><span class="brandName" data-i18n="brand">חתימת PDF חינם</span><br/>
+      <span class="brandSub" data-i18n="brandSub">חוזים וטפסים — מהטלפון, בלי הרשמה</span></span>
+    </div>
+    <nav class="langBar" id="langBar" aria-label="Language / שפה">
+      <button data-lang="he" class="active">עברית</button>
+      <button data-lang="en">English</button>
+      <button data-lang="ar">العربية</button>
+      <button data-lang="ru">Русский</button>
+    </nav>
+  </div>
+  <h1 data-i18n="heroTitle">מעלים חוזה או טופס PDF, מסמנים איפה חותמים — ושולחים לחתימה מהטלפון.</h1>
+  <p class="lead" data-i18n="heroLead">הזיהוי החכם מוצא לבד את מקומות המילוי, או שמסמנים אזור באצבע. כל חותם מקבל רק את השדות שלו, ממלא שדה־שדה ומאשר בשמו — וכשכולם חתמו, יוצא PDF סופי אחד.</p>
+  <div class="badges">
+    <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeFree">חינם לגמרי</span></span>
+    <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה ובלי התקנה</span></span>
+    <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">הקובץ מעובד במכשיר ולא נשלח לשרת</span></span>
+  </div>
+  <div class="drop" id="drop">
+    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15c1.5-3 2.5-4.5 3-4.5S11.5 14 12.5 14s2-4 3-4"/></svg>
+    <div class="big" data-i18n="dropTitle">גררו לכאן קובץ PDF</div>
+    <div class="small" data-i18n="dropSub">או בחרו קובץ מהמכשיר. קיבלתם קובץ לחתימה? פתחו אותו כאן ותיכנסו ישר למסך החתימה.</div>
+    <div class="row">
+      <button class="primary" id="pickPdfBtn" style="min-height:54px;padding:10px 26px;font-size:16.5px" data-i18n="pickPdf">בחירת PDF</button>
+      <button id="pickPackBtn" style="min-height:54px;padding:10px 22px;font-size:16px" data-i18n="pickPack">פתיחת קובץ שקיבלתי לחתימה</button>
+      <button id="sampleBtn" style="min-height:54px;padding:10px 22px;font-size:16px" data-i18n="sample">נסו עם טופס לדוגמה</button>
+    </div>
+  </div>
+  <h2 class="secTitle" data-i18n="howTitle">איך זה עובד</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3 data-i18n="step1t">מעלים קובץ</h3><p data-i18n="step1d">חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.</p></div>
+    <div class="step"><div class="n">2</div><h3 data-i18n="step2t">מסמנים שדות</h3><p data-i18n="step2d">«זיהוי חכם» מוסיף לבד חתימות, תאריכים ותיבות סימון. או מקישים על המסמך וממקמים ידנית, לכל חותם את האזור שלו.</p></div>
+    <div class="step"><div class="n">3</div><h3 data-i18n="step3t">שולחים לחתימה</h3><p data-i18n="step3d">שולחים בוואטסאפ או במייל. החותם פותח בטלפון, ממלא רק את השדות שלו ומאשר בשמו.</p></div>
+    <div class="step"><div class="n">4</div><h3 data-i18n="step4t">מקבלים PDF חתום</h3><p data-i18n="step4d">רואים מי חתם ומי נשאר. כשכל הצדדים סיימו — מורידים או שולחים PDF סופי אחד, חתום ומוכן.</p></div>
+  </div>
+  <h2 class="secTitle" data-i18n="useTitle">למי זה מתאים</h2>
+  <div class="uses">
+    <div class="use"><h3 data-i18n="use1t">חוזים והסכמים</h3><p data-i18n="use1d">שכירות, עבודה, שירותים ומכירה — שני צדדים או יותר, כל אחד חותם באזור שלו.</p></div>
+    <div class="use"><h3 data-i18n="use2t">עורכי דין ומשרדים</h3><p data-i18n="use2d">שליחת מסמכים לחתימת לקוחות בלי הדפסה, בלי סריקה ובלי תוכנה בתשלום.</p></div>
+    <div class="use"><h3 data-i18n="use3t">טפסים ועסקים</h3><p data-i18n="use3d">טפסי הצטרפות, אישורים והצהרות — הלקוח ממלא מהטלפון תוך דקה.</p></div>
+  </div>
+  <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. הקובץ לא עולה לשום שרת — כל העיבוד קורה במכשיר שלכם.</p>
+  <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
+</main>
+
+<div id="workspace"></div>
+
+<section id="signMode"><div class="signInner" id="signInner"></div></section>
+
+<div id="modal"><div class="modalBox">
+  <h3 id="modalTitle"></h3>
+  <input id="modalInput" type="text" />
+  <div class="row">
+    <button id="modalCancel">ביטול</button>
+    <button id="modalOk" class="primary">אישור</button>
+  </div>
+</div></div>
+
+<div id="toast"></div>
+<input type="file" id="pdfInput" accept="application/pdf,.pdf" class="hidden" />
+<input type="file" id="packInput" accept=".json,.html,.htm,application/json,text/html" class="hidden" />
+<input type="file" id="sigImgInput" accept="image/*" class="hidden" />
+
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script>
+"use strict";
+const PDFJS_BASE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/";
+if(window.pdfjsLib)
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "build/pdf.worker.min.js";
+
+const $ = s => document.querySelector(s);
+const PALETTE = ["#2563eb","#d92d20","#059669","#9333ea","#ea580c","#0891b2","#be185d","#4d7c0f"];
+const TYPE_LABEL = {signature:"חתימה", text:"טקסט", date:"תאריך", check:"סימון V"};
+/* ---- languages: add a language by adding one entry here ---- */
+const I18N={
+he:{dir:"rtl",brand:"חתימת PDF חינם",brandSub:"חוזים וטפסים — מהטלפון, בלי הרשמה",
+heroTitle:"מעלים חוזה או טופס PDF, מסמנים איפה חותמים — ושולחים לחתימה מהטלפון.",
+heroLead:"הזיהוי החכם מוצא לבד את מקומות המילוי, או שמסמנים אזור באצבע. כל חותם מקבל רק את השדות שלו, ממלא שדה־שדה ומאשר בשמו — וכשכולם חתמו, יוצא PDF סופי אחד.",
+badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה ובלי התקנה",badgePrivate:"הקובץ מעובד במכשיר ולא נשלח לשרת",
+dropTitle:"גררו לכאן קובץ PDF",dropSub:"או בחרו קובץ מהמכשיר. קיבלתם קובץ לחתימה? פתחו אותו כאן ותיכנסו ישר למסך החתימה.",
+pickPdf:"בחירת PDF",pickPack:"פתיחת קובץ שקיבלתי לחתימה",sample:"נסו עם טופס לדוגמה",
+howTitle:"איך זה עובד",step1t:"מעלים קובץ",step1d:"חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.",
+step2t:"מסמנים שדות",step2d:"«זיהוי חכם» מוסיף לבד חתימות, תאריכים ותיבות סימון. או מקישים על המסמך וממקמים ידנית, לכל חותם את האזור שלו.",
+step3t:"שולחים לחתימה",step3d:"שולחים בוואטסאפ או במייל. החותם פותח בטלפון, ממלא רק את השדות שלו ומאשר בשמו.",
+step4t:"מקבלים PDF חתום",step4d:"רואים מי חתם ומי נשאר. כשכל הצדדים סיימו — מורידים או שולחים PDF סופי אחד, חתום ומוכן.",
+useTitle:"למי זה מתאים",use1t:"חוזים והסכמים",use1d:"שכירות, עבודה, שירותים ומכירה — שני צדדים או יותר, כל אחד חותם באזור שלו.",
+use2t:"עורכי דין ומשרדים",use2d:"שליחת מסמכים לחתימת לקוחות בלי הדפסה, בלי סריקה ובלי תוכנה בתשלום.",
+use3t:"טפסים ועסקים",use3d:"טפסי הצטרפות, אישורים והצהרות — הלקוח ממלא מהטלפון תוך דקה.",
+privacy:"עובד מכל טלפון או מחשב עם דפדפן. הקובץ לא עולה לשום שרת — כל העיבוד קורה במכשיר שלכם.",
+footer:"שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב",
+sendToSigner:"שליחה לחותם",toSign:"לחתימה ←",placingFor:"ממקם עבור:",addSigner:"＋ חותם",rename:"שם…",
+type_signature:"חתימה",type_text:"טקסט",type_date:"תאריך",type_check:"סימון V",smart:"זיהוי חכם",
+duplicate:"שכפול",delete:"מחיקה",done:"✓ סיום",doneCheck:"סיום ✓",collapse:"סגירה ▾",
+nudgeLabel:"הזזה מדויקת בלי גרירה:",sizeLabel:"גודל המסגרת:",styleSummary:"עיצוב, פורמט וגודל כתב",
+tapToPlace:"הקישו על המסמך להוספת",
+hintEmpty:"הקישו «זיהוי חכם» למטה וכל מקומות המילוי יסומנו לבד, או בחרו סוג שדה והקישו על המסמך.",
+hintDone:"כולם חתמו ואישרו ✓ המסמך מוכן לשליחה.",fieldsWord:"שדות",filledWord:"מולאו",
+hintTail:"הקישו על שדה כדי לערוך, גררו שדה נבחר כדי להזיז. גלילה באצבע תמיד עובדת."},
+en:{dir:"ltr",brand:"Free PDF Signing",brandSub:"Contracts & forms — from your phone, no sign-up",
+heroTitle:"Upload a contract or PDF form, mark where to sign — and send it for signing from your phone.",
+heroLead:"Smart detection finds the fill-in spots by itself, or mark an area with your finger. Each signer gets only their own fields, fills them one by one and approves in their name — when everyone has signed, you get one final PDF.",
+badgeFree:"Completely free",badgeNoSignup:"No sign-up, no install",badgePrivate:"Your file is processed on your device, never sent to a server",
+dropTitle:"Drop a PDF file here",dropSub:"Or choose a file from your device. Received a file to sign? Open it here and go straight to the signing screen.",
+pickPdf:"Choose PDF",pickPack:"Open a file I received to sign",sample:"Try a sample form",
+howTitle:"How it works",step1t:"Upload a file",step1d:"A contract, a form or any PDF — from phone or computer, no account and no password.",
+step2t:"Mark the fields",step2d:"“Smart detection” adds signatures, dates and checkboxes automatically. Or tap the document and place fields manually, each signer with their own area.",
+step3t:"Send for signing",step3d:"Send by WhatsApp or email. The signer opens it on their phone, fills only their fields and approves in their name.",
+step4t:"Get the signed PDF",step4d:"See who signed and who is left. When all parties are done — download or send one final signed PDF.",
+useTitle:"Who it is for",use1t:"Contracts & agreements",use1d:"Rent, work, services and sales — two parties or more, each signing in their own area.",
+use2t:"Lawyers & offices",use2d:"Send documents for client signing with no printing, no scanning and no paid software.",
+use3t:"Forms & businesses",use3d:"Joining forms, approvals and declarations — the client fills them from their phone in a minute.",
+privacy:"Works on any phone or computer with a browser. Your file never goes to a server — everything happens on your device.",
+footer:"Free service for signing contracts and PDF forms · No sign-up · Phone or computer",
+sendToSigner:"Send to signer",toSign:"Sign →",placingFor:"Placing for:",addSigner:"＋ Signer",rename:"Name…",
+type_signature:"Signature",type_text:"Text",type_date:"Date",type_check:"Check ✓",smart:"Smart detect",
+duplicate:"Duplicate",delete:"Delete",done:"✓ Done",doneCheck:"Done ✓",collapse:"Close ▾",
+nudgeLabel:"Move precisely without dragging:",sizeLabel:"Frame size:",styleSummary:"Style, format & font size",
+tapToPlace:"Tap the document to add",
+hintEmpty:"Tap “Smart detect” below and every fill-in spot is marked for you, or pick a field type and tap the document.",
+hintDone:"Everyone signed and approved ✓ The document is ready to send.",fieldsWord:"fields",filledWord:"filled",
+hintTail:"Tap a field to edit, drag a selected field to move it. Finger scrolling always works."},
+ar:{dir:"rtl",brand:"توقيع PDF مجانًا",brandSub:"عقود ونماذج — من الهاتف، بدون تسجيل",
+heroTitle:"ارفع عقدًا أو نموذج PDF، حدّد أين يوقّع كل طرف — وأرسله للتوقيع من هاتفك.",
+heroLead:"الاكتشاف الذكي يجد أماكن التعبئة بنفسه، أو حدّد منطقة بإصبعك. كل موقّع يحصل على حقوله فقط، يعبّئها واحدًا تلو الآخر ويوافق باسمه — وعندما يوقّع الجميع تحصل على PDF نهائي واحد.",
+badgeFree:"مجاني تمامًا",badgeNoSignup:"بدون تسجيل وبدون تثبيت",badgePrivate:"يُعالج الملف على جهازك ولا يُرسل إلى أي خادم",
+dropTitle:"اسحب ملف PDF إلى هنا",dropSub:"أو اختر ملفًا من جهازك. وصلك ملف للتوقيع؟ افتحه هنا وادخل مباشرة إلى شاشة التوقيع.",
+pickPdf:"اختيار PDF",pickPack:"فتح ملف وصلني للتوقيع",sample:"جرّب نموذجًا تجريبيًا",
+howTitle:"كيف يعمل",step1t:"رفع الملف",step1d:"عقد أو نموذج أو أي PDF — من الهاتف أو الحاسوب، بدون حساب وبدون كلمة مرور.",
+step2t:"تحديد الحقول",step2d:"«الاكتشاف الذكي» يضيف التواقيع والتواريخ وخانات الاختيار تلقائيًا. أو انقر على المستند وضع الحقول يدويًا، لكل موقّع منطقته.",
+step3t:"الإرسال للتوقيع",step3d:"أرسل عبر واتساب أو البريد. يفتح الموقّع الملف على هاتفه، يعبّئ حقوله فقط ويوافق باسمه.",
+step4t:"استلام PDF موقّع",step4d:"ترى من وقّع ومن تبقّى. عندما ينتهي جميع الأطراف — نزّل أو أرسل PDF نهائيًا واحدًا موقّعًا.",
+useTitle:"لمن يناسب",use1t:"العقود والاتفاقيات",use1d:"إيجار وعمل وخدمات وبيع — طرفان أو أكثر، كل واحد يوقّع في منطقته.",
+use2t:"المحامون والمكاتب",use2d:"إرسال المستندات لتوقيع العملاء بدون طباعة وبدون مسح وبدون برامج مدفوعة.",
+use3t:"النماذج والأعمال",use3d:"نماذج انضمام وموافقات وإقرارات — العميل يعبّئها من هاتفه خلال دقيقة.",
+privacy:"يعمل على أي هاتف أو حاسوب فيه متصفح. الملف لا يذهب إلى أي خادم — كل المعالجة تتم على جهازك.",
+footer:"خدمة مجانية لتوقيع العقود ونماذج PDF · بدون تسجيل · من الهاتف أو الحاسوب",
+sendToSigner:"إرسال إلى الموقّع",toSign:"للتوقيع ←",placingFor:"أضع من أجل:",addSigner:"＋ موقّع",rename:"الاسم…",
+type_signature:"توقيع",type_text:"نص",type_date:"تاريخ",type_check:"علامة ✓",smart:"اكتشاف ذكي",
+duplicate:"نسخ",delete:"حذف",done:"✓ إنهاء",doneCheck:"إنهاء ✓",collapse:"إغلاق ▾",
+nudgeLabel:"تحريك دقيق بدون سحب:",sizeLabel:"حجم الإطار:",styleSummary:"التصميم والتنسيق وحجم الخط",
+tapToPlace:"انقر على المستند لإضافة",
+hintEmpty:"انقر «اكتشاف ذكي» في الأسفل وستُحدَّد كل أماكن التعبئة تلقائيًا، أو اختر نوع حقل وانقر على المستند.",
+hintDone:"وقّع الجميع ووافقوا ✓ المستند جاهز للإرسال.",fieldsWord:"حقول",filledWord:"عُبّئت",
+hintTail:"انقر على حقل لتحريره، واسحب الحقل المحدد لتحريكه. التمرير بالإصبع يعمل دائمًا."},
+ru:{dir:"ltr",brand:"Бесплатная подпись PDF",brandSub:"Договоры и формы — с телефона, без регистрации",
+heroTitle:"Загрузите договор или PDF-форму, отметьте, где подписывать, — и отправьте на подпись с телефона.",
+heroLead:"Умное распознавание само находит места для заполнения, или отметьте область пальцем. Каждый подписант получает только свои поля, заполняет их по одному и подтверждает от своего имени — когда все подписали, вы получаете один итоговый PDF.",
+badgeFree:"Полностью бесплатно",badgeNoSignup:"Без регистрации и установки",badgePrivate:"Файл обрабатывается на вашем устройстве и не отправляется на сервер",
+dropTitle:"Перетащите сюда PDF-файл",dropSub:"Или выберите файл на устройстве. Получили файл на подпись? Откройте его здесь — и сразу на экран подписания.",
+pickPdf:"Выбрать PDF",pickPack:"Открыть файл, полученный на подпись",sample:"Попробовать образец формы",
+howTitle:"Как это работает",step1t:"Загрузите файл",step1d:"Договор, форма или любой PDF — с телефона или компьютера, без аккаунта и пароля.",
+step2t:"Отметьте поля",step2d:"«Умное распознавание» само добавляет подписи, даты и флажки. Или нажимайте на документ и ставьте поля вручную — у каждого подписанта своя область.",
+step3t:"Отправьте на подпись",step3d:"Отправьте в WhatsApp или по почте. Подписант открывает на телефоне, заполняет только свои поля и подтверждает от своего имени.",
+step4t:"Получите подписанный PDF",step4d:"Видно, кто подписал, а кто остался. Когда все стороны закончили — скачайте или отправьте один итоговый подписанный PDF.",
+useTitle:"Кому подходит",use1t:"Договоры и соглашения",use1d:"Аренда, работа, услуги и продажа — две стороны и больше, каждая подписывает в своей области.",
+use2t:"Юристы и офисы",use2d:"Отправка документов клиентам на подпись без печати, сканирования и платного софта.",
+use3t:"Формы и бизнес",use3d:"Анкеты, согласия и заявления — клиент заполняет с телефона за минуту.",
+privacy:"Работает на любом телефоне или компьютере с браузером. Файл не уходит на сервер — всё происходит на вашем устройстве.",
+footer:"Бесплатный сервис подписания договоров и PDF-форм · Без регистрации · Телефон или компьютер",
+sendToSigner:"Отправить подписанту",toSign:"Подписать →",placingFor:"Ставлю для:",addSigner:"＋ Подписант",rename:"Имя…",
+type_signature:"Подпись",type_text:"Текст",type_date:"Дата",type_check:"Флажок ✓",smart:"Умный поиск",
+duplicate:"Дублировать",delete:"Удалить",done:"✓ Готово",doneCheck:"Готово ✓",collapse:"Закрыть ▾",
+nudgeLabel:"Точное перемещение без перетаскивания:",sizeLabel:"Размер рамки:",styleSummary:"Стиль, формат и размер шрифта",
+tapToPlace:"Нажмите на документ, чтобы добавить",
+hintEmpty:"Нажмите «Умный поиск» внизу — все места заполнения отметятся сами, или выберите тип поля и нажмите на документ.",
+hintDone:"Все подписали и подтвердили ✓ Документ готов к отправке.",fieldsWord:"полей",filledWord:"заполнено",
+hintTail:"Нажмите на поле, чтобы изменить, перетаскивайте выбранное поле, чтобы переместить. Прокрутка пальцем работает всегда."}
+};
+let lang="he";
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.he[k]||k;
+const typeLabel=ty=>t("type_"+ty);
+function applyLang(l){
+  if(!I18N[l]) l="he";
+  lang=l;
+  document.documentElement.lang=l;
+  document.documentElement.dir=I18N[l].dir;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const v=I18N[l][el.dataset.i18n];
+    if(v) el.textContent=v;
+  });
+  document.querySelectorAll("#langBar button").forEach(b=>
+    b.classList.toggle("active",b.dataset.lang===l));
+  if(activeTool!=="select") setTool(activeTool);
+  updateHint();
+}
+const TYPE_SIZE  = {signature:{w:200,h:70}, text:{w:200,h:34}, date:{w:130,h:34}, check:{w:32,h:32}};
+
+let pdfBytes = null, pdfDoc = null, fileName = "מסמך";
+let pages = [];
+let fields = [];
+let selectedId = null, activeTool = "select", currentSigner = "חותם 1";
+let propsExpanded = false;   /* full editor sheet: only on explicit request */
+let zoom = 1, uid = 1;
+let history = [], hIndex = -1;
+let pageImgCache = {};
+let signQueue = [], signIndex = 0, signFilter = null, showFullPage = false;
+let inkColor = "#16337a";
+let confirmedSigners = [];   /* names that filled their fields and approved in their name */
+let smartCache = null, smartBusy = false, smartDismissed = false;
+
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const FONT_STACK = {heebo:'"Heebo",Arial,sans-serif', arial:'Arial,Helvetica,sans-serif',
+  serif:'"Times New Roman",David,serif', mono:'"Courier New",monospace'};
+function todayIso(){
+  const d=new Date(), p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+/* per-field writing style, defined by the preparer */
+function ensureStyle(f){
+  if(!["text","number","date"].includes(f.format)) f.format = f.type==="date" ? "date" : "text";
+  if(f.type==="date") f.format="date";
+  const fs=+f.fontSize;
+  f.fontSize = Number.isFinite(fs)&&fs>0 ? clamp(Math.round(fs),6,72) : 14;
+  if(!FONT_STACK[f.font]) f.font="heebo";
+  if(!["right","center","left"].includes(f.align)) f.align="right";
+  if(!/^#[0-9a-fA-F]{6}$/.test(f.color||"")) f.color="#16337a";
+  const ml=+f.maxLength;
+  f.maxLength = Number.isFinite(ml)&&ml>0 ? clamp(Math.round(ml),1,200) : 0;
+  f.sample = typeof f.sample==="string" ? f.sample.slice(0,80) : "";
+  f.bold = !!f.bold;
+  return f;
+}
+function displaySample(f){
+  ensureStyle(f);
+  let s=f.sample;
+  if(!s){
+    if(f.format==="number") s="123456789";
+    else if(f.format==="date") s=formatDate(todayIso());
+    else s="טקסט לדוגמה";
+  }
+  if(f.maxLength) s=s.slice(0,f.maxLength);
+  return s;
+}
+const measureCtx=document.createElement("canvas").getContext("2d");
+/* exact size the text will get in the final PDF: the preparer's size,
+   shrunk only as much as needed so it never leaves the frame */
+function fitFontSize(f,text){
+  ensureStyle(f);
+  let size=Math.min(f.fontSize, Math.max(6,f.h-4));
+  const avail=Math.max(10,f.w-6);
+  while(size>6){
+    measureCtx.font=(f.bold?800:600)+" "+size+"px "+FONT_STACK[f.font];
+    if(measureCtx.measureText(text||"").width<=avail) break;
+    size-=0.5;
+  }
+  return size;
+}
+const SAFE_IMG = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/;
+const safeDataUrl = u => (typeof u==="string" && SAFE_IMG.test(u)) ? u : null;
+function sanitizeFields(list){
+  if(!Array.isArray(list)) return [];
+  const out=[];
+  for(const f of list){
+    if(!f || !TYPE_LABEL[f.type]) continue;
+    const num=v=>{ const n=+v; return Number.isFinite(n)?n:0; };
+    const clean={ id:num(f.id)||out.length+1, page:Math.max(1,Math.round(num(f.page))),
+      type:f.type, x:num(f.x), y:num(f.y),
+      w:clamp(num(f.w),10,2000), h:clamp(num(f.h),10,2000),
+      label:String(f.label||TYPE_LABEL[f.type]).slice(0,80),
+      signer:String(f.signer||"חותם 1").slice(0,60), value:null,
+      format:f.format, fontSize:f.fontSize, font:f.font, align:f.align,
+      color:f.color, maxLength:f.maxLength, sample:f.sample, bold:f.bold };
+    ensureStyle(clean);
+    if(f.value && typeof f.value==="object"){
+      if(f.type==="signature"){ const u=safeDataUrl(f.value.dataUrl); if(u) clean.value={dataUrl:u}; }
+      else if(f.type==="check"){ if(f.value.checked) clean.value={checked:true}; }
+      else if(typeof f.value.text==="string" && f.value.text)
+        clean.value={text:f.value.text.slice(0,300),
+          iso:/^\d{4}-\d{2}-\d{2}$/.test(f.value.iso||"")?f.value.iso:undefined};
+    }
+    out.push(clean);
+  }
+  return out;
+}
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastTimer;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),3400); }
+
+function signersList(){
+  const s=[...new Set(fields.map(f=>f.signer))];
+  if(!s.includes(currentSigner)) s.push(currentSigner);
+  return s;
+}
+function signerColor(name){
+  const list=signersList();
+  let i=list.indexOf(name); if(i<0) i=list.length;
+  return PALETTE[i%PALETTE.length];
+}
+
+/* ================= loading ================= */
+async function loadPdf(bytes, name, opts){
+  opts = opts||{};
+  if(!window.pdfjsLib){ toast("הרכיבים עדיין נטענים — בדקו חיבור לאינטרנט ונסו שוב בעוד רגע."); return false; }
+  try{
+    pdfBytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    /* cMapUrl/standardFontDataUrl: without them, PDFs that rely on
+       predefined CMaps or on the non-embedded standard fonts render
+       with missing/wrong glyphs. Fetched only when a file needs them. */
+    pdfDoc = await pdfjsLib.getDocument({data: pdfBytes.slice(),
+      cMapUrl: PDFJS_BASE + "cmaps/", cMapPacked: true,
+      standardFontDataUrl: PDFJS_BASE + "standard_fonts/"}).promise;
+  }catch(e){
+    toast("לא הצלחנו לפתוח את הקובץ. ודאו שזה PDF תקין ולא מוגן בסיסמה.");
+    return false;
+  }
+  fileName = (name||"מסמך").replace(/\.pdf$/i,"");
+  fields = sanitizeFields(opts.fields || []);
+  confirmedSigners = Array.isArray(opts.confirmed)
+    ? opts.confirmed.filter(n=>typeof n==="string").map(n=>n.slice(0,60)) : [];
+  uid = fields.reduce((m,f)=>Math.max(m,f.id+1),1);
+  selectedId = null; propsExpanded = false; pageImgCache = {}; zoom = 1;
+  smartCache = null; smartDismissed = false;
+  hideSmartBanner();
+  history=[]; hIndex=-1; commitHistory();
+  await buildPages();
+  $("#empty").style.display="none";
+  $("#toolbar").classList.add("on");
+  $("#workspace").classList.add("on");
+  document.body.classList.add("hasDoc");
+  setTool("select");
+  $("#fileInfo").textContent = fileName + " · " + pdfDoc.numPages + " עמודים";
+  refreshSignerUI(); renderFields(); updateHint();
+  window.scrollTo(0,0);
+  loadTextItems().then(()=>{ if(!fields.length && !opts.goSign) offerSmartDetection(); });
+  if(opts.goSign) openSignStart();
+  return true;
+}
+
+async function buildPages(){
+  const ws=$("#workspace"); ws.innerHTML=""; pages=[];
+  for(let n=1;n<=pdfDoc.numPages;n++){
+    const page=await pdfDoc.getPage(n);
+    const vp=page.getViewport({scale:1});
+    const wrap=document.createElement("div");
+    wrap.className="pageWrap"; wrap.dataset.page=n;
+    wrap.innerHTML='<span class="pageNum">עמוד '+n+' מתוך '+pdfDoc.numPages+'</span><canvas class="page"></canvas>';
+    ws.appendChild(wrap);
+    pages.push({num:n,wPt:vp.width,hPt:vp.height,wrap,canvas:wrap.querySelector("canvas"),renderedAt:0,pageObj:page,textItems:null});
+    wrap.addEventListener("pointerdown", onPagePointerDown);
+  }
+  layoutPages();
+  observePages();
+}
+function pageScale(p){
+  const avail=Math.min(document.documentElement.clientWidth-20, 880);
+  return (avail*zoom)/p.wPt;
+}
+function layoutPages(){
+  for(const p of pages){
+    const s=pageScale(p);
+    p.wrap.style.width=(p.wPt*s)+"px";
+    p.wrap.style.height=(p.hPt*s)+"px";
+  }
+  renderFields();
+}
+let observer=null;
+function observePages(){
+  if(observer) observer.disconnect();
+  observer=new IntersectionObserver(es=>{
+    for(const e of es) if(e.isIntersecting){
+      const p=pages.find(x=>x.wrap===e.target);
+      if(p) renderPageCanvas(p);
+    }
+  },{rootMargin:"700px"});
+  pages.forEach(p=>observer.observe(p.wrap));
+}
+/* pdf.js draws each glyph with fillText and relies on the canvas
+   context's default alignment; on this RTL page that default is
+   right-aligned, which scrambles Hebrew. Pin it to LTR/left. */
+function pdfCanvasCtx(canvas){
+  const ctx=canvas.getContext("2d");
+  ctx.direction="ltr";
+  ctx.textAlign="left";
+  return ctx;
+}
+async function renderPageCanvas(p){
+  const s=pageScale(p), dpr=Math.min(window.devicePixelRatio||1,2);
+  if(Math.abs(p.renderedAt-s)<0.01) return;
+  p.renderedAt=s;
+  const vp=p.pageObj.getViewport({scale:s*dpr});
+  p.canvas.width=vp.width; p.canvas.height=vp.height;
+  try{ await p.pageObj.render({canvasContext:pdfCanvasCtx(p.canvas),viewport:vp}).promise; }catch(e){}
+}
+async function pageImage(num){
+  if(pageImgCache[num]) return pageImgCache[num];
+  const p=pages[num-1];
+  const scale=760/p.wPt;
+  const vp=p.pageObj.getViewport({scale});
+  const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height;
+  await p.pageObj.render({canvasContext:pdfCanvasCtx(c),viewport:vp}).promise;
+  pageImgCache[num]={url:c.toDataURL("image/png"),w:c.width,h:c.height};
+  return pageImgCache[num];
+}
+
+/* ================= smart local detection =================
+   No server and no model: reads the PDF's own text (labels like שם/ת"ז/
+   תאריך/חתימה, underscore blanks, checkbox glyphs) and its vector
+   drawing (horizontal fill lines, small square boxes). Scanned pages
+   fall back to looking for long horizontal lines in the rendered page. */
+async function loadTextItems(){
+  for(const p of pages.slice(0,30)){
+    if(p.textItems) continue;
+    try{
+      const tc=await p.pageObj.getTextContent();
+      p.textItems=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{
+        let x=it.transform[4]; const w=it.width||0, h=it.height||Math.abs(it.transform[3])||12;
+        if(x+w>p.wPt+2&&x-w>=0) x=x-w;
+        return {str:it.str,dir:it.dir||"ltr",x:x,y:p.hPt-it.transform[5]-h,w:w,h:h};
+      });
+    }catch(e){ p.textItems=[]; }
+  }
+}
+function textNear(p,cx,cy,dx,dy){
+  let best=null,bd=1e9;
+  for(const it of (p.textItems||[])){
+    const t=it.str.trim();
+    if(t.length<2||t.length>70||/^[_\-.·\s]+$/.test(t)) continue;
+    const ox=Math.max(it.x-cx,0,cx-(it.x+it.w));
+    const oy=Math.abs((it.y+it.h/2)-cy);
+    if(ox>dx||oy>dy) continue;
+    const d=ox+oy*2.6-(ruleForText(t)?16:0);
+    if(d<bd){ bd=d; best=t; }
+  }
+  return best;
+}
+function signerForText(t){
+  if(t&&/צד שני|הצד השני|צד ב['׳"]?\b|second signer|signer 2/i.test(t)) return "צד שני";
+  return currentSigner;
+}
+function candidateField(type,p,x,y,w,h,label,rule,nearTxt){
+  const f={id:0,page:p.num,type:type,
+    x:clamp(x,0,Math.max(0,p.wPt-w)),y:clamp(y,0,Math.max(0,p.hPt-h)),
+    w:Math.min(w,p.wPt),h:Math.min(h,p.hPt),
+    label:(signerForText(nearTxt||label)==="צד שני"&&type==="signature")?"חתימת צד שני":(label||TYPE_LABEL[type]),
+    signer:signerForText(nearTxt||label),value:null,
+    format:type==="date"?"date":(rule&&rule.format?rule.format:"text"),
+    fontSize:14,font:rule&&rule.format==="number"?"mono":"heebo",
+    align:rule&&rule.format==="number"?"center":"right",
+    color:"#16337a",maxLength:rule&&rule.maxLength?rule.maxLength:0,sample:"",bold:false};
+  return f;
+}
+function overlaps(a,b){
+  const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
+  const oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
+  if(ox<=0||oy<=0) return false;
+  return ox*oy>0.32*Math.min(a.w*a.h,b.w*b.h);
+}
+async function vectorShapes(p){
+  const lines=[],boxes=[];
+  try{
+    const ops=await p.pageObj.getOperatorList();
+    const OPS=pdfjsLib.OPS;
+    let ctm=[1,0,0,1,0,0]; const stack=[];
+    const mul=(m,n)=>[m[0]*n[0]+m[1]*n[2],m[0]*n[1]+m[1]*n[3],
+      m[2]*n[0]+m[3]*n[2],m[2]*n[1]+m[3]*n[3],
+      m[4]*n[0]+m[5]*n[2]+n[4],m[4]*n[1]+m[5]*n[3]+n[5]];
+    const pt=(x,y)=>[ctm[0]*x+ctm[2]*y+ctm[4],ctm[1]*x+ctm[3]*y+ctm[5]];
+    for(let i=0;i<ops.fnArray.length;i++){
+      const fn=ops.fnArray[i],args=ops.argsArray[i];
+      if(fn===OPS.save) stack.push(ctm.slice());
+      else if(fn===OPS.restore) ctm=stack.pop()||[1,0,0,1,0,0];
+      else if(fn===OPS.transform) ctm=mul(args,ctm);
+      else if(fn===OPS.constructPath&&args){
+        const pathOps=args[0],coords=args[1]; let ci=0,cur=null,start=null;
+        let bbox=null;
+        const grow=q=>{ if(!bbox) bbox={x1:q[0],y1:q[1],x2:q[0],y2:q[1]};
+          else{ bbox.x1=Math.min(bbox.x1,q[0]); bbox.y1=Math.min(bbox.y1,q[1]);
+                bbox.x2=Math.max(bbox.x2,q[0]); bbox.y2=Math.max(bbox.y2,q[1]); } };
+        const flushBox=()=>{ if(!bbox) return;
+          const w=bbox.x2-bbox.x1,h=bbox.y2-bbox.y1;
+          if(w>=8&&w<=34&&h>=8&&h<=34&&w/h>0.55&&w/h<1.8)
+            boxes.push({x:bbox.x1,y:p.hPt-bbox.y2,w:w,h:h});
+          bbox=null; };
+        for(const po of pathOps){
+          if(po===OPS.moveTo){ flushBox(); cur=pt(coords[ci],coords[ci+1]); start=cur; grow(cur); ci+=2; }
+          else if(po===OPS.lineTo){
+            const nxt=pt(coords[ci],coords[ci+1]); ci+=2; grow(nxt);
+            if(cur&&Math.abs(nxt[1]-cur[1])<1.6){
+              const len=Math.abs(nxt[0]-cur[0]);
+              if(len>=55&&len<=p.wPt*0.84)
+                lines.push({x:Math.min(cur[0],nxt[0]),y:p.hPt-cur[1],w:len});
+            }
+            cur=nxt;
+          }
+          else if(po===OPS.rectangle){
+            const a=pt(coords[ci],coords[ci+1]),b=pt(coords[ci]+coords[ci+2],coords[ci+1]+coords[ci+3]);
+            ci+=4;
+            const x=Math.min(a[0],b[0]),w=Math.abs(b[0]-a[0]),h=Math.abs(b[1]-a[1]);
+            const yTop=p.hPt-Math.max(a[1],b[1]);
+            if(h<2.6&&w>=55&&w<=p.wPt*0.84) lines.push({x:x,y:yTop+h,w:w});
+            else if(w>=8&&w<=34&&h>=8&&h<=34&&w/h>0.55&&w/h<1.8)
+              boxes.push({x:x,y:yTop,w:w,h:h});
+          }
+          else if(po===OPS.curveTo) ci+=6;
+          else if(po===OPS.curveTo2||po===OPS.curveTo3) ci+=4;
+          else if(po===OPS.closePath){ cur=start; flushBox(); }
+        }
+        flushBox();
+      }
+    }
+  }catch(e){}
+  return {lines:lines,boxes:boxes};
+}
+async function scannedLines(p){
+  const out=[];
+  try{
+    const scale=1.6, vp=p.pageObj.getViewport({scale:scale});
+    const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height;
+    await p.pageObj.render({canvasContext:pdfCanvasCtx(c),viewport:vp}).promise;
+    const img=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+    const dark=(x,y)=>img[(y*c.width+x)*4]<110;
+    const segs=[];
+    for(let y=0;y<c.height;y+=2){
+      let runStart=-1;
+      for(let x=0;x<=c.width;x++){
+        const d=x<c.width&&dark(x,y);
+        if(d&&runStart<0) runStart=x;
+        if(!d&&runStart>=0){
+          const len=x-runStart;
+          if(len>95&&len<c.width*0.84) segs.push({x:runStart/scale,y:y/scale,w:len/scale});
+          runStart=-1;
+        }
+      }
+    }
+    for(const sg of segs){
+      const dup=out.find(o=>Math.abs(o.y-sg.y)<5&&Math.abs(o.x-sg.x)<14&&Math.abs(o.w-sg.w)<22);
+      if(!dup) out.push(sg);
+      if(out.length>=24) break;
+    }
+  }catch(e){}
+  return out;
+}
+async function detectFields(){
+  if(smartCache) return smartCache;
+  await loadTextItems();
+  const cands=[];
+  const push=f=>{ if(f&&!cands.some(c=>c.page===f.page&&overlaps(c,f))) cands.push(f); };
+  for(const p of pages.slice(0,20)){
+    const shapes=await vectorShapes(p);
+    /* checkbox squares and glyphs */
+    for(const b of shapes.boxes){
+      const near=textNear(p,b.x+b.w/2,b.y+b.h/2,230,20);
+      const rule=near?ruleForText(near):null;
+      push(candidateField("check",p,b.x-2,b.y-2,Math.max(26,b.w+4),Math.max(26,b.h+4),
+        near?near.replace(/[:：]\s*$/,"").slice(0,40):"סימון V",rule,near));
+    }
+    /* underscore / dotted blanks in the text itself */
+    for(const it of (p.textItems||[])){
+      const m=it.str.match(/_{3,}|\.{6,}/);
+      if(m){
+        const frac=it.str.length?m[0].length/it.str.length:1;
+        const startFrac=it.str.length?m.index/it.str.length:0;
+        const w=Math.max(70,it.w*Math.min(1,frac+0.04));
+        const fx=it.dir==="rtl" ? it.x+it.w*(1-startFrac-frac) : it.x+it.w*startFrac;
+        const near=textNear(p,it.x+it.w/2,it.y+it.h/2,260,36)||it.str;
+        const rule=ruleForText(near);
+        const type=rule?rule.type:"text";
+        const fh=type==="signature"?58:30;
+        push(candidateField(type,p,fx,it.y+it.h-fh,w,fh,
+          rule?rule.label:TYPE_LABEL[type],rule,near));
+        continue;
+      }
+      if(/[☐□▢]/.test(it.str)){
+        const near=textNear(p,it.x,it.y+it.h/2,260,22);
+        push(candidateField("check",p,it.x-3,it.y-4,28,28,
+          near?near.replace(/[☐□▢]/g,"").replace(/[:：]\s*$/,"").trim().slice(0,40)||"סימון V":"סימון V",
+          null,near));
+      }
+    }
+    /* printed fill lines */
+    let lines=shapes.lines;
+    if(!lines.length&&!(p.textItems||[]).length) lines=await scannedLines(p);
+    for(const ln of lines){
+      const near=textNear(p,ln.x+ln.w/2,ln.y-8,ln.w/2+170,20)||
+                 textNear(p,ln.x+ln.w/2,ln.y-26,ln.w/2+150,34)||
+                 textNear(p,ln.x+ln.w/2,ln.y+16,ln.w/2+150,30);
+      const rule=near?ruleForText(near):null;
+      const type=rule?rule.type:"text";
+      const fh=type==="signature"?60:30;
+      push(candidateField(type,p,ln.x,ln.y-fh,ln.w,fh,
+        rule?rule.label:(near?near.replace(/[:：]\s*$/,"").slice(0,40):"טקסט"),rule,near));
+    }
+    /* short labels ending in a colon, with empty space beside them */
+    for(const it of (p.textItems||[])){
+      const t=it.str.trim();
+      if(t.length<2||t.length>42||! /[:：]\s*$/.test(t)) continue;
+      const rule=ruleForText(t);
+      if(!rule&&t.length>24) continue;
+      const type=rule?rule.type:"text";
+      const fw=type==="signature"?210:(type==="date"?140:200), fh=type==="signature"?62:32;
+      const sides=[
+        {x:it.x-fw-10,y:it.y+it.h-fh+4},
+        {x:it.x+it.w+10,y:it.y+it.h-fh+4},
+        {x:clamp(it.x,30,p.wPt-fw-30),y:it.y+it.h+6}
+      ];
+      for(const sd of sides){
+        if(sd.x<24||sd.x+fw>p.wPt-20||sd.y<10||sd.y+fh>p.hPt-16) continue;
+        const rect={x:sd.x,y:sd.y,w:fw,h:fh};
+        const busy=(p.textItems||[]).some(o=>o!==it&&overlaps(rect,{x:o.x,y:o.y,w:o.w,h:o.h}));
+        if(busy) continue;
+        push(candidateField(type,p,sd.x,sd.y,fw,fh,
+          rule?rule.label:t.replace(/[:：]\s*$/,""),rule,t));
+        break;
+      }
+    }
+  }
+  smartCache=cands
+    .filter(c=>!fields.some(f=>f.page===c.page&&overlaps(f,c)))
+    .sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x)
+    .slice(0,40);
+  return smartCache;
+}
+function hideSmartBanner(){ const b=$("#smartBanner"); if(b) b.classList.remove("on"); }
+async function offerSmartDetection(){
+  if(smartDismissed||fields.length) return;
+  const found=await detectFields();
+  if(!found.length||fields.length||smartDismissed) return;
+  $("#smartBannerTxt").textContent=
+    "מצאנו "+found.length+" מקומות למילוי בטופס — קווים ריקים, תיבות וחתימות. להוסיף את כולם בלחיצה אחת?";
+  $("#smartBanner").classList.add("on");
+}
+async function applySmartDetection(){
+  if(smartBusy) return;
+  smartBusy=true;
+  const btn=$("#smartBtn"); btn.classList.add("busy"); btn.disabled=true;
+  try{
+    const found=await detectFields();
+    hideSmartBanner();
+    if(!found.length){
+      toast("לא מצאנו מקומות מוכנים בטופס הזה. בחרו סוג למטה והקישו על המסמך — או גררו אצבע לסימון אזור.");
+      return;
+    }
+    const fresh=found.filter(c=>!fields.some(f=>f.page===c.page&&overlaps(f,c)));
+    if(!fresh.length){ toast("כל המקומות שמצאנו כבר מסומנים במסמך ✓"); return; }
+    for(const c of fresh){ c.id=uid++; fields.push(c); }
+    smartCache=null; selectedId=null;
+    commitHistory(); refreshSignerUI(); renderFields(); updateHint();
+    toast("נוספו "+fresh.length+" שדות ✓ אפשר לגרור כל שדה למקום המדויק, או לבטל למעלה.");
+  }finally{
+    smartBusy=false; btn.classList.remove("busy"); btn.disabled=false;
+  }
+}
+$("#smartBtn").addEventListener("click",applySmartDetection);
+$("#smartAccept").addEventListener("click",applySmartDetection);
+$("#smartDismiss").addEventListener("click",()=>{ smartDismissed=true; hideSmartBanner(); });
+
+/* ================= fields (prepare mode) ================= */
+function fieldValueText(f){
+  if(!f.value) return "";
+  if(f.type==="check") return f.value.checked ? "✓" : "";
+  if(f.type==="signature") return "";
+  return f.value.text||"";
+}
+function renderFields(){
+  document.querySelectorAll(".field").forEach(el=>el.remove());
+  for(const f of fields){
+    const p=pages[f.page-1]; if(!p) continue;
+    const s=pageScale(p), color=signerColor(f.signer);
+    const el=document.createElement("div");
+    el.className="field"+(f.id===selectedId?" selected":"")+(f.value?" filled":"");
+    el.dataset.id=f.id;
+    el.style.left=(f.x*s)+"px"; el.style.top=(f.y*s)+"px";
+    el.style.width=(f.w*s)+"px"; el.style.height=(f.h*s)+"px";
+    el.style.borderColor=color;
+    el.style.background=color+"1f";
+    let inner="";
+    ensureStyle(f);
+    const sigUrl=f.type==="signature"&&f.value?safeDataUrl(f.value.dataUrl):null;
+    if(sigUrl)
+      inner='<img src="'+sigUrl+'" alt="" />';
+    else if(f.type==="check")
+      inner='<span class="inner" style="color:'+f.color+';font-size:'+(f.h*s*0.8)+'px">'+(f.value?"✓":"")+'</span>';
+    else if(f.type==="signature")
+      inner='<span class="inner" style="color:'+color+'">'+esc(f.label)+'</span>';
+    else{
+      /* live preview: sample (or the filled value) exactly as it will
+         print in the final PDF, inside the frame */
+      const txt=f.value?fieldValueText(f):displaySample(f);
+      inner='<span class="inner" dir="'+(f.format==="number"?"ltr":"auto")+'" style="width:100%;box-sizing:border-box;'+
+        'text-align:'+f.align+';color:'+f.color+';font-family:'+FONT_STACK[f.font]+
+        ';font-weight:'+(f.bold?800:600)+';font-size:'+(fitFontSize(f,txt)*s)+'px;'+
+        'line-height:1.15;opacity:'+(f.value?1:0.55)+'">'+esc(txt)+'</span>';
+    }
+    el.innerHTML='<span class="tag" style="background:'+color+'">'+esc(f.signer)+' · '+esc(f.label)+'</span>'+inner+'<span class="handle"></span>';
+    el.addEventListener("pointerdown", ev=>onFieldPointerDown(ev,f,el));
+    p.wrap.appendChild(el);
+  }
+  updateProps();
+}
+function selectField(id){
+  selectedId=id;
+  if(id==null) propsExpanded=false;
+  renderFields();
+  if(id!=null) ensureFieldVisible(getField(id));
+}
+/* the selected field must never hide behind the header, the dock or the
+   mini-bar: scroll just enough to bring it into the visible band */
+function ensureFieldVisible(f){
+  if(!f) return;
+  requestAnimationFrame(()=>{
+    const el=document.querySelector('.field[data-id="'+f.id+'"]');
+    if(!el) return;
+    const r=el.getBoundingClientRect();
+    const top=($("#toolbar").offsetHeight||0)+14;
+    const bottomPad=propsExpanded?window.innerHeight*0.58:150;
+    const bottom=window.innerHeight-bottomPad;
+    if(r.top<top) window.scrollBy({top:r.top-top-10,behavior:"smooth"});
+    else if(r.bottom>bottom) window.scrollBy({top:r.bottom-bottom+10,behavior:"smooth"});
+  });
+}
+function getField(id){ return fields.find(f=>f.id===id); }
+
+/* guess a label/format from the printed text near where the user tapped,
+   so a placed field usually needs no typing at all */
+const LABEL_RULES=[
+  {re:/חתימ|חתום|signature/i, type:"signature", label:"חתימה"},
+  {re:/תאריך לידה|date of birth/i, type:"date", label:"תאריך לידה"},
+  {re:/תאריך|date/i, type:"date", label:"תאריך"},
+  {re:/ת"?ז|ת\.ז|זהות|\bid\b/i, type:"text", label:"תעודת זהות", format:"number", maxLength:9},
+  {re:/טלפון|נייד|phone|mobile/i, type:"text", label:"טלפון", format:"number", maxLength:10},
+  {re:/דוא"?ל|מייל|e-?mail/i, type:"text", label:"דוא״ל"},
+  {re:/שם|name/i, type:"text", label:"שם מלא"},
+  {re:/כתובת|address/i, type:"text", label:"כתובת"},
+  {re:/עיר|city/i, type:"text", label:"עיר"},
+  {re:/סכום|מחיר|amount/i, type:"text", label:"סכום", format:"number"},
+  {re:/מסכים|מאשר|אישור|agree/i, type:"check", label:"אישור"}
+];
+function ruleForText(txt){
+  for(const r of LABEL_RULES) if(r.re.test(txt)) return r;
+  return null;
+}
+function nearbyLabel(pageNum,cx,cy){
+  const p=pages[pageNum-1];
+  if(!p||!p.textItems) return null;
+  let best=null,bestScore=1e9;
+  for(const it of p.textItems){
+    const t=it.str.trim();
+    if(t.length<2||t.length>60) continue;
+    if(/^[_\-.·\s]+$/.test(t)) continue;
+    const dx=Math.max(it.x-cx,0,cx-(it.x+it.w));
+    const dy=Math.abs((it.y+it.h/2)-cy);
+    if(dx>190||dy>52) continue;
+    const rule=ruleForText(t);
+    const score=dx+dy*2.2-(rule?60:0)-(/[:：]\s*$/.test(t)?25:0);
+    if(score<bestScore){ bestScore=score; best={text:t,rule:rule}; }
+  }
+  if(!best) return null;
+  if(best.rule) return best.rule;
+  const clean=best.text.replace(/[:：]\s*$/,"").replace(/_+/g,"").trim();
+  return clean.length>=2&&clean.length<=40 ? {label:clean} : null;
+}
+function makeField(type,pageNum,x,y,w,h){
+  const p=pages[pageNum-1];
+  const f={ id:uid++, page:pageNum, type:type,
+    x:clamp(x,0,Math.max(0,p.wPt-w)), y:clamp(y,0,Math.max(0,p.hPt-h)),
+    w:Math.min(w,p.wPt), h:Math.min(h,p.hPt),
+    label:TYPE_LABEL[type], signer:currentSigner, value:null,
+    format:type==="date"?"date":"text", fontSize:14, font:"heebo", align:"right",
+    color:"#16337a", maxLength:0, sample:"", bold:false };
+  const guess=nearbyLabel(pageNum,f.x+f.w/2,f.y+f.h/2);
+  if(guess){
+    if(guess.label) f.label=guess.label;
+    if(type==="text"&&guess.format){ f.format=guess.format; f.maxLength=guess.maxLength||0;
+      if(guess.format==="number"){ f.align="center"; f.font="mono"; } }
+  }
+  return f;
+}
+function addField(f){
+  fields.push(f); selectedId=f.id; propsExpanded=false;
+  commitHistory(); renderFields(); updateHint();
+  ensureFieldVisible(f);
+  return f;
+}
+
+/* tap = add a default-size field there; sideways drag = mark the exact
+   area; vertical swipe scrolls the document even while a tool is armed
+   (touch-action:pan-y — the browser cancels the pointer when scrolling) */
+function onPagePointerDown(ev){
+  if(!ev.isPrimary) return;
+  if(ev.target.closest(".field")) return;
+  if(ev.pointerType==="mouse"&&ev.button!==0) return;
+  const wrap=ev.currentTarget, p=pages[+wrap.dataset.page-1];
+  const rect=wrap.getBoundingClientRect(), s=pageScale(p);
+  const start={x:(ev.clientX-rect.left)/s, y:(ev.clientY-rect.top)/s};
+  if(activeTool==="select"){
+    const sx=ev.clientX, sy=ev.clientY, t0=Date.now();
+    const up=e=>{
+      window.removeEventListener("pointerup",up);
+      if(Math.hypot(e.clientX-sx,e.clientY-sy)<10&&Date.now()-t0<500) selectField(null);
+    };
+    window.addEventListener("pointerup",up);
+    return;
+  }
+  if(ev.pointerType==="mouse") ev.preventDefault();
+  const type=activeTool;
+  let rectEl=null, cur=start;
+  function draw(){
+    const x=Math.min(start.x,cur.x), y=Math.min(start.y,cur.y);
+    const w=Math.abs(cur.x-start.x), h=Math.abs(cur.y-start.y);
+    if(w*s<14&&h*s<14){ if(rectEl){rectEl.remove();rectEl=null;} return; }
+    if(!rectEl){ rectEl=document.createElement("div"); rectEl.className="drawRect"; wrap.appendChild(rectEl); }
+    rectEl.style.left=(x*s)+"px"; rectEl.style.top=(y*s)+"px";
+    rectEl.style.width=(w*s)+"px"; rectEl.style.height=(h*s)+"px";
+  }
+  function move(e){
+    const r=wrap.getBoundingClientRect();
+    cur={x:clamp((e.clientX-r.left)/s,0,p.wPt), y:clamp((e.clientY-r.top)/s,0,p.hPt)};
+    draw();
+    if(e.clientY<90) window.scrollBy(0,-14);
+    else if(e.clientY>window.innerHeight-170) window.scrollBy(0,14);
+  }
+  function up(){
+    window.removeEventListener("pointermove",move);
+    window.removeEventListener("pointerup",up);
+    window.removeEventListener("pointercancel",cancel);
+    if(rectEl) rectEl.remove();
+    const w=Math.abs(cur.x-start.x), h=Math.abs(cur.y-start.y);
+    let f;
+    if(w>=24&&h>=16){
+      f=makeField(type,p.num,Math.min(start.x,cur.x),Math.min(start.y,cur.y),
+        type==="check"?Math.max(w,h):w, type==="check"?Math.max(w,h):h);
+    }else{
+      const size=TYPE_SIZE[type];
+      f=makeField(type,p.num,start.x-size.w/2,start.y-size.h/2,size.w,size.h);
+    }
+    addField(f);
+  }
+  function cancel(){
+    window.removeEventListener("pointermove",move);
+    window.removeEventListener("pointerup",up);
+    window.removeEventListener("pointercancel",cancel);
+    if(rectEl) rectEl.remove();
+  }
+  window.addEventListener("pointermove",move);
+  window.addEventListener("pointerup",up);
+  window.addEventListener("pointercancel",cancel);
+}
+
+function onFieldPointerDown(ev,f,el){
+  if(!ev.isPrimary) return;
+  ev.stopPropagation();
+  const p=pages[f.page-1], s=pageScale(p);
+  const isHandle=!!ev.target.closest(".handle");
+  const wasSelected=selectedId===f.id;
+  /* touch on an unselected field: don't block scrolling — a tap selects,
+     a vertical swipe scrolls the document (browser fires pointercancel) */
+  if(!wasSelected&&!isHandle&&ev.pointerType!=="mouse"){
+    const sx=ev.clientX, sy=ev.clientY, t0=Date.now();
+    const up=e=>{
+      window.removeEventListener("pointerup",up);
+      window.removeEventListener("pointercancel",up);
+      if(e.type==="pointerup"&&Math.hypot(e.clientX-sx,e.clientY-sy)<12&&Date.now()-t0<600)
+        selectField(f.id);
+    };
+    window.addEventListener("pointerup",up);
+    window.addEventListener("pointercancel",up);
+    return;
+  }
+  ev.preventDefault();
+  selectedId=f.id; renderFields();
+  const el2=document.querySelector('.field[data-id="'+f.id+'"]');
+  const startX=ev.clientX, startY=ev.clientY;
+  const orig={x:f.x,y:f.y,w:f.w,h:f.h};
+  let moved=false;
+  const guides=[];
+  function showGuide(kind,pos){
+    let g=guides.find(x=>x.dataset.k===kind);
+    if(!g){ g=document.createElement("div"); g.className="guide "+kind; g.dataset.k=kind; p.wrap.appendChild(g); guides.push(g); }
+    if(kind==="v") g.style.left=(pos*s)+"px"; else g.style.top=(pos*s)+"px";
+  }
+  function hideGuides(){ guides.forEach(g=>g.remove()); guides.length=0; }
+  /* snap to other fields' edges/centers and to page margins/center */
+  function snapAxis(val,size,axis){
+    const cands=[36,(axis==="x"?p.wPt:p.hPt)/2-size/2,(axis==="x"?p.wPt:p.hPt)-36-size];
+    for(const o of fields){
+      if(o.id===f.id||o.page!==f.page) continue;
+      const ov=axis==="x"?o.x:o.y, os=axis==="x"?o.w:o.h;
+      cands.push(ov, ov+os-size, ov+os/2-size/2);
+    }
+    let best=null,bd=7;
+    for(const c of cands){ const d=Math.abs(c-val); if(d<bd){bd=d;best=c;} }
+    return best;
+  }
+  function move(e){
+    const dx=(e.clientX-startX)/s, dy=(e.clientY-startY)/s;
+    if(Math.abs(dx)+Math.abs(dy)>1.5) moved=true;
+    hideGuides();
+    if(isHandle){
+      f.w=clamp(orig.w+dx,24,p.wPt-f.x);
+      f.h=clamp(orig.h+dy,18,p.hPt-f.y);
+      if(f.type==="check"){ f.h=f.w; }
+    }else{
+      let nx=clamp(orig.x+dx,0,p.wPt-f.w);
+      let ny=clamp(orig.y+dy,0,p.hPt-f.h);
+      const sx=snapAxis(nx,f.w,"x"), sy=snapAxis(ny,f.h,"y");
+      if(sx!=null){ nx=sx; showGuide("v",nx); }
+      if(sy!=null){ ny=sy; showGuide("h",ny); }
+      f.x=nx; f.y=ny;
+      if(e.clientY<90) window.scrollBy(0,-12);
+      else if(e.clientY>window.innerHeight-170) window.scrollBy(0,12);
+    }
+    if(el2){ el2.style.left=(f.x*s)+"px"; el2.style.top=(f.y*s)+"px";
+             el2.style.width=(f.w*s)+"px"; el2.style.height=(f.h*s)+"px";
+             const inn=el2.querySelector(".inner");
+             if(inn&&(f.type==="text"||f.type==="date"))
+               inn.style.fontSize=(fitFontSize(f,f.value?fieldValueText(f):displaySample(f))*s)+"px"; }
+  }
+  function up(){
+    window.removeEventListener("pointermove",move);
+    window.removeEventListener("pointerup",up);
+    window.removeEventListener("pointercancel",up);
+    hideGuides();
+    if(moved){ commitHistory(); renderFields(); }
+    else if(wasSelected&&!isHandle&&ev.pointerType!=="mouse"&&!propsExpanded){
+      /* second tap on the selected field opens the editor sheet */
+      propsExpanded=true; renderFields();
+    }
+  }
+  window.addEventListener("pointermove",move);
+  window.addEventListener("pointerup",up);
+  window.addEventListener("pointercancel",up);
+}
+
+/* history */
+function commitHistory(){
+  history=history.slice(0,hIndex+1);
+  history.push(JSON.stringify(fields));
+  if(history.length>60) history.shift();
+  hIndex=history.length-1;
+  $("#undoBtn").disabled = hIndex<=0;
+}
+function undo(){
+  if(hIndex<=0) return;
+  hIndex--;
+  fields=JSON.parse(history[hIndex]);
+  selectedId=null;
+  $("#undoBtn").disabled = hIndex<=0;
+  refreshSignerUI(); renderFields(); updateHint();
+}
+
+/* props bar */
+function setVal(el,v){ if(document.activeElement!==el) el.value=v; }
+function updateProps(){
+  const f=getField(selectedId), bar=$("#propsBar"), mini=$("#miniBar");
+  document.body.classList.toggle("hasSelection",!!f);
+  if(!f){ bar.classList.remove("on"); mini.classList.remove("on"); propsExpanded=false; return; }
+  ensureStyle(f);
+  /* default: slim bar only — document stays visible, next tap places the
+     next field. The sheet opens only from the bar / second tap. */
+  mini.classList.toggle("on",!propsExpanded);
+  bar.classList.toggle("on",propsExpanded);
+  $("#miniDot").style.background=signerColor(f.signer);
+  $("#miniTxt").textContent=f.label+" · "+f.signer;
+  $("#sheetTitle").textContent=f.label+" · "+f.signer;
+  if(!propsExpanded) return;
+  setVal($("#propLabel"),f.label);
+  document.querySelectorAll("#typeChips .typeChip").forEach(b=>
+    b.classList.toggle("active",b.dataset.settype===f.type));
+  $("#propSignerChips").innerHTML=signersList().map(n=>
+    '<button class="signerChip'+(n===f.signer?" active":"")+'" data-propsigner="'+esc(n)+'">'+
+    '<span class="dot" style="background:'+signerColor(n)+'"></span>'+esc(n)+'</button>').join("")+
+    '<button class="signerChip" data-propsigner="__new__">＋ חותם</button>';
+  const suggestions={text:["שם מלא","תעודת זהות","טלפון","כתובת","דוא״ל"],
+    signature:["חתימה","חתימת הורה","חתימת צד שני"],
+    date:["תאריך","תאריך לידה"],check:["אישור","מסכים/ה"]}[f.type]||[];
+  $("#labelChips").innerHTML=suggestions.map(t=>
+    '<button class="labelChip" data-labelchip="'+esc(t)+'">'+esc(t)+'</button>').join("");
+  $("#propState").textContent = f.value ? "השדה כבר מולא" : "עמוד "+f.page;
+  const isText=f.type==="text"||f.type==="date";
+  $("#styleControls").style.display = f.type==="signature" ? "none" : "flex";
+  ["wrapFormat","wrapFontSize","wrapFont","wrapAlign","wrapMax","wrapSample"].forEach(id=>{
+    $("#"+id).style.display = isText ? "flex" : "none";
+  });
+  $("#propBold").style.display = isText ? "inline-flex" : "none";
+  if(isText){
+    setVal($("#propFormat"),f.format);
+    $("#propFormat").disabled = f.type==="date";
+    setVal($("#propFontSizeRange"),Math.min(40,f.fontSize));
+    setVal($("#propFontSize"),f.fontSize);
+    setVal($("#propFont"),f.font);
+    setVal($("#propAlign"),f.align);
+    setVal($("#propMax"),f.maxLength||"");
+    $("#propMaxLabel").textContent = f.format==="number" ? "מקס׳ ספרות" : "מקס׳ תווים";
+    setVal($("#propSample"),f.sample);
+    $("#propSample").placeholder=displaySample(f);
+    $("#propBold").classList.toggle("active",f.bold);
+    $("#propBold").setAttribute("aria-pressed",f.bold?"true":"false");
+  }
+  setVal($("#propColor"),f.color);
+  renderPropPreview(f);
+}
+function renderPropPreview(f){
+  const wrap=$("#propPreviewWrap");
+  if(f.type==="signature"){ wrap.classList.remove("on"); return; }
+  wrap.classList.add("on");
+  const box=$("#propPreview"), inner=$("#propPreviewInner");
+  const avail=Math.max(180,Math.min(340,($("#propsBar").clientWidth||340)-20));
+  let pw=avail, ph=pw*f.h/f.w;
+  if(ph>110){ ph=110; pw=ph*f.w/f.h; }
+  if(ph<36){ ph=36; }
+  box.style.width=pw+"px"; box.style.height=ph+"px";
+  box.style.borderColor=signerColor(f.signer);
+  const txt=f.type==="check" ? "✓" : (f.value?fieldValueText(f):displaySample(f));
+  const fit=f.type==="check" ? f.h*0.8 : fitFontSize(f,txt);
+  const scale=Math.min(pw/f.w,ph/f.h);
+  inner.textContent=txt;
+  inner.dir=f.format==="number"?"ltr":"auto";
+  inner.style.textAlign=f.type==="check"?"center":f.align;
+  inner.style.color=f.color;
+  inner.style.fontFamily=FONT_STACK[f.font];
+  inner.style.fontWeight=f.bold?800:600;
+  inner.style.fontSize=(fit*scale)+"px";
+  inner.style.lineHeight="1.15";
+  inner.style.opacity=f.value||f.type==="check"?1:0.55;
+  let note="ככה זה ייראה במסמך הסופי";
+  if(f.type!=="check"){
+    note+=" · גודל כתב "+(Math.round(fit*10)/10)+"pt";
+    if(fit<f.fontSize) note+=" (הוקטן אוטומטית כדי להיכנס למסגרת)";
+    if(f.maxLength) note+=" · עד "+f.maxLength+(f.format==="number"?" ספרות":" תווים");
+    if(!f.value) note+=" · הדוגמה לא תופיע במסמך";
+  }
+  $("#propPreviewNote").textContent=note;
+}
+$("#propLabel").addEventListener("input",e=>{
+  const f=getField(selectedId); if(!f) return;
+  f.label=e.target.value; renderFields();
+});
+$("#propLabel").addEventListener("change",()=>commitHistory());
+$("#propSignerChips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-propsigner]"); if(!b) return;
+  const f=getField(selectedId); if(!f) return;
+  if(b.dataset.propsigner==="__new__"){
+    askText("שם החותם החדש","חותם "+(signersList().length+1),name=>{
+      f.signer=name; currentSigner=name;
+      commitHistory(); refreshSignerUI(); renderFields(); updateHint();
+    });
+    return;
+  }
+  f.signer=b.dataset.propsigner;
+  commitHistory(); refreshSignerUI(); renderFields();
+});
+$("#typeChips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-settype]"); if(!b) return;
+  const f=getField(selectedId); if(!f||f.type===b.dataset.settype) return;
+  const p=pages[f.page-1], old=f.type;
+  if(f.label===TYPE_LABEL[old]) f.label=TYPE_LABEL[b.dataset.settype];
+  f.type=b.dataset.settype;
+  const size=TYPE_SIZE[f.type];
+  if(f.type==="check"){ f.w=f.h=Math.max(28,Math.min(f.w,f.h)); }
+  else{ f.w=Math.max(f.w,Math.min(size.w,150)); f.h=Math.max(f.h,size.h); }
+  f.x=clamp(f.x,0,p.wPt-f.w); f.y=clamp(f.y,0,p.hPt-f.h);
+  f.format=f.type==="date"?"date":(f.format==="date"?"text":f.format);
+  const keep=(old==="text"||old==="date")&&(f.type==="text"||f.type==="date");
+  if(!keep&&f.value){ f.value=null; toast("הערך הקודם נמחק כי סוג השדה השתנה."); }
+  ensureStyle(f);
+  commitHistory(); renderFields(); updateHint();
+});
+$("#labelChips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-labelchip]"); if(!b) return;
+  const f=getField(selectedId); if(!f) return;
+  f.label=b.dataset.labelchip;
+  const rule=ruleForText(f.label);
+  if(f.type==="text"&&rule&&rule.format){
+    f.format=rule.format; f.maxLength=rule.maxLength||0;
+    if(rule.format==="number"){ f.align="center"; f.font="mono"; }
+  }
+  if(/צד שני/.test(f.label)) f.signer="צד שני";
+  ensureStyle(f);
+  commitHistory(); refreshSignerUI(); renderFields();
+});
+$("#propClose").addEventListener("click",()=>selectField(null));
+$("#sheetCollapse").addEventListener("click",()=>{
+  propsExpanded=false; renderFields();
+  ensureFieldVisible(getField(selectedId));
+});
+$("#miniLabel").addEventListener("click",()=>{
+  propsExpanded=true; renderFields();
+});
+$("#miniClose").addEventListener("click",()=>selectField(null));
+$("#miniDup").addEventListener("click",()=>$("#propDup").click());
+$("#miniDel").addEventListener("click",()=>$("#propDel").click());
+document.querySelectorAll("[data-nudge]").forEach(b=>b.addEventListener("click",()=>{
+  const f=getField(selectedId); if(!f) return;
+  const p=pages[f.page-1], d=b.dataset.nudge.split(",").map(Number);
+  f.x=clamp(f.x+d[0],0,p.wPt-f.w); f.y=clamp(f.y+d[1],0,p.hPt-f.h);
+  commitHistory(); renderFields();
+}));
+document.querySelectorAll("[data-resize]").forEach(b=>b.addEventListener("click",()=>{
+  const f=getField(selectedId); if(!f) return;
+  const p=pages[f.page-1], d=b.dataset.resize.split(",");
+  if(d[0]==="w") f.w=clamp(f.w+ +d[1],24,p.wPt-f.x);
+  else f.h=clamp(f.h+ +d[1],18,p.hPt-f.y);
+  if(f.type==="check") f.h=f.w;
+  commitHistory(); renderFields();
+}));
+$("#propDup").addEventListener("click",()=>{
+  const f=getField(selectedId); if(!f) return;
+  const p=pages[f.page-1];
+  const c=JSON.parse(JSON.stringify(f));
+  c.id=uid++; c.value=null;
+  c.x=clamp(f.x+18,0,p.wPt-c.w); c.y=clamp(f.y+18,0,p.hPt-c.h);
+  fields.push(c); selectedId=c.id; propsExpanded=false;
+  commitHistory(); renderFields(); updateHint(); ensureFieldVisible(c);
+});
+$("#propDel").addEventListener("click",()=>{
+  fields=fields.filter(f=>f.id!==selectedId);
+  selectedId=null; commitHistory(); renderFields(); updateHint();
+});
+/* style controls: live preview on input, history on change */
+function styleChanged(commit){
+  const f=getField(selectedId); if(!f) return;
+  ensureStyle(f);
+  if(commit) commitHistory();
+  renderFields();
+}
+$("#propFormat").addEventListener("change",e=>{
+  const f=getField(selectedId); if(!f) return;
+  f.format=e.target.value;
+  if(f.format==="number"){
+    f.sample=f.sample.replace(/\D/g,"");
+    if(f.value&&f.value.text&&/\D/.test(f.value.text)){ f.value=null; toast("הערך הקיים לא היה מספרי ולכן נמחק."); }
+  }
+  if(f.format==="date"&&f.value&&!f.value.iso){ f.value=null; toast("הערך הקיים לא היה תאריך ולכן נמחק."); }
+  if(f.format!=="date"&&f.value&&f.value.iso&&f.type==="text") f.value={text:f.value.text};
+  styleChanged(true);
+});
+function setFontSize(v){
+  const f=getField(selectedId); if(!f) return;
+  const n=+v; if(!Number.isFinite(n)) return;
+  f.fontSize=clamp(Math.round(n),6,72);
+  styleChanged(false);
+}
+$("#propFontSizeRange").addEventListener("input",e=>setFontSize(e.target.value));
+$("#propFontSizeRange").addEventListener("change",()=>styleChanged(true));
+$("#propFontSize").addEventListener("input",e=>setFontSize(e.target.value));
+$("#propFontSize").addEventListener("change",()=>styleChanged(true));
+$("#propFont").addEventListener("change",e=>{
+  const f=getField(selectedId); if(!f) return;
+  f.font=e.target.value; styleChanged(true);
+});
+$("#propAlign").addEventListener("change",e=>{
+  const f=getField(selectedId); if(!f) return;
+  f.align=e.target.value; styleChanged(true);
+});
+$("#propColor").addEventListener("input",e=>{
+  const f=getField(selectedId); if(!f) return;
+  f.color=e.target.value; styleChanged(false);
+});
+$("#propColor").addEventListener("change",()=>styleChanged(true));
+$("#propBold").addEventListener("click",()=>{
+  const f=getField(selectedId); if(!f) return;
+  f.bold=!f.bold; styleChanged(true);
+});
+$("#propMax").addEventListener("input",e=>{
+  const f=getField(selectedId); if(!f) return;
+  const n=+e.target.value;
+  f.maxLength=Number.isFinite(n)&&n>0?clamp(Math.round(n),1,200):0;
+  if(f.maxLength&&f.value&&f.value.text&&f.value.text.length>f.maxLength)
+    f.value.text=f.value.text.slice(0,f.maxLength);
+  styleChanged(false);
+});
+$("#propMax").addEventListener("change",()=>styleChanged(true));
+$("#propSample").addEventListener("input",e=>{
+  const f=getField(selectedId); if(!f) return;
+  f.sample=e.target.value.slice(0,80);
+  styleChanged(false);
+});
+$("#propSample").addEventListener("change",()=>styleChanged(true));
+
+/* tools / signer / zoom */
+function setTool(t){
+  activeTool=t;
+  document.querySelectorAll(".tool[data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));
+  document.body.classList.toggle("placing",t!=="select");
+  const pill=$("#placePill");
+  if(t!=="select"){
+    pill.textContent=t("tapToPlace")+" "+typeLabel(t);
+    pill.classList.add("on");
+    hideSmartBanner();
+  }else pill.classList.remove("on");
+  updateHint();
+}
+$("#tools").addEventListener("click",e=>{
+  const b=e.target.closest(".tool[data-tool]");
+  if(b) setTool(activeTool===b.dataset.tool?"select":b.dataset.tool);
+});
+function signerStatus(name){
+  const mine=fields.filter(f=>f.signer===name);
+  const done=mine.filter(f=>f.value).length;
+  return {total:mine.length,done:done,
+    filled:mine.length>0&&done===mine.length,
+    confirmed:confirmedSigners.includes(name)};
+}
+function allSignersDone(){
+  const list=signersList().filter(n=>fields.some(f=>f.signer===n));
+  return list.length>0&&list.every(n=>{ const st=signerStatus(n); return st.filled&&st.confirmed; });
+}
+function updateHint(){
+  const h=$("#hint");
+  if(!pdfDoc){ h.textContent=""; return; }
+  const n=fields.length, filled=fields.filter(f=>f.value).length;
+  if(activeTool!=="select")
+    h.textContent=t("tapToPlace")+" "+typeLabel(activeTool)+" · "+currentSigner;
+  else if(n===0) h.textContent=t("hintEmpty");
+  else if(allSignersDone()) h.textContent=t("hintDone");
+  else h.textContent=n+" "+t("fieldsWord")+(filled?" · "+filled+" "+t("filledWord"):"")+". "+t("hintTail");
+}
+function refreshSignerUI(){
+  $("#signerChips").innerHTML=signersList().map(n=>{
+    const st=signerStatus(n);
+    const mark=st.filled&&st.confirmed?" ✓":(st.total?" "+st.done+"/"+st.total:"");
+    return '<button class="signerChip'+(n===currentSigner?" active":"")+'" data-signerchip="'+esc(n)+'">'+
+      '<span class="dot" style="background:'+signerColor(n)+'"></span>'+esc(n)+esc(mark)+'</button>';
+  }).join("");
+}
+$("#signerChips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-signerchip]"); if(!b) return;
+  currentSigner=b.dataset.signerchip;
+  refreshSignerUI(); updateHint();
+});
+$("#undoBtn").addEventListener("click",undo);
+let zoomTimer;
+function setZoom(z){
+  zoom=clamp(z,0.5,2.4);
+  layoutPages();
+  clearTimeout(zoomTimer);
+  zoomTimer=setTimeout(()=>{ pages.forEach(p=>{p.renderedAt=0;}); observePages(); },160);
+}
+$("#zoomIn").addEventListener("click",()=>setZoom(zoom*1.2));
+$("#zoomOut").addEventListener("click",()=>setZoom(zoom/1.2));
+let resizeTimer;
+window.addEventListener("resize",()=>{
+  if(!pdfDoc) return;
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{ layoutPages(); pages.forEach(p=>p.renderedAt=0); observePages(); },200);
+});
+document.addEventListener("keydown",e=>{
+  const tag=(document.activeElement||{}).tagName;
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT") return;
+  if((e.key==="Delete"||e.key==="Backspace") && selectedId!=null && !$("#signMode").classList.contains("on")){
+    fields=fields.filter(f=>f.id!==selectedId); selectedId=null;
+    commitHistory(); renderFields(); updateHint();
+  }
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); undo(); }
+});
+
+/* modal */
+let modalCb=null;
+function askText(title, initial, cb){
+  $("#modalTitle").textContent=title;
+  $("#modalInput").value=initial||"";
+  $("#modal").classList.add("on");
+  modalCb=cb;
+  setTimeout(()=>{ $("#modalInput").focus(); $("#modalInput").select(); },50);
+}
+$("#modalOk").addEventListener("click",()=>{
+  const v=$("#modalInput").value.trim();
+  $("#modal").classList.remove("on");
+  if(v && modalCb) modalCb(v);
+  modalCb=null;
+});
+$("#modalCancel").addEventListener("click",()=>{ $("#modal").classList.remove("on"); modalCb=null; });
+$("#modalInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#modalOk").click(); });
+$("#addSignerBtn").addEventListener("click",()=>{
+  const next="חותם "+(signersList().length+1);
+  askText("שם החותם החדש", next, name=>{
+    currentSigner=name; refreshSignerUI(); updateHint();
+    toast("עכשיו ממקמים שדות עבור "+name);
+  });
+});
+$("#renameSignerBtn").addEventListener("click",()=>{
+  askText("שם החותם", currentSigner, name=>{
+    if(name===currentSigner) return;
+    fields.forEach(f=>{ if(f.signer===currentSigner) f.signer=name; });
+    confirmedSigners=confirmedSigners.map(n=>n===currentSigner?name:n);
+    currentSigner=name;
+    commitHistory(); refreshSignerUI(); renderFields(); updateHint();
+  });
+});
+
+/* ================= sign mode (cards) ================= */
+$("#toSignBtn").addEventListener("click",()=>{
+  if(!fields.length){ toast("קודם מקמו לפחות שדה אחד על המסמך."); return; }
+  openSignStart();
+});
+function openSignStart(){
+  $("#signMode").classList.add("on");
+  $("#signMode").scrollTop=0;
+  const list=signersList().filter(n=>fields.some(f=>f.signer===n));
+  const total=fields.length, filled=fields.filter(f=>f.value).length;
+  const ready=allSignersDone();
+  const remaining=list.filter(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
+  let html='<div class="signTop"><button id="signClose">→ חזרה להכנה</button>'+
+    '<span class="who">'+esc(fileName)+'</span></div>'+
+    '<div class="card"><h2>'+(list.length>1?"מי חותם עכשיו?":"חתימה")+'</h2>'+
+    '<div class="sub">כל חותם רואה רק את השדות שלו, ממלא כרטיס־כרטיס ומאשר בשמו. '+filled+'/'+total+' שדות מולאו.</div>';
+  if(ready)
+    html+='<div class="readyBanner">כולם חתמו ואישרו ✓ המסמך מוכן לשליחה</div>';
+  else if(list.length>1)
+    html+='<div class="waitBanner">עדיין ממתינים ל: '+remaining.map(esc).join(", ")+'</div>';
+  html+='<div class="signerPick">';
+  for(const n of list){
+    const st=signerStatus(n);
+    const badge=(st.filled&&st.confirmed)?'<span class="st done">חתם ואישר ✓</span>'
+      :st.filled?'<span class="st wait">חתם · ממתין לאישור בשמו</span>'
+      :st.done?'<span class="st wait">באמצע · '+st.done+'/'+st.total+'</span>'
+      :'<span class="st">ממתין לחתימה</span>';
+    html+='<button data-signer="'+esc(n)+'"><span class="swatch" style="background:'+signerColor(n)+'"></span>'+
+      '<span>חתימה בשם '+esc(n)+'</span>'+badge+
+      '<span class="meta">'+st.done+'/'+st.total+' שדות</span></button>';
+  }
+  if(list.length>1)
+    html+='<button data-signer="__all__">כולם ברצף, אחד אחרי השני<span class="meta">'+filled+'/'+total+' מולאו</span></button>';
+  html+='</div><div class="stack">'+
+    (ready
+      ? '<button id="shareSigned" class="primary">שליחת PDF סופי חתום בוואטסאפ / שיתוף</button>'+
+        '<button id="dlSigned">הורדת PDF סופי חתום</button>'+
+        '<button id="sendSigner">שליחה לחותם נוסף</button>'
+      : '<button id="sendSigner" class="primary">שליחה לחותם'+(remaining.length?' הבא: '+esc(remaining[0]):'')+' בוואטסאפ / שיתוף</button>'+
+        '<button id="shareSigned">שליחת PDF חתום (גם אם לא כולם סיימו)</button>'+
+        '<button id="dlSigned">הורדת PDF חתום</button>')+
+    '<button id="exportPack2">הורדת קובץ הכנה (.json) — גיבוי</button>'+
+    '</div></div>';
+  $("#signInner").innerHTML=html;
+  $("#signClose").addEventListener("click",closeSign);
+  document.querySelectorAll("[data-signer]").forEach(b=>b.addEventListener("click",()=>{
+    startCards(b.dataset.signer==="__all__"?null:b.dataset.signer);
+  }));
+  $("#sendSigner").addEventListener("click",sendToSigner);
+  $("#shareSigned").addEventListener("click",shareSignedPdf);
+  $("#dlSigned").addEventListener("click",downloadSignedPdf);
+  $("#exportPack2").addEventListener("click",exportPackage);
+}
+function closeSign(){
+  $("#signMode").classList.remove("on");
+  refreshSignerUI(); renderFields(); updateHint();
+}
+function startCards(filter){
+  signFilter=filter;
+  signQueue=fields.filter(f=>!filter||f.signer===filter)
+                  .sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
+  if(!signQueue.length){ toast("אין שדות לחותם הזה."); return; }
+  const firstEmpty=signQueue.findIndex(f=>!f.value);
+  signIndex=firstEmpty<0?0:firstEmpty;
+  showFullPage=false;
+  renderCard();
+}
+
+async function previewHtml(f){
+  const img=await pageImage(f.page);
+  const p=pages[f.page-1];
+  let rx,ry,rw,rh;
+  if(showFullPage){ rx=0; ry=0; rw=p.wPt; rh=p.hPt; }
+  else{
+    rw=Math.min(p.wPt, Math.max(f.w*2.4, p.wPt*0.62));
+    rh=Math.min(p.hPt, Math.max(f.h*4.5, rw*0.58));
+    rx=clamp(f.x+f.w/2-rw/2,0,p.wPt-rw);
+    ry=clamp(f.y+f.h/2-rh/2,0,p.hPt-rh);
+  }
+  const sx=img.w/p.wPt, sy=img.h/p.hPt;
+  const hl='left:'+((f.x-rx)/rw*100)+'%;top:'+((f.y-ry)/rh*100)+'%;width:'+(f.w/rw*100)+'%;height:'+(f.h/rh*100)+'%';
+  return '<div class="preview"><canvas id="prevCanvas" width="'+Math.round(rw*sx)+'" height="'+Math.round(rh*sy)+
+    '" data-src="'+img.url+'" data-sx="'+(rx*sx)+'" data-sy="'+(ry*sy)+'" data-sw="'+(rw*sx)+'" data-sh="'+(rh*sy)+'"></canvas>'+
+    '<div class="hl" style="'+hl+'"></div></div>'+
+    '<div class="previewBar"><span class="where">המקום המסומן בעמוד '+f.page+' מתוך '+pdfDoc.numPages+'</span>'+
+    '<button id="toggleFull">'+(showFullPage?"תצוגה מקורבת":"הצגת עמוד מלא")+'</button></div>';
+}
+function paintPreview(){
+  const c=$("#prevCanvas"); if(!c) return;
+  const im=new Image();
+  im.onload=()=>{ c.getContext("2d").drawImage(im,+c.dataset.sx,+c.dataset.sy,+c.dataset.sw,+c.dataset.sh,0,0,c.width,c.height); };
+  im.src=c.dataset.src;
+}
+
+let padState=null;
+async function renderCard(){
+  const f=signQueue[signIndex];
+  const total=signQueue.length;
+  const filledCount=signQueue.filter(x=>x.value).length;
+  const who=signFilter||f.signer;
+  ensureStyle(f);
+  const stylePreviewHtml='<div class="stylePreview" id="cardStylePreview" style="border-color:'+signerColor(f.signer)+'">'+
+    '<span class="stylePreviewInner" id="cardStyleInner"></span></div>'+
+    '<div class="fieldHint"><span>ככה זה ייראה במסמך, בתוך המסגרת</span><span id="cardCount"></span></div>';
+  let inputHtml="";
+  if(f.type==="text"&&f.format==="date"){
+    const iso=f.value&&f.value.iso?f.value.iso:todayIso();
+    inputHtml='<input type="date" id="cardInput" value="'+iso+'" />'+stylePreviewHtml;
+  }else if(f.type==="text"){
+    const isNum=f.format==="number";
+    inputHtml='<input type="text" id="cardInput" placeholder="'+esc(f.label)+'" value="'+esc(f.value?f.value.text:"")+'" autocomplete="off"'+
+      (isNum?' inputmode="numeric" pattern="[0-9]*" dir="ltr" style="text-align:center"':"")+
+      (f.maxLength?' maxlength="'+f.maxLength+'"':"")+' />'+stylePreviewHtml;
+  }else if(f.type==="date"){
+    const iso=f.value&&f.value.iso?f.value.iso:todayIso();
+    inputHtml='<input type="date" id="cardInput" value="'+iso+'" />'+stylePreviewHtml;
+  }else if(f.type==="check"){
+    const on=f.value&&f.value.checked;
+    inputHtml='<button type="button" class="checkBig'+(on?" on":"")+'" id="cardCheck"><span class="box">'+(on?"✓":"")+
+      '</span><span>'+(on?"סומן":"לחצו כדי לסמן V")+'</span></button>';
+  }else if(f.type==="signature"){
+    inputHtml='<div class="padWrap"><canvas id="pad"></canvas>'+
+      (f.value?'':'<div class="padHint">חתמו כאן עם האצבע או העכבר</div>')+'</div>'+
+      '<div class="padRow">'+
+      '<button class="inkBtn'+(inkColor==="#16337a"?" active":"")+'" data-ink="#16337a">עט כחול</button>'+
+      '<button class="inkBtn'+(inkColor==="#111111"?" active":"")+'" data-ink="#111111">עט שחור</button>'+
+      '<span style="flex:1"></span>'+
+      '<button id="padUpload">העלאת תמונת חתימה</button>'+
+      '<button id="padClear">ניקוי</button></div>';
+  }
+  const isLast=signIndex===total-1;
+  $("#signInner").innerHTML=
+    '<div class="signTop"><button id="signBack">→ יציאה</button><span class="who">חותם בשם '+esc(who)+'</span></div>'+
+    '<div class="progress"><div style="width:'+(filledCount/total*100)+'%"></div></div>'+
+    '<div class="progressTxt">שדה '+(signIndex+1)+' מתוך '+total+' · '+filledCount+' מולאו</div>'+
+    '<div class="card"><h2>'+esc(f.label)+'</h2>'+
+    '<div class="sub">'+TYPE_LABEL[f.type]+' · '+esc(f.signer)+'</div>'+
+    '<div id="previewSlot"></div>'+inputHtml+
+    '<div class="cardNav">'+
+      (signIndex>0?'<button class="prev" id="cardPrev">הקודם</button>':"")+
+      '<button class="next primary" id="cardNext">'+(isLast?"סיום ✓":"הבא ←")+'</button>'+
+    '</div>'+
+    '<div class="skipRow"><button id="cardSkip">דלג על השדה הזה</button></div>'+
+    '</div>';
+  $("#signMode").scrollTop=0;
+  $("#previewSlot").innerHTML=await previewHtml(f);
+  paintPreview();
+  async function onToggleFull(){
+    showFullPage=!showFullPage;
+    $("#previewSlot").innerHTML=await previewHtml(f);
+    paintPreview();
+    $("#toggleFull").addEventListener("click",onToggleFull);
+  }
+  $("#toggleFull").addEventListener("click",onToggleFull);
+  $("#signBack").addEventListener("click",openSignStart);
+  const prev=$("#cardPrev");
+  if(prev) prev.addEventListener("click",()=>{ saveCard(f,false); signIndex--; renderCard(); });
+  $("#cardNext").addEventListener("click",()=>{
+    if(!saveCard(f,true)) return;
+    if(isLast) renderSummary();
+    else { signIndex++; renderCard(); }
+  });
+  $("#cardSkip").addEventListener("click",()=>{
+    if(isLast) renderSummary();
+    else { signIndex++; renderCard(); }
+  });
+  if(f.type==="text"||f.type==="date"){
+    const inp=$("#cardInput");
+    const upd=()=>{
+      if(f.format==="number"){
+        const clean=inp.value.replace(/\D/g,"").slice(0,f.maxLength||undefined);
+        if(clean!==inp.value) inp.value=clean;
+      }
+      updateCardStylePreview(f,inp);
+    };
+    inp.addEventListener("input",upd); upd();
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter") $("#cardNext").click(); });
+    if(f.type==="text"&&f.format!=="date") setTimeout(()=>inp.focus(),80);
+  }
+  if(f.type==="check"){
+    $("#cardCheck").addEventListener("click",()=>{
+      const on=!(f.value&&f.value.checked);
+      f.value=on?{checked:true}:null;
+      unconfirm(f.signer);
+      commitHistory(); renderCard();
+    });
+  }
+  if(f.type==="signature") initPad(f);
+}
+function updateCardStylePreview(f,inp){
+  const inner=$("#cardStyleInner"), box=$("#cardStylePreview"), count=$("#cardCount");
+  if(!inner||!box) return;
+  ensureStyle(f);
+  let txt="", isSample=false;
+  if(f.format==="date"){ txt=formatDate(inp.value); }
+  else txt=inp.value;
+  if(!txt){ txt=displaySample(f); isSample=true; }
+  const pw=Math.max(180,box.clientWidth||320);
+  let ph=pw*f.h/f.w; ph=clamp(ph,52,110);
+  box.style.height=ph+"px";
+  const scale=Math.min(pw/f.w,ph/f.h);
+  inner.textContent=txt;
+  inner.dir=f.format==="number"?"ltr":"auto";
+  inner.style.textAlign=f.align;
+  inner.style.color=f.color;
+  inner.style.fontFamily=FONT_STACK[f.font];
+  inner.style.fontWeight=f.bold?800:600;
+  inner.style.fontSize=(fitFontSize(f,txt)*scale)+"px";
+  inner.style.lineHeight="1.15";
+  inner.style.opacity=isSample?0.45:1;
+  if(count){
+    if(f.format==="date") count.textContent="";
+    else if(f.maxLength) count.textContent=inp.value.length+" / "+f.maxLength+(f.format==="number"?" ספרות":" תווים");
+    else count.textContent=f.format==="number"?"מספרים בלבד":"";
+  }
+}
+function formatDate(iso){
+  if(!iso) return "";
+  const [y,m,d]=iso.split("-");
+  return d+"/"+m+"/"+y;
+}
+function unconfirm(name){ confirmedSigners=confirmedSigners.filter(n=>n!==name); }
+function saveCard(f,require){
+  ensureStyle(f);
+  const before=JSON.stringify(f.value);
+  if(f.type==="text"&&f.format==="date"){
+    const v=$("#cardInput").value;
+    if(!v){ if(require){ toast("בחרו תאריך או לחצו «דלג»."); return false; } return true; }
+    f.value={text:formatDate(v),iso:v};
+  }else if(f.type==="text"){
+    let v=$("#cardInput").value.trim();
+    if(f.format==="number") v=v.replace(/\D/g,"");
+    if(f.maxLength) v=v.slice(0,f.maxLength);
+    if(!v){ if(require){ toast(f.format==="number"?"הקלידו מספרים בלבד, או לחצו «דלג».":"מלאו את השדה או לחצו «דלג»."); $("#cardInput").focus(); return false; } return true; }
+    f.value={text:v};
+  }else if(f.type==="date"){
+    const v=$("#cardInput").value;
+    if(!v){ if(require){ toast("בחרו תאריך או לחצו «דלג»."); return false; } return true; }
+    f.value={text:formatDate(v),iso:v};
+  }else if(f.type==="check"){
+    if(require && !(f.value&&f.value.checked)){ toast("סמנו V או לחצו «דלג»."); return false; }
+  }else if(f.type==="signature"){
+    const data=padDataUrl();
+    if(data) f.value={dataUrl:data};
+    else if(require && !f.value){ toast("חתמו בתיבה או לחצו «דלג»."); return false; }
+  }
+  if(JSON.stringify(f.value)!==before) unconfirm(f.signer);
+  commitHistory();
+  return true;
+}
+
+/* signature pad */
+function initPad(f){
+  const c=$("#pad");
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const rect=c.getBoundingClientRect();
+  const padH=rect.height||190;
+  c.width=rect.width*dpr; c.height=padH*dpr;
+  const ctx=c.getContext("2d");
+  ctx.scale(dpr,dpr); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=2.6;
+  padState={canvas:c,ctx,drawing:false,dirty:false,bounds:null,w:rect.width,h:padH};
+  if(f.value&&safeDataUrl(f.value.dataUrl)){
+    const im=new Image();
+    im.onload=()=>{
+      const sc=Math.min(rect.width/im.width,padH/im.height)*0.92;
+      ctx.drawImage(im,(rect.width-im.width*sc)/2,(padH-im.height*sc)/2,im.width*sc,im.height*sc);
+      padState.bounds={x1:(rect.width-im.width*sc)/2,y1:(padH-im.height*sc)/2,
+                       x2:(rect.width+im.width*sc)/2,y2:(padH+im.height*sc)/2};
+    };
+    im.src=f.value.dataUrl;
+  }
+  function pos(e){ const r=c.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+  c.addEventListener("pointerdown",e=>{
+    e.preventDefault(); c.setPointerCapture(e.pointerId);
+    padState.drawing=true; padState.last=pos(e);
+    const hint=c.parentElement.querySelector(".padHint"); if(hint) hint.remove();
+    dot(padState.last);
+  });
+  c.addEventListener("pointermove",e=>{
+    if(!padState.drawing) return;
+    const p=pos(e);
+    ctx.strokeStyle=inkColor; ctx.beginPath();
+    ctx.moveTo(padState.last.x,padState.last.y); ctx.lineTo(p.x,p.y); ctx.stroke();
+    padState.last=p; mark(p);
+  });
+  const end=()=>{ padState.drawing=false; };
+  c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
+  function dot(p){ ctx.fillStyle=inkColor; ctx.beginPath(); ctx.arc(p.x,p.y,1.5,0,7); ctx.fill(); mark(p); }
+  function mark(p){
+    padState.dirty=true;
+    if(!padState.bounds) padState.bounds={x1:p.x,y1:p.y,x2:p.x,y2:p.y};
+    const b=padState.bounds;
+    b.x1=Math.min(b.x1,p.x); b.y1=Math.min(b.y1,p.y);
+    b.x2=Math.max(b.x2,p.x); b.y2=Math.max(b.y2,p.y);
+  }
+  document.querySelectorAll("[data-ink]").forEach(b=>b.addEventListener("click",()=>{
+    inkColor=b.dataset.ink;
+    document.querySelectorAll("[data-ink]").forEach(x=>x.classList.toggle("active",x===b));
+  }));
+  $("#padClear").addEventListener("click",()=>{
+    ctx.clearRect(0,0,padState.w,padState.h);
+    padState.dirty=false; padState.bounds=null;
+    f.value=null; unconfirm(f.signer); commitHistory();
+  });
+  $("#padUpload").addEventListener("click",()=>{ pendingSigField=f; $("#sigImgInput").click(); });
+}
+let pendingSigField=null;
+$("#sigImgInput").addEventListener("change",e=>{
+  const file=e.target.files[0]; e.target.value="";
+  if(!file||!pendingSigField) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      const c=document.createElement("canvas");
+      const sc=Math.min(1,900/Math.max(im.width,im.height));
+      c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      pendingSigField.value={dataUrl:c.toDataURL("image/png")};
+      unconfirm(pendingSigField.signer);
+      commitHistory(); renderCard();
+    };
+    im.onerror=()=>toast("לא הצלחנו לקרוא את התמונה.");
+    im.src=r.result;
+  };
+  r.readAsDataURL(file);
+});
+function padDataUrl(){
+  if(!padState||!padState.dirty||!padState.bounds) return null;
+  const dpr=Math.min(window.devicePixelRatio||1,2), b=padState.bounds, pad=8;
+  const x=Math.max(0,b.x1-pad), y=Math.max(0,b.y1-pad);
+  const w=Math.min(padState.w,b.x2+pad)-x, h=Math.min(padState.h,b.y2+pad)-y;
+  const out=document.createElement("canvas");
+  out.width=w*dpr; out.height=h*dpr;
+  out.getContext("2d").drawImage(padState.canvas,x*dpr,y*dpr,w*dpr,h*dpr,0,0,w*dpr,h*dpr);
+  return out.toDataURL("image/png");
+}
+
+function renderSummary(){
+  const mine=signQueue;
+  const filled=mine.filter(f=>f.value).length;
+  const allFilled=fields.filter(f=>f.value).length;
+  const ready=allSignersDone();
+  const queueSigners=[...new Set(mine.map(f=>f.signer))];
+  const remaining=signersList().filter(n=>fields.some(f=>f.signer===n))
+    .filter(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
+  let items="";
+  mine.forEach((f,i)=>{
+    items+='<button class="item" data-goto="'+i+'"><span class="swatch" style="background:'+signerColor(f.signer)+'"></span>'+
+      esc(f.label)+' <span style="color:var(--muted);font-size:13px">עמוד '+f.page+'</span>'+
+      '<span class="st '+(f.value?"ok":"miss")+'">'+(f.value?"מולא ✓":"לא מולא")+'</span></button>';
+  });
+  let confirmHtml="";
+  for(const n of queueSigners){
+    const st=signerStatus(n);
+    if(st.filled&&st.confirmed)
+      confirmHtml+='<button class="confirmBtn done" disabled>✓ '+esc(n)+' אישר/ה בשמו/ה</button>';
+    else if(st.filled)
+      confirmHtml+='<button class="confirmBtn primary" data-confirm="'+esc(n)+'">אני, '+esc(n)+', מאשר/ת את החתימה שלי ✓</button>';
+    else
+      confirmHtml+='<div class="waitBanner">'+esc(n)+' מילא/ה '+st.done+'/'+st.total+' — האישור ייפתח כשכל השדות ימולאו</div>';
+  }
+  $("#signInner").innerHTML=
+    '<div class="signTop"><button id="signBack">→ חזרה</button><span class="who">'+esc(fileName)+'</span></div>'+
+    '<div class="card center">'+
+    '<div class="doneIcon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg></div>'+
+    '<h2>'+(ready?"כולם חתמו ואישרו!":filled===mine.length?"הכול מולא — נשאר לאשר בשם":"סיימתם את הכרטיסים")+'</h2>'+
+    '<div class="sub">'+filled+' מתוך '+mine.length+' שדות מולאו'+
+      (fields.length>mine.length?" · בכל המסמך: "+allFilled+"/"+fields.length:"")+
+      (remaining.length&&!ready?" · עדיין ממתינים ל: "+remaining.map(esc).join(", "):"")+
+      '. לחיצה על שדה תחזיר אליו לתיקון.</div>'+
+    '<div class="summaryList" style="text-align:start">'+items+'</div>'+
+    confirmHtml+
+    '<div class="stack">'+
+    (ready
+      ? '<button id="shareSigned" class="primary">שליחת PDF סופי חתום בוואטסאפ / שיתוף</button>'+
+        '<button id="dlSigned">הורדת PDF סופי חתום</button>'
+      : '<button id="sendSigner" class="primary">שליחה לחותם'+(remaining.length?' הבא: '+esc(remaining[0]):'')+'</button>'+
+        '<button id="shareSigned">שליחת PDF חתום (גם אם לא כולם סיימו)</button>'+
+        '<button id="dlSigned">הורדת PDF חתום</button>')+
+    '<button id="backPrepare">חזרה למסך ההכנה</button>'+
+    '</div></div>';
+  $("#signMode").scrollTop=0;
+  $("#signBack").addEventListener("click",openSignStart);
+  $("#shareSigned").addEventListener("click",shareSignedPdf);
+  $("#dlSigned").addEventListener("click",downloadSignedPdf);
+  const sendNext=$("#sendSigner");
+  if(sendNext) sendNext.addEventListener("click",sendToSigner);
+  $("#backPrepare").addEventListener("click",closeSign);
+  document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{
+    signIndex=+b.dataset.goto; renderCard();
+  }));
+  document.querySelectorAll("[data-confirm]").forEach(b=>b.addEventListener("click",()=>{
+    const n=b.dataset.confirm;
+    if(!confirmedSigners.includes(n)) confirmedSigners.push(n);
+    refreshSignerUI(); updateHint();
+    if(allSignersDone()) toast("כולם חתמו ואישרו ✓ המסמך מוכן לשליחה");
+    renderSummary();
+  }));
+}
+
+/* ================= export signed PDF ================= */
+function textPng(text, f){
+  /* prints exactly what the live preview showed: preparer's font, size
+     (shrunk only to stay inside the frame), alignment and color */
+  ensureStyle(f);
+  const boxW=f.w, boxH=f.h, size=fitFontSize(f,text);
+  const S=4, c=document.createElement("canvas"), ctx=c.getContext("2d");
+  c.width=Math.ceil(boxW*S); c.height=Math.ceil(boxH*S);
+  ctx.scale(S,S);
+  ctx.font=(f.bold?800:600)+" "+size+"px "+FONT_STACK[f.font];
+  ctx.fillStyle=f.color; ctx.textBaseline="middle";
+  const rtl=/[\u0590-\u05FF]/.test(text);
+  ctx.direction=rtl?"rtl":"ltr";
+  ctx.textAlign=f.align;
+  const x=f.align==="right"?boxW-3:(f.align==="center"?boxW/2:3);
+  ctx.fillText(text, x, boxH/2+1);
+  return c.toDataURL("image/png");
+}
+function checkPng(box,color){
+  const S=4, c=document.createElement("canvas");
+  c.width=box*S; c.height=box*S;
+  const ctx=c.getContext("2d"); ctx.scale(S,S);
+  ctx.font="800 "+(box*0.95)+"px Heebo, Arial, sans-serif";
+  ctx.fillStyle=color||"#16337a"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText("✓",box/2,box/2+1);
+  return c.toDataURL("image/png");
+}
+function dataUrlBytes(u){
+  const b64=u.split(",")[1], bin=atob(b64), arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return arr;
+}
+async function buildSignedPdfBlob(){
+  const filled=fields.filter(f=>f.value);
+  if(!filled.length){ toast("עדיין לא מולא אף שדה — אין מה לשלוח."); return null; }
+  toast("מכין את הקובץ החתום…");
+  try{
+    await document.fonts.load('600 30px Heebo').catch(()=>{});
+    const doc=await PDFLib.PDFDocument.load(pdfBytes.slice());
+    for(const f of filled){
+      const page=doc.getPage(f.page-1);
+      const ph=page.getHeight();
+      let png, w=f.w, h=f.h, x=f.x, yTop=f.y;
+      if(f.type==="signature"){
+        const u=safeDataUrl(f.value.dataUrl);
+        if(!u) continue;
+        png=await doc.embedPng(dataUrlBytes(u));
+        const sc=Math.min(f.w/png.width, f.h/png.height);
+        w=png.width*sc; h=png.height*sc;
+        x=f.x+(f.w-w)/2; yTop=f.y+(f.h-h)/2;
+      }else if(f.type==="check"){
+        if(!f.value.checked) continue;
+        png=await doc.embedPng(dataUrlBytes(checkPng(Math.max(f.w,f.h),f.color)));
+        w=f.w; h=f.h;
+      }else{
+        png=await doc.embedPng(dataUrlBytes(textPng(f.value.text,f)));
+      }
+      page.drawImage(png,{x:x, y:ph-yTop-h, width:w, height:h});
+    }
+    const out=await doc.save();
+    return new Blob([out],{type:"application/pdf"});
+  }catch(e){
+    toast("משהו השתבש בהכנת הקובץ. נסו שוב.");
+    return null;
+  }
+}
+async function downloadSignedPdf(){
+  const blob=await buildSignedPdfBlob();
+  if(!blob) return;
+  downloadBlob(blob, fileName+"-חתום.pdf");
+  toast("הקובץ החתום ירד למכשיר ✓");
+}
+async function shareSignedPdf(){
+  const blob=await buildSignedPdfBlob();
+  if(!blob) return;
+  const res=await shareOrDownload(blob, fileName+"-חתום.pdf",
+    fileName+" — חתום", "מצורף המסמך החתום: "+fileName);
+  if(res==="downloaded") toast("הקובץ החתום ירד — שלחו אותו בוואטסאפ או במייל.");
+}
+/* share a generated file via the phone share sheet (WhatsApp, mail…);
+   fall back to a plain download where file sharing is unavailable */
+async function shareOrDownload(blob,name,title,text){
+  try{
+    const file=new File([blob],name,{type:blob.type});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:title,text:text});
+      return "shared";
+    }
+  }catch(e){
+    if(e && e.name==="AbortError") return "cancelled";
+  }
+  downloadBlob(blob,name);
+  return "downloaded";
+}
+function downloadBlob(blob,name){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
+}
+
+/* ================= package export / import ================= */
+function bytesToB64(bytes){
+  let s=""; const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH)
+    s+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+  return btoa(s);
+}
+function b64ToBytes(b64){
+  const bin=atob(b64), arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return arr;
+}
+function packObject(){
+  return {app:"vrk-pdf",version:1,name:fileName,
+    pdfBase64:bytesToB64(pdfBytes),fields:fields,confirmed:confirmedSigners};
+}
+function exportPackage(){
+  if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר לשלוח לחותם."); return; }
+  downloadBlob(new Blob([JSON.stringify(packObject())],{type:"application/json"}),
+    fileName+"-לחתימה.json");
+  toast("קובץ ההכנה ירד. שלחו אותו לחותם — הוא פותח אותו כאן וחותם כרטיס־כרטיס.");
+}
+/* one self-contained signing file: this same page with the document and
+   fields embedded, so the signer just opens the file on any phone and
+   lands straight in the cards — no separate site, no app to install */
+function buildStandaloneHtml(){
+  const clone=document.documentElement.cloneNode(true);
+  const q=s=>clone.querySelector(s);
+  clone.querySelector("body").className="";
+  q("#toolbar").className=""; q("#workspace").className=""; q("#workspace").innerHTML="";
+  q("#signMode").className=""; q("#signInner").innerHTML="";
+  q("#empty").removeAttribute("style");
+  q("#modal").className=""; q("#toast").className=""; q("#toast").textContent="";
+  q("#propsBar").className=""; q("#miniBar").className="";
+  q("#fileInfo").textContent=""; q("#hint").textContent="";
+  q("#signerChips").innerHTML=""; q("#propSignerChips").innerHTML="";
+  q("#labelChips").innerHTML=""; q("#smartBanner").className="";
+  q("#placePill").className=""; q("#placePill").textContent="";
+  clone.querySelectorAll(".tool").forEach(b=>b.classList.remove("active"));
+  clone.querySelector("title").textContent=fileName+" — לחתימה";
+  const json=JSON.stringify(packObject()).replace(/</g,"\\u003c")
+    .replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
+  const s=document.createElement("script");
+  s.textContent="/*VRK_PACK_START*/window.__VRK_PACK__="+json+";/*VRK_PACK_END*/\n"+
+    "window.addEventListener('load',function(){var p=window.__VRK_PACK__;"+
+    "if(p&&typeof loadPdf==='function'&&typeof b64ToBytes==='function')"+
+    "loadPdf(b64ToBytes(p.pdfBase64),p.name,{fields:p.fields,goSign:true});});";
+  clone.querySelector("body").appendChild(s);
+  return "<!doctype html>\n"+clone.outerHTML;
+}
+async function sendToSigner(){
+  if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר לשלוח לחותם."); return; }
+  const blob=new Blob([buildStandaloneHtml()],{type:"text/html"});
+  const res=await shareOrDownload(blob, fileName+"-לחתימה.html",
+    fileName+" — לחתימה",
+    "שלום, מצורף מסמך לחתימה: "+fileName+". פתחו את הקובץ בדפדפן בטלפון, מלאו שדה־שדה, ובסוף לחצו «שליחת PDF חתום» כדי לשלוח חזרה.");
+  if(res==="downloaded")
+    toast("קובץ החתימה ירד למכשיר. שלחו אותו בוואטסאפ — החותם פותח אותו בדפדפן וחותם כרטיס־כרטיס.");
+}
+$("#exportPackBtn").addEventListener("click",sendToSigner);
+
+async function importPackObject(pack){
+  if(!pack||pack.app!=="vrk-pdf"||!pack.pdfBase64) throw new Error("bad");
+  const ok=await loadPdf(b64ToBytes(pack.pdfBase64), pack.name||"מסמך",
+    {fields:pack.fields||[], confirmed:pack.confirmed||[], goSign:true});
+  if(ok) toast("המסמך נטען. בחרו מי חותם ומתחילים.");
+}
+async function importPackage(file){
+  try{
+    await importPackObject(JSON.parse(await file.text()));
+  }catch(e){
+    toast("זה לא קובץ הכנה תקין של עורך ה־PDF.");
+  }
+}
+/* a standalone signing file can also be opened here, in case the phone
+   would not open it straight in the browser */
+async function importStandalone(file){
+  try{
+    const text=await file.text();
+    const m=text.match(/\/\*VRK_PACK_START\*\/window\.__VRK_PACK__=([\s\S]*?);\/\*VRK_PACK_END\*\//);
+    if(!m) throw new Error("bad");
+    await importPackObject(JSON.parse(m[1]));
+  }catch(e){
+    toast("זה לא קובץ חתימה תקין של עורך ה־PDF.");
+  }
+}
+
+/* ================= file picking / drop ================= */
+async function handleFile(file){
+  if(!file) return;
+  const isJson=/\.json$/i.test(file.name)||file.type==="application/json";
+  if(isJson){ importPackage(file); return; }
+  if(/\.html?$/i.test(file.name)||file.type==="text/html"){ importStandalone(file); return; }
+  if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
+    const buf=await file.arrayBuffer();
+    const ok=await loadPdf(new Uint8Array(buf), file.name);
+    if(ok) toast("המסמך נטען. הזיהוי החכם בודק איפה צריך למלא…");
+    return;
+  }
+  toast("אפשר לפתוח קובץ PDF או קובץ שקיבלתם לחתימה.");
+}
+$("#langBar").addEventListener("click",e=>{ const b=e.target.closest("[data-lang]"); if(b) applyLang(b.dataset.lang); });
+$("#pickPdfBtn").addEventListener("click",()=>$("#pdfInput").click());
+$("#pickPackBtn").addEventListener("click",()=>$("#packInput").click());
+$("#pdfInput").addEventListener("change",e=>{ handleFile(e.target.files[0]); e.target.value=""; });
+$("#packInput").addEventListener("change",e=>{ handleFile(e.target.files[0]); e.target.value=""; });
+const drop=$("#drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
+drop.addEventListener("drop",e=>handleFile(e.dataTransfer.files[0]));
+window.addEventListener("dragover",e=>e.preventDefault());
+window.addEventListener("drop",e=>{
+  e.preventDefault();
+  if(pdfDoc && e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+
+/* ================= sample form ================= */
+$("#sampleBtn").addEventListener("click",async()=>{
+  if(!window.PDFLib||!window.pdfjsLib){ toast("הרכיבים עדיין נטענים — בדקו חיבור לאינטרנט ונסו שוב בעוד רגע."); return; }
+  toast("מכין טופס לדוגמה…");
+  const {PDFDocument,StandardFonts,rgb}=PDFLib;
+  const doc=await PDFDocument.create();
+  const page=doc.addPage([595,842]);
+  const font=await doc.embedFont(StandardFonts.Helvetica);
+  const bold=await doc.embedFont(StandardFonts.HelveticaBold);
+  const ink=rgb(0.1,0.14,0.23), gray=rgb(0.45,0.5,0.58), line=rgb(0.6,0.65,0.72);
+  const T=(txt,x,yTop,size,f,col)=>page.drawText(txt,{x:x,y:842-yTop,size:size,font:f||font,color:col||ink});
+  const lineAt=(yTop,x1,x2)=>page.drawLine({start:{x:x1||70,y:842-yTop},end:{x:x2||525,y:842-yTop},thickness:1,color:line});
+  T("Service Agreement",70,80,24,bold);
+  T("Sample form - place fields, then sign card by card.",70,108,12,font,gray);
+  for(let i=0;i<3;i++)
+    page.drawRectangle({x:70,y:842-(140+i*16),width:455-(i===2?150:0),height:6,color:rgb(0.88,0.9,0.93)});
+  T("Full name",70,215,12,bold,gray);        lineAt(248,70,390);
+  T("ID number",70,285,12,bold,gray);        lineAt(318,70,390);
+  T("Date",70,355,12,bold,gray);             lineAt(388,70,230);
+  page.drawRectangle({x:70,y:842-448,width:26,height:26,borderColor:line,borderWidth:1.4});
+  T("I agree to the terms of this agreement.",108,442,13);
+  T("Signature",70,510,12,bold,gray);        lineAt(582,70,320);
+  T("Second signer (optional)",340,510,12,bold,gray); lineAt(582,340,525);
+  const bytes=await doc.save();
+  const F=(type,x,y,w,h,label,signer,style)=>Object.assign(
+    {id:uid++,page:1,type:type,x:x,y:y,w:w,h:h,label:label,signer:signer,value:null},style||{});
+  uid=1;
+  const sampleFields=[
+    F("text",70,220,320,26,"שם מלא","חותם 1",
+      {format:"text",fontSize:16,font:"heebo",align:"right",color:"#16337a",maxLength:30,sample:"ישראל ישראלי"}),
+    F("text",70,290,320,26,"תעודת זהות","חותם 1",
+      {format:"number",fontSize:16,font:"mono",align:"center",color:"#111111",maxLength:9,sample:"123456789"}),
+    F("date",70,360,160,26,"תאריך","חותם 1",
+      {format:"date",fontSize:15,font:"heebo",align:"center",color:"#16337a"}),
+    F("check",70,422,26,26,"אישור תנאים","חותם 1"),
+    F("signature",70,516,250,64,"חתימה","חותם 1"),
+    F("signature",340,516,185,64,"חתימת צד שני","צד שני")
+  ];
+  const ok=await loadPdf(bytes,"טופס-לדוגמה",{fields:sampleFields});
+  if(ok) toast("טופס לדוגמה עם שדות מוכנים. לחצו «מעבר לחתימה» כדי לראות את הכרטיסים.");
+});
+</script>
+</body>
+</html>
