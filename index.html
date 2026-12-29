@@ -262,12 +262,25 @@
     padding:1px 6px;border-radius:999px;display:flex;align-items:center;gap:3px;cursor:pointer}
   .field .tag svg{width:13px;height:13px}
   .field .tag::before{content:"";position:absolute;inset:-11px;border-radius:999px}
-  /* big ✕ ALWAYS visible on every field: one tap removes it, no
-     need to select first */
-  .fieldX{position:absolute;top:-17px;inset-inline-end:-17px;width:36px;height:36px;min-height:36px;
-    border-radius:50%;background:#fff;color:var(--accent);border:2.5px solid var(--accent);
-    font-size:17px;font-weight:800;padding:0;z-index:7;display:inline-flex;
+  /* big ✕ + ⧉ ALWAYS visible on every field, side by side at the
+     corner: ✕ removes in one tap, ⧉ duplicates — tap it and drag the
+     copy straight to the right spot, no need to select first. If
+     detection missed a spot, duplicating a good field is the fastest
+     way to build the missing one (same type, size and signer). */
+  .fieldX,.fieldDup{position:absolute;top:-16px;width:33px;height:33px;min-height:33px;
+    border-radius:50%;background:#fff;padding:0;z-index:7;display:inline-flex;
+    align-items:center;justify-content:center;touch-action:none;
     box-shadow:0 3px 10px rgba(23,35,59,.3)}
+  .fieldX{inset-inline-end:-16px;color:var(--accent);border:2.5px solid var(--accent);
+    font-size:16px;font-weight:800}
+  .fieldDup{inset-inline-end:20px;color:#2563eb;border:2.5px solid #2563eb;cursor:grab}
+  .fieldDup:active{cursor:grabbing;background:#dbeafe}
+  .fieldDup svg{width:17px;height:17px;pointer-events:none}
+  /* narrow fields (date / check on a phone): ⧉ drops below the ✕ so it
+     never covers the signer tag on the other corner */
+  .field.narrow .fieldDup{top:20px;inset-inline-end:-16px}
+  .field{z-index:2}
+  .field.selected{z-index:6}
   .field .inner svg{display:block}
   .field{overflow:visible}
   .field .inner{font-weight:700;font-size:14px;pointer-events:none;text-align:center;padding:1px 4px;
@@ -717,7 +730,7 @@ nudgeLabel:"הזזה מדויקת בלי גרירה:",sizeLabel:"גודל המס
 tapToPlace:"הקישו על המסמך להוספת",
 hintEmpty:"✨ למטה מסמן את כל מקומות המילוי לבד. ◎ ואז הקשה על מקום במסמך — הסוג והגודל נקבעים לבד.",
 hintDone:"כולם חתמו ואישרו ✓ המסמך מוכן לשליחה.",fieldsWord:"שדות",filledWord:"מולאו",
-hintTail:"הקישו על שדה כדי לערוך, גררו שדה נבחר כדי להזיז. גלילה באצבע תמיד עובדת.",modesTitle:"שלוש דרכי שליחה — בוחרים מה שמתאים",mode1t:"שני חותמים במקביל",mode1d:"שולחים את אותו טופס לשני אנשים. כל אחד חותם את החלק שלו ומחזיר — וממזגים את החתימות למסמך אחד, עד שכולם חתמו.",mode2t:"שרשרת: אחד מעביר לשני",mode2d:"שולחים לחותם הראשון. כשהוא מסיים, כפתור אחד מעביר את המסמך לחותם הבא — ובסוף יוצא PDF סופי חתום.",mode3t:"שליחה מרוכזת לזוגות",mode3d:"אותו טופס ל־30–40 זוגות: רשימת זוגות עם שמות וטלפונים, קובץ נפרד לכל זוג, שליחה בוואטסאפ ומעקב מי כבר חתם."},
+hintTail:"הקישו על שדה כדי לערוך, גררו שדה נבחר כדי להזיז, ⧉ ליד ה־✕ משכפל שדה וגורר את העותק למקום הנכון.",modesTitle:"שלוש דרכי שליחה — בוחרים מה שמתאים",mode1t:"שני חותמים במקביל",mode1d:"שולחים את אותו טופס לשני אנשים. כל אחד חותם את החלק שלו ומחזיר — וממזגים את החתימות למסמך אחד, עד שכולם חתמו.",mode2t:"שרשרת: אחד מעביר לשני",mode2d:"שולחים לחותם הראשון. כשהוא מסיים, כפתור אחד מעביר את המסמך לחותם הבא — ובסוף יוצא PDF סופי חתום.",mode3t:"שליחה מרוכזת לזוגות",mode3d:"אותו טופס ל־30–40 זוגות: רשימת זוגות עם שמות וטלפונים, קובץ נפרד לכל זוג, שליחה בוואטסאפ ומעקב מי כבר חתם."},
 en:{dir:"ltr",brand:"Free PDF Signing",brandSub:"Contracts & forms — from your phone, no sign-up",
 heroTitle:"Upload a contract or PDF form, mark where to sign — and send it for signing from your phone.",
 heroLead:"Smart detection finds the fill-in spots by itself, or mark an area with your finger. Each signer gets only their own fields, fills them one by one and approves in their name — when everyone has signed, you get one final PDF.",
@@ -740,7 +753,7 @@ nudgeLabel:"Move precisely without dragging:",sizeLabel:"Frame size:",styleSumma
 tapToPlace:"Tap the document to add",
 hintEmpty:"Tap “Smart detect” below and every fill-in spot is marked for you, or pick a field type and tap the document.",
 hintDone:"Everyone signed and approved ✓ The document is ready to send.",fieldsWord:"fields",filledWord:"filled",
-hintTail:"Tap a field to edit, drag a selected field to move it. Finger scrolling always works.",modesTitle:"Three ways to send — pick what fits",mode1t:"Two signers in parallel",mode1d:"Send the same form to two people. Each signs their part and returns it — then merge the signatures into one document until everyone has signed.",mode2t:"Chain: one passes to the next",mode2d:"Send to the first signer. When they finish, one button passes the document to the next signer — ending with one final signed PDF.",mode3t:"Bulk sending to pairs",mode3d:"The same form to 30–40 pairs: a pair list with names and phones, a separate file per pair, WhatsApp sending and tracking of who already signed."},
+hintTail:"Tap a field to edit, drag a selected field to move it, ⧉ beside the ✕ duplicates a field — drag the copy into place.",modesTitle:"Three ways to send — pick what fits",mode1t:"Two signers in parallel",mode1d:"Send the same form to two people. Each signs their part and returns it — then merge the signatures into one document until everyone has signed.",mode2t:"Chain: one passes to the next",mode2d:"Send to the first signer. When they finish, one button passes the document to the next signer — ending with one final signed PDF.",mode3t:"Bulk sending to pairs",mode3d:"The same form to 30–40 pairs: a pair list with names and phones, a separate file per pair, WhatsApp sending and tracking of who already signed."},
 ar:{dir:"rtl",brand:"توقيع PDF مجانًا",brandSub:"عقود ونماذج — من الهاتف، بدون تسجيل",
 heroTitle:"ارفع عقدًا أو نموذج PDF، حدّد أين يوقّع كل طرف — وأرسله للتوقيع من هاتفك.",
 heroLead:"الاكتشاف الذكي يجد أماكن التعبئة بنفسه، أو حدّد منطقة بإصبعك. كل موقّع يحصل على حقوله فقط، يعبّئها واحدًا تلو الآخر ويوافق باسمه — وعندما يوقّع الجميع تحصل على PDF نهائي واحد.",
@@ -763,7 +776,7 @@ nudgeLabel:"تحريك دقيق بدون سحب:",sizeLabel:"حجم الإطار
 tapToPlace:"انقر على المستند لإضافة",
 hintEmpty:"انقر «اكتشاف ذكي» في الأسفل وستُحدَّد كل أماكن التعبئة تلقائيًا، أو اختر نوع حقل وانقر على المستند.",
 hintDone:"وقّع الجميع ووافقوا ✓ المستند جاهز للإرسال.",fieldsWord:"حقول",filledWord:"عُبّئت",
-hintTail:"انقر على حقل لتحريره، واسحب الحقل المحدد لتحريكه. التمرير بالإصبع يعمل دائمًا.",modesTitle:"ثلاث طرق للإرسال — اختر ما يناسبك",mode1t:"موقّعان بالتوازي",mode1d:"أرسل النموذج نفسه إلى شخصين. كل واحد يوقّع جزأه ويعيده — ثم ادمج التواقيع في مستند واحد حتى يوقّع الجميع.",mode2t:"سلسلة: واحد يمرّر للثاني",mode2d:"أرسل إلى الموقّع الأول. عندما ينتهي، زر واحد يمرّر المستند إلى الموقّع التالي — وفي النهاية PDF نهائي موقّع.",mode3t:"إرسال جماعي للأزواج",mode3d:"النموذج نفسه إلى 30–40 زوجًا: قائمة أزواج بالأسماء والهواتف، ملف منفصل لكل زوج، إرسال عبر واتساب ومتابعة من وقّع."},
+hintTail:"انقر على حقل لتحريره، واسحب الحقل المحدد لتحريكه، و⧉ بجانب ✕ ينسخ الحقل — اسحب النسخة إلى مكانها.",modesTitle:"ثلاث طرق للإرسال — اختر ما يناسبك",mode1t:"موقّعان بالتوازي",mode1d:"أرسل النموذج نفسه إلى شخصين. كل واحد يوقّع جزأه ويعيده — ثم ادمج التواقيع في مستند واحد حتى يوقّع الجميع.",mode2t:"سلسلة: واحد يمرّر للثاني",mode2d:"أرسل إلى الموقّع الأول. عندما ينتهي، زر واحد يمرّر المستند إلى الموقّع التالي — وفي النهاية PDF نهائي موقّع.",mode3t:"إرسال جماعي للأزواج",mode3d:"النموذج نفسه إلى 30–40 زوجًا: قائمة أزواج بالأسماء والهواتف، ملف منفصل لكل زوج، إرسال عبر واتساب ومتابعة من وقّع."},
 ru:{dir:"ltr",brand:"Бесплатная подпись PDF",brandSub:"Договоры и формы — с телефона, без регистрации",
 heroTitle:"Загрузите договор или PDF-форму, отметьте, где подписывать, — и отправьте на подпись с телефона.",
 heroLead:"Умное распознавание само находит места для заполнения, или отметьте область пальцем. Каждый подписант получает только свои поля, заполняет их по одному и подтверждает от своего имени — когда все подписали, вы получаете один итоговый PDF.",
@@ -786,7 +799,7 @@ nudgeLabel:"Точное перемещение без перетаскиван�
 tapToPlace:"Нажмите на документ, чтобы добавить",
 hintEmpty:"Нажмите «Умный поиск» внизу — все места заполнения отметятся сами, или выберите тип поля и нажмите на документ.",
 hintDone:"Все подписали и подтвердили ✓ Документ готов к отправке.",fieldsWord:"полей",filledWord:"заполнено",
-hintTail:"Нажмите на поле, чтобы изменить, перетаскивайте выбранное поле, чтобы переместить. Прокрутка пальцем работает всегда.",modesTitle:"Три способа отправки — выберите подходящий",mode1t:"Два подписанта параллельно",mode1d:"Отправьте одну форму двум людям. Каждый подписывает свою часть и возвращает — затем объедините подписи в один документ, пока не подпишут все.",mode2t:"Цепочка: один передаёт другому",mode2d:"Отправьте первому подписанту. Когда он закончит, одна кнопка передаст документ следующему — в конце один итоговый подписанный PDF.",mode3t:"Массовая отправка парам",mode3d:"Одна форма для 30–40 пар: список пар с именами и телефонами, отдельный файл для каждой пары, отправка в WhatsApp и отслеживание, кто уже подписал."}
+hintTail:"Нажмите на поле, чтобы изменить, перетаскивайте выбранное поле, а ⧉ рядом с ✕ дублирует поле — перетащите копию на место.",modesTitle:"Три способа отправки — выберите подходящий",mode1t:"Два подписанта параллельно",mode1d:"Отправьте одну форму двум людям. Каждый подписывает свою часть и возвращает — затем объедините подписи в один документ, пока не подпишут все.",mode2t:"Цепочка: один передаёт другому",mode2d:"Отправьте первому подписанту. Когда он закончит, одна кнопка передаст документ следующему — в конце один итоговый подписанный PDF.",mode3t:"Массовая отправка парам",mode3d:"Одна форма для 30–40 пар: список пар с именами и телефонами, отдельный файл для каждой пары, отправка в WhatsApp и отслеживание, кто уже подписал."}
 };
 let lang="he";
 const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.he[k]||k;
@@ -1558,7 +1571,7 @@ function showReviewBar(){
   if(!reviewMode) return;
   $("#reviewTxt").textContent=
     "סומנו "+fields.length+" שדות ("+signerSummary()+"). "+
-    "הקישו ✕ להסרת שדה מיותר, על מספר החותם להעברה לחותם הבא, או ◎ והקשה ליד מקום נוסף.";
+    "הקישו ✕ להסרת שדה מיותר, ⧉ ליד ה־✕ לשכפול שדה טוב וגרירת העותק למקום שפספסנו, או על מספר החותם להעברה לחותם הבא.";
   $("#reviewBar").classList.add("on");
 }
 function hideReviewBar(){ const b=$("#reviewBar"); if(b) b.classList.remove("on"); }
@@ -1680,7 +1693,7 @@ function renderFields(){
     const p=pages[f.page-1]; if(!p) continue;
     const s=pageScale(p), color=signerColor(f.signer);
     const el=document.createElement("div");
-    el.className="field"+(f.id===selectedId?" selected":"")+(f.value?" filled":"")+(reviewMode?" review":"");
+    el.className="field"+(f.id===selectedId?" selected":"")+(f.value?" filled":"")+(reviewMode?" review":"")+(f.w*s<96?" narrow":"");
     el.dataset.id=f.id;
     el.title=f.signer+" · "+f.label;
     el.setAttribute("aria-label","שדה "+f.label+" של "+f.signer);
@@ -1702,22 +1715,30 @@ function renderFields(){
         'text-align:'+f.align+';color:'+f.color+';font-family:'+FONT_STACK[f.font]+
         ';font-weight:'+(f.bold?800:600)+';font-size:'+(fitFontSize(f,txt)*s)+'px;'+
         'line-height:1.15">'+esc(txt)+'</span>';
-    }else{
-      /* unfilled: symbol only, no words inside the frame */
-      const isz=Math.max(13,Math.min(30,f.h*s*0.72));
-      inner='<span class="inner" style="color:'+color+';opacity:.85;width:'+isz+'px;height:'+isz+'px">'+
-        TYPE_ICON[f.type].replace("<svg",'<svg width="'+isz+'" height="'+isz+'"')+'</span>';
     }
+    /* unfilled: the frame stays empty — the type symbol already sits
+       in the tag (number + one icon), never shown a second time
+       inside the frame */
     el.innerHTML=
       '<span class="tag" style="background:'+color+'" title="'+esc(f.signer)+' · '+esc(f.label)+' — הקשה מעבירה לחותם הבא">'+
         '<span class="num" style="color:'+color+'">'+signerNumber(f.signer)+'</span>'+TYPE_ICON[f.type]+'</span>'+
       inner+
+      '<button class="fieldDup" title="שכפול השדה — הקישו וגררו את העותק למקום הנכון" aria-label="שכפול שדה '+esc(f.label)+' וגרירת העותק">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'+
       '<button class="fieldX" title="הסרת השדה" aria-label="הסרת שדה '+esc(f.label)+'">✕</button>'+
       '<span class="handle"></span>';
     el.addEventListener("pointerdown", ev=>onFieldPointerDown(ev,f,el));
     const xBtn=el.querySelector(".fieldX");
     xBtn.addEventListener("pointerdown",ev=>{ ev.stopPropagation(); ev.preventDefault(); });
     xBtn.addEventListener("click",ev=>{ ev.stopPropagation(); deleteField(f.id); });
+    const dupBtn=el.querySelector(".fieldDup");
+    dupBtn.addEventListener("pointerdown",ev=>onFieldDupPointerDown(ev,f));
+    dupBtn.addEventListener("click",ev=>{
+      ev.stopPropagation();
+      /* pointer taps already duplicated on pointerdown; a click with
+         no pointer (keyboard) still needs its one-click duplicate */
+      if(ev.detail===0) duplicateField(f);
+    });
     const tag=el.querySelector(".tag");
     tag.addEventListener("pointerdown",ev=>ev.stopPropagation());
     tag.addEventListener("click",ev=>{ ev.stopPropagation(); cycleSigner(f); });
@@ -1937,6 +1958,148 @@ function addField(f){
   return f;
 }
 
+/* snap a dragged field to nearby printed lines/blanks (the detected
+   candidates), to other fields' edges/centres and to page margins.
+   Returns the snapped position plus guide-line coordinates to draw. */
+function snapDragPosition(f,nx,ny,p){
+  let gx=null, gy=null;
+  /* 1) a detected blank/line nearby wins: sit exactly on its line.
+        Candidates already occupied by another field are skipped, so a
+        copy never snaps back onto the original's own line. */
+  if(smartCache){
+    let bestY=null,bdY=13,bestX=null,bdX=13;
+    for(const c of smartCache){
+      if(c.page!==p.num) continue;
+      if(fields.some(o=>o.id!==f.id&&o.page===c.page&&overlaps(o,c))) continue;
+      const ty=c.y+c.h-f.h;
+      const overlapX=Math.min(nx+f.w,c.x+c.w)-Math.max(nx,c.x);
+      if(overlapX>Math.min(40,f.w*0.3)&&Math.abs(ny-ty)<bdY){ bdY=Math.abs(ny-ty); bestY={y:ty,guide:c.y+c.h}; }
+      const overlapY=Math.min(ny+f.h,c.y+c.h)-Math.max(ny,c.y);
+      if(overlapY>Math.min(14,f.h*0.4)){
+        for(const tx of [c.x,c.x+c.w-f.w]){
+          if(Math.abs(nx-tx)<bdX){ bdX=Math.abs(nx-tx); bestX={x:tx,guide:tx===c.x?tx:tx+f.w}; }
+        }
+      }
+    }
+    if(bestY){ ny=bestY.y; gy=bestY.guide; }
+    if(bestX){ nx=bestX.x; gx=bestX.guide; }
+  }
+  /* 2) other fields' edges/centres + margins, per axis not yet snapped */
+  const snapAxis=(val,size,axis)=>{
+    const cands=[36,(axis==="x"?p.wPt:p.hPt)/2-size/2,(axis==="x"?p.wPt:p.hPt)-36-size];
+    for(const o of fields){
+      if(o.id===f.id||o.page!==f.page) continue;
+      const ov=axis==="x"?o.x:o.y, os=axis==="x"?o.w:o.h;
+      cands.push(ov, ov+os-size, ov+os/2-size/2);
+    }
+    let best=null,bd=7;
+    for(const c of cands){ const d=Math.abs(c-val); if(d<bd){bd=d;best=c;} }
+    return best;
+  };
+  if(gx==null){ const sx=snapAxis(nx,f.w,"x"); if(sx!=null){ nx=sx; gx=nx; } }
+  if(gy==null){ const sy=snapAxis(ny,f.h,"y"); if(sy!=null){ ny=sy; gy=ny; } }
+  return {x:clamp(nx,0,p.wPt-f.w), y:clamp(ny,0,p.hPt-f.h), gx:gx, gy:gy};
+}
+
+/* one-click duplicate: same type, size, signer, label and style, empty
+   value. The copy is selected immediately, ready to drag. A plain tap
+   drops it just below the original (or above / offset when there is no
+   room, avoiding fields already there); press-and-drag on ⧉ carries
+   the copy with the finger in the same gesture (see below). */
+function makeCopy(f){
+  const c=JSON.parse(JSON.stringify(f));
+  c.id=uid++; c.value=null;
+  delete c._near;
+  return c;
+}
+function placeCopyBelow(c,orig,p){
+  const spots=[
+    {x:orig.x, y:orig.y+orig.h+10},
+    {x:orig.x, y:orig.y-c.h-10},
+    {x:orig.x+18, y:orig.y+18},
+    {x:orig.x-18, y:orig.y-18}
+  ];
+  for(const sp of spots){
+    const x=clamp(sp.x,0,p.wPt-c.w), y=clamp(sp.y,0,p.hPt-c.h);
+    const probe={x:x,y:y,w:c.w,h:c.h,page:c.page};
+    if(!fields.some(o=>o.id!==c.id&&o.page===c.page&&overlaps(o,probe))){
+      const snapped=snapDragPosition(c,x,y,p);
+      c.x=snapped.x; c.y=snapped.y;
+      return;
+    }
+  }
+  c.x=clamp(orig.x+18,0,p.wPt-c.w);
+  c.y=clamp(orig.y+18,0,p.hPt-c.h);
+}
+function duplicateField(f){
+  const p=pages[f.page-1]; if(!p) return null;
+  const c=makeCopy(f);
+  fields.push(c);
+  placeCopyBelow(c,f,p);
+  selectedId=c.id; propsExpanded=false;
+  commitHistory(); renderFields(); updateHint(); ensureFieldVisible(c);
+  if(reviewMode) showReviewBar();
+  toast("שוכפל ⧉ "+c.label+" · "+c.signer+" — גררו את העותק למקום הנכון");
+  return c;
+}
+/* press ⧉ and drag: the copy is born under the finger and follows it,
+   snapping to nearby lines; release leaves it selected there. A tap
+   without dragging drops the copy below the original instead. */
+function onFieldDupPointerDown(ev,f){
+  if(!ev.isPrimary) return;
+  ev.stopPropagation(); ev.preventDefault();
+  if(ev.pointerType==="mouse"&&ev.button!==0) return;
+  const p=pages[f.page-1]; if(!p) return;
+  const s=pageScale(p);
+  /* warm the line cache so snapping works even if detection never ran */
+  if(!smartCache) detectFields().catch(()=>{});
+  const c=makeCopy(f);
+  fields.push(c);
+  selectedId=c.id; propsExpanded=false;
+  renderFields();
+  const el2=document.querySelector('.field[data-id="'+c.id+'"]');
+  const startX=ev.clientX, startY=ev.clientY;
+  const orig={x:f.x,y:f.y};
+  let moved=false;
+  const guides=[];
+  const showGuide=(kind,pos)=>{
+    let g=guides.find(x=>x.dataset.k===kind);
+    if(!g){ g=document.createElement("div"); g.className="guide "+kind; g.dataset.k=kind; p.wrap.appendChild(g); guides.push(g); }
+    if(kind==="v") g.style.left=(pos*s)+"px"; else g.style.top=(pos*s)+"px";
+  };
+  const hideGuides=()=>{ guides.forEach(g=>g.remove()); guides.length=0; };
+  function move(e){
+    const dx=(e.clientX-startX)/s, dy=(e.clientY-startY)/s;
+    if(Math.hypot(e.clientX-startX,e.clientY-startY)>7) moved=true;
+    if(!moved) return;
+    const snapped=snapDragPosition(c,
+      clamp(orig.x+dx,0,p.wPt-c.w), clamp(orig.y+dy,0,p.hPt-c.h), p);
+    c.x=snapped.x; c.y=snapped.y;
+    hideGuides();
+    if(snapped.gx!=null) showGuide("v",snapped.gx);
+    if(snapped.gy!=null) showGuide("h",snapped.gy);
+    if(el2){ el2.style.left=(c.x*s)+"px"; el2.style.top=(c.y*s)+"px"; }
+    if(e.clientY<90) window.scrollBy(0,-12);
+    else if(e.clientY>window.innerHeight-170) window.scrollBy(0,12);
+  }
+  function up(){
+    window.removeEventListener("pointermove",move);
+    window.removeEventListener("pointerup",up);
+    window.removeEventListener("pointercancel",up);
+    hideGuides();
+    if(!moved) placeCopyBelow(c,f,p);
+    commitHistory(); renderFields(); updateHint();
+    if(reviewMode) showReviewBar();
+    if(!moved) ensureFieldVisible(c);
+    toast(moved
+      ? "שוכפל ⧉ "+c.label+" · "+c.signer+" ✓"
+      : "שוכפל ⧉ "+c.label+" · "+c.signer+" — גררו את העותק למקום הנכון");
+  }
+  window.addEventListener("pointermove",move);
+  window.addEventListener("pointerup",up);
+  window.addEventListener("pointercancel",up);
+}
+
 /* tap = add a default-size field there; sideways drag = mark the exact
    area; vertical swipe scrolls the document even while a tool is armed
    (touch-action:pan-y — the browser cancels the pointer when scrolling) */
@@ -2040,18 +2203,6 @@ function onFieldPointerDown(ev,f,el){
     if(kind==="v") g.style.left=(pos*s)+"px"; else g.style.top=(pos*s)+"px";
   }
   function hideGuides(){ guides.forEach(g=>g.remove()); guides.length=0; }
-  /* snap to other fields' edges/centers and to page margins/center */
-  function snapAxis(val,size,axis){
-    const cands=[36,(axis==="x"?p.wPt:p.hPt)/2-size/2,(axis==="x"?p.wPt:p.hPt)-36-size];
-    for(const o of fields){
-      if(o.id===f.id||o.page!==f.page) continue;
-      const ov=axis==="x"?o.x:o.y, os=axis==="x"?o.w:o.h;
-      cands.push(ov, ov+os-size, ov+os/2-size/2);
-    }
-    let best=null,bd=7;
-    for(const c of cands){ const d=Math.abs(c-val); if(d<bd){bd=d;best=c;} }
-    return best;
-  }
   function move(e){
     const dx=(e.clientX-startX)/s, dy=(e.clientY-startY)/s;
     if(Math.abs(dx)+Math.abs(dy)>1.5) moved=true;
@@ -2061,12 +2212,12 @@ function onFieldPointerDown(ev,f,el){
       f.h=clamp(orig.h+dy,18,p.hPt-f.y);
       if(f.type==="check"){ f.h=f.w; }
     }else{
-      let nx=clamp(orig.x+dx,0,p.wPt-f.w);
-      let ny=clamp(orig.y+dy,0,p.hPt-f.h);
-      const sx=snapAxis(nx,f.w,"x"), sy=snapAxis(ny,f.h,"y");
-      if(sx!=null){ nx=sx; showGuide("v",nx); }
-      if(sy!=null){ ny=sy; showGuide("h",ny); }
-      f.x=nx; f.y=ny;
+      /* snap to nearby printed lines, other fields and margins */
+      const snapped=snapDragPosition(f,
+        clamp(orig.x+dx,0,p.wPt-f.w), clamp(orig.y+dy,0,p.hPt-f.h), p);
+      f.x=snapped.x; f.y=snapped.y;
+      if(snapped.gx!=null) showGuide("v",snapped.gx);
+      if(snapped.gy!=null) showGuide("h",snapped.gy);
       if(e.clientY<90) window.scrollBy(0,-12);
       else if(e.clientY>window.innerHeight-170) window.scrollBy(0,12);
     }
@@ -2274,12 +2425,7 @@ document.querySelectorAll("[data-resize]").forEach(b=>b.addEventListener("click"
 }));
 $("#propDup").addEventListener("click",()=>{
   const f=getField(selectedId); if(!f) return;
-  const p=pages[f.page-1];
-  const c=JSON.parse(JSON.stringify(f));
-  c.id=uid++; c.value=null;
-  c.x=clamp(f.x+18,0,p.wPt-c.w); c.y=clamp(f.y+18,0,p.hPt-c.h);
-  fields.push(c); selectedId=c.id; propsExpanded=false;
-  commitHistory(); renderFields(); updateHint(); ensureFieldVisible(c);
+  duplicateField(f);
 });
 $("#propDel").addEventListener("click",()=>deleteField(selectedId));
 /* style controls: live preview on input, history on change */
