@@ -781,7 +781,7 @@
     <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · גודל פרופורציונלי תמיד</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · תצוגה סופית תמיד</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחתימה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
@@ -976,7 +976,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">הקובץ מעובד במכשיר ולא נשלח לשרת</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · גודל פרופורציונלי תמיד</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · תצוגה סופית תמיד</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1235,8 +1235,16 @@ let fillOpen=false, fillSigner=null, fillIndex=0;  /* fill-my-side sheet inside 
 let finalPreview=false;                            /* values only, as the finished form */
 
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
-const FONT_STACK = {heebo:'"Heebo",Arial,sans-serif', arial:'Arial,Helvetica,sans-serif',
-  serif:'"Times New Roman",David,serif', mono:'"Courier New",monospace'};
+/* SINGLE quotes only, never double: this stack is interpolated into
+   style="..." attributes (renderFields, stageValueHtml, final
+   approval). A double quote here ("Heebo") terminated the style
+   attribute mid-string, so the browser silently dropped everything
+   after font-family — including font-size — and every filled value
+   fell back to the 14px CSS default: tiny digits in a huge frame,
+   at any zoom, until a drag wrote fontSize via the DOM property
+   and briefly revealed the real final size. That was the bug. */
+const FONT_STACK = {heebo:"'Heebo',Arial,sans-serif", arial:'Arial,Helvetica,sans-serif',
+  serif:"'Times New Roman',David,serif", mono:"'Courier New',monospace"};
 function todayIso(){
   const d=new Date(), p=n=>String(n).padStart(2,"0");
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
