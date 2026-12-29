@@ -931,6 +931,32 @@
     .sendInner,.signInner{max-width:880px}
     .finalInner{max-width:1000px}
   }
+  /* ============ MINIMAL: create -> finish -> link. Everything else
+     lives in the separate control screen (שליטה). ============ */
+  #hintRow,#fillMineBtn,#finalPreviewBtn,#saveSendBtn,#downloadBtn,#trackBtn{display:none!important}
+  body.finalPreview #finalPreviewBtn{display:inline-flex!important}
+  #toSignBtn{min-height:48px;padding:8px 26px;font-size:17px;font-weight:800;border-radius:14px}
+  #exportPackBtn{min-height:48px;padding:8px 18px;font-size:15.5px;font-weight:700;
+    background:var(--panel2);border-color:transparent;color:var(--muted)}
+  .homeBadges{display:none!important}
+  .simpleCard{max-width:520px;margin:6vh auto 0;text-align:center;padding:34px 22px}
+  .simpleCard h2{font-size:26px;margin:0 0 22px}
+  .simpleCard .sub{margin:-12px 0 20px}
+  .linkInput{width:100%;direction:ltr;text-align:left;font-size:16px;min-height:58px;
+    border-radius:14px;background:var(--panel2);margin-bottom:12px}
+  .bigCopy{width:100%;min-height:66px;font-size:21px;font-weight:800;border-radius:16px}
+  .simpleCard .stack{margin-top:12px}
+  .simpleCard .stack button{min-height:56px;font-size:17px}
+  .ghostBtn{background:none;border-color:transparent;color:var(--muted);font-weight:700}
+  .ctlCard{max-width:560px;margin:0 auto}
+  .deskGhost{width:100%;min-height:54px;border-radius:14px;font-size:16px;font-weight:700;
+    background:var(--panel2);border-color:transparent}
+  .deskLinkBox .lbRow{grid-template-columns:1fr!important}
+  @media (max-width:640px){
+    #exportPackBtn,#toSignBtn{flex:none}
+    #toSignBtn{padding:8px 20px}
+    .simpleCard{margin-top:3vh;padding:28px 18px}
+  }
 </style>
 </head>
 <body>
@@ -942,10 +968,10 @@
     <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ה · במחשב: מסך אחד — PDF באמצע, שליחה ומי־מילא בצד</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ו · סיום ← קישור</span>
     <span class="spacer"></span>
-    <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחתימה</button>
-    <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
+    <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
+    <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
   </div>
   <div class="bar">
     <span class="hint" id="signerForLabel" data-i18n="placingFor">ממקם עבור:</span>
@@ -961,25 +987,15 @@
   <div class="bar" id="hintRow"><span class="hint" id="hint"></span></div>
 </header>
 
-<aside id="deskSide" aria-label="שליחה ומעקב — מי מילא">
+<aside id="deskSide" aria-label="סיום ושליטה">
   <div class="deskHead">
-    <div><div class="deskTitle">שליחה ומעקב</div>
+    <div><div class="deskTitle">הטופס</div>
     <div class="deskFile" id="deskFile"></div></div>
-    <span class="deskLive">מסך אחד</span>
   </div>
-  <button type="button" id="deskWaBtn" class="deskWa">💬 שלח קישור בוואטסאפ</button>
-  <p class="deskNote">לחיצה אחת: אישור סופי, יצירת קישור אישי ופתיחת שליחה בוואטסאפ. כאן בצד רואים מי מילא ומי עדיין בטיפול.</p>
+  <button type="button" id="deskWaBtn" class="deskWa">סיום ✓</button>
   <div id="deskLinkBox"></div>
-  <h2>מי מילא</h2>
-  <div id="deskWho"></div>
-  <h2>שליחות</h2>
-  <div id="deskSent"></div>
-  <div class="deskActions">
-    <button type="button" id="deskFillBtn">✍️ מלא את הצד שלי</button>
-    <button type="button" id="deskDlBtn">⬇ הורדת PDF</button>
-    <button type="button" id="deskSendCenterBtn" class="wide">אפשרויות שליחה נוספות — שני חותמים · שרשרת · זוגות</button>
-  </div>
-  <p class="deskHelp"><b>ריבועים בגרירה:</b> בוחרים כלי בצד שמאל וגוררים על המסמך לציור ריבוע, או גוררים ריבוע קיים למקום הנכון. המסמך נשאר במקום — רק הריבוע זז.</p>
+  <button type="button" id="deskControlBtn" class="deskGhost">שליטה</button>
+  <button type="button" id="deskNewBtn" class="deskGhost">＋ טופס חדש</button>
 </aside>
 
 <div id="dock"><div class="dockInner" id="tools">
@@ -1131,45 +1147,45 @@
   <div class="appTop">
     <img class="appIcon" src="data:image/png;base64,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" alt="" width="56" height="56" />
     <span><span class="appName" data-i18n="brand">חתימת PDF חינם</span><br/>
-    <span class="appSub" data-i18n="brandSub">חוזים וטפסים — מהטלפון, בלי הרשמה</span></span>
+    <span class="appSub" data-i18n="brandSub">טפסים וחתימות</span></span>
     <button type="button" class="installPill installBtn" data-i18n="installApp">התקנה למסך הבית</button>
   </div>
   <h1 class="appHello" data-i18n="appHello">מה חותמים היום?</h1>
-  <p class="appHelloSub" data-i18n="appHelloSub">טופס חדש או קובץ שקיבלתם לחתימה — הכול מהטלפון, בלי הרשמה.</p>
+  <p class="appHelloSub" data-i18n="appHelloSub">טופס חדש ← קישור לשליחה</p>
   <button type="button" id="resumeBtn" class="actionCard resumeCard" hidden>
     <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
     <span class="aTxt"><span data-i18n="resumeDoc">המשך במסמך</span><small id="resumeName"></small></span>
     <span class="chev" aria-hidden="true">‹</span>
   </button>
-  <button type="button" id="trackHomeBtn" class="actionCard whiteCard">
-    <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
-    <span class="aTxt">📊 מעקב שליחות<small id="trackHomeSub">אחרי «שלח לצד השני» יופיע כאן המד: מי מילא ומי בטיפול</small></span>
-    <span class="chev" aria-hidden="true">‹</span>
-  </button>
   <div class="drop" id="drop">
     <button type="button" class="actionCard primaryCard" id="pickPdfBtn">
       <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span>
-      <span class="aTxt"><span data-i18n="pickPdf">בחירת PDF</span><small data-i18n="newFormSub">בחירת PDF מהמכשיר</small></span>
+      <span class="aTxt"><span data-i18n="pickPdf">טופס חדש</span><small data-i18n="newFormSub">בחירת PDF</small></span>
       <span class="chev" aria-hidden="true">‹</span>
     </button>
     <button type="button" class="actionCard whiteCard" id="pickPackBtn">
       <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg></span>
-      <span class="aTxt" data-i18n="pickPack">פתיחת קובץ שקיבלתי לחתימה</span>
+      <span class="aTxt" data-i18n="pickPack">פתיחת קובץ לחתימה</span>
       <span class="chev" aria-hidden="true">‹</span>
     </button>
     <button type="button" class="actionCard whiteCard" id="sampleBtn">
       <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 15c1.5-3 2.5-4.5 3-4.5S11.5 14 12.5 14s2-4 3-4"/></svg></span>
-      <span class="aTxt" data-i18n="sample">נסו עם טופס לדוגמה</span>
+      <span class="aTxt" data-i18n="sample">טופס לדוגמה</span>
       <span class="chev" aria-hidden="true">‹</span>
     </button>
     <p class="dropHint" data-i18n="dropTitle">גררו לכאן קובץ PDF</p>
   </div>
+  <button type="button" id="trackHomeBtn" class="actionCard whiteCard">
+    <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+    <span class="aTxt">שליטה<small id="trackHomeSub"></small></span>
+    <span class="chev" aria-hidden="true">‹</span>
+  </button>
   <div class="homeBadges">
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeFree">חינם לגמרי</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — לשרת נשלח רק כששולחים קישור לצד השני</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ה · במחשב: מסך אחד — PDF באמצע, שליחה ומי־מילא בצד</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ו · סיום ← קישור</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1202,7 +1218,7 @@
   <div class="steps">
     <div class="step"><div class="n">1</div><h3 data-i18n="step1t">מעלים קובץ</h3><p data-i18n="step1d">חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.</p></div>
     <div class="step"><div class="n">2</div><h3 data-i18n="step2t">מסמנים שדות</h3><p data-i18n="step2d">שאלון קצר (כמה חותמים?) ואז הזיהוי החכם מסמן הכול ומשייך לכל חותם את שלו — מסירים מיותר ב־✕. או הקשה אחת על מקום במסמך, והסוג והגודל נקבעים לבד.</p></div>
-    <div class="step"><div class="n">3</div><h3 data-i18n="step3t">ממלאים ושולחים לצד השני</h3><p data-i18n="step3d">ממלאים את הצד שלכם בתוך המסמך וגוררים לדיוק על השורה. אז לוחצים כפתור אחד «שלח לצד השני» ומעבירים לו קישור אישי בוואטסאפ — הצד שלכם כבר מלא ונראה לו, הוא ממלא רק את שלו, ואתם עוקבים במד: מלא / בטיפול / ירוק.</p></div>
+    <div class="step"><div class="n">3</div><h3 data-i18n="step3t">סיום ← קישור</h3><p data-i18n="step3d">לוחצים «סיום», מעתיקים את הקישור ושולחים. השאר במסך «שליטה».</p></div>
     <div class="step"><div class="n">4</div><h3 data-i18n="step4t">מקבלים PDF חתום</h3><p data-i18n="step4d">רואים מי חתם ומי נשאר. כשכל הצדדים סיימו — מורידים או שולחים PDF סופי אחד, חתום ומוכן.</p></div>
   </div>
   <h2 class="secTitle" data-i18n="modesTitle">שלוש דרכי שליחה — בוחרים מה שמתאים</h2>
@@ -1230,9 +1246,9 @@
   <button type="button" class="tabBtn newTab" data-tab="new" aria-label="טופס חדש">
     <span class="plusDisc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></span>
     <span data-i18n="tabNew">טופס חדש</span></button>
-  <button type="button" class="tabBtn" data-tab="send" aria-label="שליחה">
+  <button type="button" class="tabBtn" data-tab="send" aria-label="שליטה">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>
-    <span data-i18n="tabSend">שליחה</span></button>
+    <span data-i18n="tabSend">שליטה</span></button>
   <button type="button" class="tabBtn" data-tab="more" aria-label="עוד">
     <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
     <span data-i18n="tabMore">עוד</span></button>
@@ -1287,6 +1303,10 @@ const $ = s => document.querySelector(s);
 /* desktop = one screen (PDF centre, tools rail, send/who-filled
    side panel); below this width the simple phone layout rules */
 const isDesktop = () => window.matchMedia("(min-width:1024px)").matches;
+/* computer (wide screen or a mouse): dragging moves the ELEMENT,
+   the page stays exactly where it is — no follow-cam, no edge pan */
+const pageFixed = () => isDesktop() || window.matchMedia("(pointer:fine)").matches;
+let fieldDragActive = false;
 const PALETTE = ["#2563eb","#d92d20","#059669","#9333ea","#ea580c","#0891b2","#be185d","#4d7c0f"];
 const TYPE_LABEL = {signature:"חתימה", text:"טקסט", date:"תאריך", check:"סימון V"};
 /* agreed symbols for field types — used wherever words are not needed */
@@ -1299,22 +1319,22 @@ const TYPE_ICON = {
 const SIGNER_NAMES = ["חותם 1","צד שני","חותם 3","חותם 4"];
 /* ---- languages: add a language by adding one entry here ---- */
 const I18N={
-he:{dir:"rtl",brand:"חתימת PDF חינם",brandSub:"חוזים וטפסים — מהטלפון, בלי הרשמה",
+he:{dir:"rtl",brand:"חתימת PDF חינם",brandSub:"טפסים וחתימות",
 heroTitle:"מעלים חוזה או טופס PDF, מסמנים איפה חותמים — ושולחים לחתימה מהטלפון.",
 heroLead:"עונים על שתי שאלות קצרות, והזיהוי החכם מסמן לבד את כל מקומות המילוי ומשייך כל שדה לחותם הנכון. או מקישים על מקום במסמך — והמערכת מבינה לבד מה צריך שם. ממלאים את הצד שלכם בתוך המסמך, רואים מיד איך זה ייראה בטופס הסופי, וגוררים כל נתון בדיוק על השורה שלו. כשמסיימים — שומרים ושולחים לצד השני, והוא ממלא רק את שלו. כשכולם חתמו יוצא PDF סופי אחד.",
 badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה",badgePrivate:"בלי הרשמה — לשרת נשלח רק כששולחים קישור לצד השני",
 dropTitle:"גררו לכאן קובץ PDF",dropSub:"או בחרו קובץ מהמכשיר. קיבלתם קובץ לחתימה? פתחו אותו כאן ותיכנסו ישר למסך החתימה.",
-appHello:"מה חותמים היום?",appHelloSub:"טופס חדש או קובץ שקיבלתם לחתימה — הכול מהטלפון, בלי הרשמה.",newFormSub:"בחירת PDF מהמכשיר",installApp:"התקנה למסך הבית",tabHome:"בית",tabNew:"טופס חדש",tabSend:"שליחה",tabMore:"עוד",resumeDoc:"המשך במסמך",moreTitle:"עוד",pickPdf:"בחירת PDF",pickPack:"פתיחת קובץ שקיבלתי לחתימה",sample:"נסו עם טופס לדוגמה",
+appHello:"מה חותמים היום?",appHelloSub:"טופס חדש ← קישור לשליחה",newFormSub:"בחירת PDF",installApp:"התקנה למסך הבית",tabHome:"בית",tabNew:"טופס חדש",tabSend:"שליטה",tabMore:"עוד",resumeDoc:"המשך במסמך",moreTitle:"עוד",pickPdf:"טופס חדש",pickPack:"פתיחת קובץ לחתימה",sample:"טופס לדוגמה",
 howTitle:"איך זה עובד",step1t:"מעלים קובץ",step1d:"חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.",
 step2t:"מסמנים שדות",step2d:"שאלון קצר (כמה חותמים?) ואז הזיהוי החכם מסמן הכול ומשייך לכל חותם את שלו — מסירים מיותר ב־✕. או הקשה אחת על מקום במסמך, והסוג והגודל נקבעים לבד.",
-step3t:"ממלאים ושולחים לצד השני",step3d:"ממלאים את הצד שלכם בתוך המסמך וגוררים לדיוק על השורה. אז לוחצים כפתור אחד «שלח לצד השני» ומעבירים לו קישור אישי בוואטסאפ — הצד שלכם כבר מלא ונראה לו, הוא ממלא רק את שלו, ואתם עוקבים במד: מלא / בטיפול / ירוק.",
+step3t:"סיום ← קישור",step3d:"לוחצים «סיום», מעתיקים את הקישור ושולחים. השאר במסך «שליטה».",
 step4t:"מקבלים PDF חתום",step4d:"רואים מי חתם ומי נשאר. כשכל הצדדים סיימו — מורידים או שולחים PDF סופי אחד, חתום ומוכן.",
 useTitle:"למי זה מתאים",use1t:"חוזים והסכמים",use1d:"שכירות, עבודה, שירותים ומכירה — שני צדדים או יותר, כל אחד חותם באזור שלו.",
 use2t:"עורכי דין ומשרדים",use2d:"שליחת מסמכים לחתימת לקוחות בלי הדפסה, בלי סריקה ובלי תוכנה בתשלום.",
 use3t:"טפסים ועסקים",use3d:"טפסי הצטרפות, אישורים והצהרות — הלקוח ממלא מהטלפון תוך דקה.",
 privacy:"עובד מכל טלפון או מחשב עם דפדפן. המילוי קורה במכשיר שלכם; רק כששולחים קישור אישי לצד השני הטופס נשמר בשרת, כדי שהוא יפתח אותו וכדי שתוכלו לעקוב אם מילא.",
 footer:"שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב",
-sendToSigner:"שליחה לחתימה",toSign:"לחתימה ←",placingFor:"ממקם עבור:",addSigner:"＋ חותם",rename:"שם…",fillMine:"✍️ מלא את הצד שלי",finalPreview:"👁 איך ייראה סופי",saveSendOther:"שלח לצד השני 📤",
+sendToSigner:"שליטה",toSign:"סיום ✓",placingFor:"ממקם עבור:",addSigner:"＋ חותם",rename:"שם…",fillMine:"✍️ מלא את הצד שלי",finalPreview:"👁 איך ייראה סופי",saveSendOther:"שלח לצד השני 📤",
 type_signature:"חתימה",type_text:"טקסט",type_date:"תאריך",type_check:"סימון V",smart:"זיהוי חכם",
 duplicate:"שכפול",delete:"מחיקה",done:"✓ סיום",doneCheck:"סיום ✓",collapse:"סגירה ▾",
 nudgeLabel:"הזזה מדויקת בלי גרירה:",sizeLabel:"גודל המסגרת:",styleSummary:"עיצוב, פורמט וגודל כתב",
@@ -1337,7 +1357,7 @@ use2t:"Lawyers & offices",use2d:"Send documents for client signing with no print
 use3t:"Forms & businesses",use3d:"Joining forms, approvals and declarations — the client fills them from their phone in a minute.",
 privacy:"Works on any phone or computer with a browser. Filling happens on your device; only when you send a personal link to the other side is the form stored on the server so they can open it and you can track it.",
 footer:"Free service for signing contracts and PDF forms · No sign-up · Phone or computer",
-sendToSigner:"Send to signer",toSign:"Sign →",placingFor:"Placing for:",addSigner:"＋ Signer",rename:"Name…",fillMine:"✍️ Fill my side",finalPreview:"👁 Final look",saveSendOther:"Save & send to other side 📤",
+sendToSigner:"Control",toSign:"Finish ✓",placingFor:"Placing for:",addSigner:"＋ Signer",rename:"Name…",fillMine:"✍️ Fill my side",finalPreview:"👁 Final look",saveSendOther:"Save & send to other side 📤",
 type_signature:"Signature",type_text:"Text",type_date:"Date",type_check:"Check ✓",smart:"Smart detect",
 duplicate:"Duplicate",delete:"Delete",done:"✓ Done",doneCheck:"Done ✓",collapse:"Close ▾",
 nudgeLabel:"Move precisely without dragging:",sizeLabel:"Frame size:",styleSummary:"Style, format & font size",
@@ -2649,8 +2669,7 @@ async function offerSmartDetection(){
   if(smartDismissed||fields.length) return;
   const found=await detectFields();
   if(!found.length||fields.length||smartDismissed) return;
-  $("#smartBannerTxt").textContent=
-    "מצאנו "+found.length+" מקומות למילוי בטופס — קווים ריקים, תיבות וחתימות. להוסיף את כולם בלחיצה אחת?";
+  $("#smartBannerTxt").textContent="נמצאו "+found.length+" שדות. להוסיף?";
   $("#smartBanner").classList.add("on");
 }
 async function applySmartDetection(){
@@ -2694,9 +2713,7 @@ function signerSummary(){
 }
 function showReviewBar(){
   if(!reviewMode) return;
-  $("#reviewTxt").textContent=
-    "סומנו "+fields.length+" שדות ("+signerSummary()+"). "+
-    "הקישו ✕ להסרת שדה מיותר, ⧉ ליד ה־✕ לשכפול שדה טוב וגרירת העותק למקום שפספסנו, או על מספר החותם להעברה לחותם הבא.";
+  $("#reviewTxt").textContent=fields.length+" שדות · "+signerSummary()+" · ✕ להסרה";
   $("#reviewBar").classList.add("on");
 }
 function hideReviewBar(){ const b=$("#reviewBar"); if(b) b.classList.remove("on"); }
@@ -2705,7 +2722,7 @@ function endReview(){
 }
 $("#reviewDone").addEventListener("click",()=>{
   endReview();
-  toast(fields.length?"מוכן ✓ אפשר לשלוח לחתימה למעלה, או להוסיף שדה עם ◎.":"לא נשארו שדות. הקישו ◎ ואז על מקום במסמך.");
+  toast(fields.length?"מוכן ✓ לחצו «סיום» למעלה.":"לא נשארו שדות.");
 });
 function deleteField(id){
   fields=fields.filter(f=>f.id!==id);
@@ -2941,9 +2958,9 @@ function visibleBand(){
 }
 function centerFieldNow(f,el){
   if(!f||finalPreview) return;
-  /* desktop: the big page stays exactly where it is and only the
-     rectangle moves under the mouse — no follow-cam panning */
-  if(isDesktop()) return;
+  /* computer/mouse: the page stays exactly where it is and only
+     the rectangle moves under the mouse — no follow-cam panning */
+  if(pageFixed()) return;
   el=el||document.querySelector('.field[data-id="'+f.id+'"]');
   if(!el) return;
   /* two passes: pan, re-measure, pan the residue — exact centre
@@ -2962,15 +2979,13 @@ function ensureDeskVisible(f){
   if(!el) return;
   const r=el.getBoundingClientRect(), band=visibleBand();
   let dx=0, dy=0;
-  if(r.left<band.left) dx=r.left-band.left;
-  else if(r.right>band.right) dx=r.right-band.right;
-  if(r.top<band.top) dy=r.top-band.top;
-  else if(r.bottom>band.bottom) dy=r.bottom-band.bottom;
+  if(r.right<band.left||r.left>band.right) dx=(r.left+r.width/2)-band.cx;
+  if(r.bottom<band.top||r.top>band.bottom) dy=(r.top+r.height/2)-band.cy;
   if(dx||dy) panDocBy(dx,dy);
 }
 function ensureFieldVisible(f){
-  if(!f) return;
-  if(isDesktop()){
+  if(!f||fieldDragActive) return;   /* never pan the page mid-drag */
+  if(pageFixed()){
     requestAnimationFrame(()=>ensureDeskVisible(f));
     return;
   }
@@ -3009,6 +3024,7 @@ function edgePanVelocity(e,b){
   return [vx,vy];
 }
 function startEdgePan(getEvent,getBounds,apply){
+  if(pageFixed()) return ()=>{};   /* computer: page fixed, element moves */
   let raf=0, alive=true, last=performance.now();
   const tick=t=>{
     if(!alive) return;
@@ -3312,6 +3328,7 @@ function onFieldDupPointerDown(ev,f){
   const c=makeCopy(f);
   fields.push(c);
   selectedId=c.id; propsExpanded=false;
+  fieldDragActive=true;
   renderFields();
   const el2=document.querySelector('.field[data-id="'+c.id+'"]');
   const startX=ev.clientX, startY=ev.clientY;
@@ -3351,7 +3368,8 @@ function onFieldDupPointerDown(ev,f){
     if(!moved) placeCopyBelow(c,f,p);
     commitHistory(); renderFields(); updateHint();
     if(reviewMode) showReviewBar();
-    ensureFieldVisible(c);   /* centred during the drag AND on release */
+    ensureFieldVisible(c);   /* phone: centred; computer: page fixed */
+    fieldDragActive=false;
     toast(moved
       ? "שוכפל ⧉ "+c.label+" · "+c.signer+" ✓"
       : "שוכפל ⧉ "+c.label+" · "+c.signer+" — גררו את העותק למקום הנכון");
@@ -3461,6 +3479,7 @@ function onFieldPointerDown(ev,f,el){
   }
   ev.preventDefault();
   selectedId=f.id; renderFields();
+  fieldDragActive=true;
   const el2=document.querySelector('.field[data-id="'+f.id+'"]');
   const startX=ev.clientX, startY=ev.clientY;
   const orig={x:f.x,y:f.y,w:f.w,h:f.h};
@@ -3526,9 +3545,9 @@ function onFieldPointerDown(ev,f,el){
       /* second tap on the selected field opens the editor sheet */
       propsExpanded=true; renderFields();
     }
-    /* centred during the drag and still centred on release, above
-       whichever panel is now open (fill / editor sheet / mini-bar) */
+    /* phone: still centred on release. Computer: page never moved. */
     ensureFieldVisible(f);
+    fieldDragActive=false;
   }
   window.addEventListener("pointermove",move);
   window.addEventListener("pointerup",up);
@@ -3830,6 +3849,7 @@ let fillFocus=false, fillWide=false;
 /* close auto-zoom around the current field: its line and datum
    fill the screen width, so what you type is what you see */
 function fillZoomFor(f){
+  if(pageFixed()) return 1;   /* computer: whole page stays put */
   const p=pages[f.page-1]; if(!p) return 1;
   /* a WIDE field must fit whole on screen, not just its centre:
      the crop is never narrower than the field plus a margin */
@@ -3913,7 +3933,7 @@ function renderFillSheet(){
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature") menuItems.push(["upload","העלאת תמונת חתימה"]);
   menuItems.push(["zoom",fillWide?"🔍 קרוב לשדה":"🔍 עמוד מלא"]);
-  menuItems.push(["send","שלח לצד השני 📤"+(others.length?" ("+esc(others[0])+")":"")]);
+  menuItems.push(["send","סיום ✓"]);
   menuItems.push(["backup","שמור קובץ גיבוי"]);
   sheet.classList.add("on");
   document.body.classList.add("fillMode");
@@ -3933,7 +3953,7 @@ function renderFillSheet(){
       'aria-label="תצוגה סופית — בלי מסגרות, בדיוק כמו ב־PDF הסופי">'+
       (finalPreview?"✎ עריכה":"👁 סופי")+'</button>'+
     '<button id="fillNext" class="primary nextBtn">'+
-      (allDone&&others.length?"שלח לצד השני 📤":fillIndex<q.length-1&&!allDone?"הבא ←":"סיום ✓")+'</button>'+
+      (allDone&&others.length?"סיום ✓":fillIndex<q.length-1&&!allDone?"הבא ←":"סיום ✓")+'</button>'+
     '</div>';
   renderFields();
   ensureFieldVisible(f);
@@ -4033,7 +4053,7 @@ function updateFillProgress(){
   if(bar) bar.style.width=(q.length?done/q.length*100:0)+"%";
   if(next&&q.length){
     const rest=orderedSigners().filter(n=>n!==fillSigner&&!(signerStatus(n).filled&&signerStatus(n).confirmed));
-    next.textContent=done===q.length?(rest.length?"שלח לצד השני 📤":"סיום ✓")
+    next.textContent=done===q.length?"סיום ✓"
       :fillIndex<q.length-1?"הבא ←":"סיום ✓";
   }
 }
@@ -4159,7 +4179,7 @@ function toggleFinalPreview(force){
   const fb=$("#fillFinalBtn");
   if(fb){ fb.textContent=finalPreview?"✎ עריכה":"👁 סופי";
           fb.setAttribute("aria-pressed",finalPreview?"true":"false"); }
-  if(finalPreview){ setTool("select"); toast("ככה זה ייראה בטופס הסופי 👁 «חזרה לעריכה» למעלה כדי להמשיך לגרור ולדייק."); }
+  if(finalPreview){ setTool("select"); toast("👁 סופי"); }
   if(fillOpen){
     const cur=fillCurrent();
     setZoom(finalPreview||fillWide||!cur?1:fillZoomFor(cur));
@@ -4171,39 +4191,79 @@ function toggleFinalPreview(force){
   if(finalPreview) requestAnimationFrame(scrollPageTop);
   else ensureFieldVisible(getField(selectedId));
 }
-/* ONE button — send to the other side: my side is filled and saved,
-   a personal link goes to the other side, and the tracking meter
-   shows mine full / theirs in progress until it turns green */
-function saveAndSendOther(){
-  if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר למלא ולשלוח."); return; }
-  showFinalApproval("שלח לצד השני 📤",()=>doSaveAndSendOther());
-}
-async function doSaveAndSendOther(){
-  if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר למלא ולשלוח."); return; }
-  let sender=(fillOpen&&fillSigner)||currentSigner;
-  if(!myQueue(sender).length){
-    const done=orderedSigners().find(n=>signerStatus(n).done>0);
-    sender=done||orderedSigners()[0]||sender;
-  }
+/* ===== FINISH -> LINK. That is the whole creator flow:
+   build the form, press סיום, get a link, copy it. Everything
+   else (tracking, download, send modes, backup) is in שליטה. ===== */
+let linkBusy=false;
+function finishForm(){
+  if(linkBusy) return;
+  if(!fields.length){ toast("מקמו שדות קודם"); return; }
   if(allSignersDone()){
-    if(remoteFormId&&remoteCompleteState!=="done"){ completeRemoteForm(); openSignStart(); return; }
-    toast("כולם כבר חתמו ואישרו ✓ שולחים PDF סופי חתום."); shareSignedPdf(true); return;
+    if(remoteFormId&&remoteCompleteState!=="done") completeRemoteForm();
+    openControlScreen(); return;
   }
-  const others=orderedSigners().filter(n=>n!==sender&&!(signerStatus(n).filled&&signerStatus(n).confirmed));
-  if(!others.length){
-    toast("בטופס יש כרגע רק צד אחד ("+sender+"). הוסיפו חותם שני עם «＋ חותם» ומקמו את השדות שלו, ואז אפשר לשלוח אליו.");
-    return;
-  }
-  const next=others[0];
-  const mine=signerStatus(sender);
-  if(mine.filled&&!confirmedSigners.includes(sender)) confirmedSigners.push(sender);
+  const order=orderedSigners();
+  const remaining=order.filter(n=>{ const st=signerStatus(n);
+    return !(st.filled&&st.confirmed); });
+  /* if I already filled my side, the link is for the next side;
+     if nobody filled yet, the link holder fills every side in turn */
+  const filledSide=order.find(n=>signerStatus(n).filled)||"";
+  const next=remaining.find(n=>n!==filledSide)||remaining[0];
+  if(filledSide&&!confirmedSigners.includes(filledSide))
+    confirmedSigners.push(filledSide);
   commitHistory(); refreshSignerUI(); renderFields(); updateHint();
-  if(fillOpen) updateFillProgress();
-  const meta=Object.assign({},docMeta||{},{mode:"link",order:orderedSigners(),
-    fromSigner:sender,nextSigner:next,filledBy:confirmedSigners.slice()});
-  /* one button: personal link + tracking via the server when it is
-     connected; a clear notice + the old file route when it is not */
-  await sendViaServer(packObject({meta:meta}),sender,next);
+  const meta=Object.assign({},docMeta||{},{mode:"link",order:order,
+    fromSigner:filledSide,nextSigner:next,filledBy:confirmedSigners.slice()});
+  openLinkScreen({loading:true});
+  sendViaServer(packObject({meta:meta}),filledSide,next);
+}
+function saveAndSendOther(){ finishForm(); }
+function copyLinkText(link,btn){
+  const done=()=>{ if(btn){ const t=btn.textContent; btn.textContent="הועתק ✓";
+    setTimeout(()=>{ btn.textContent=t; },1600); } toast("הקישור הועתק ✓"); };
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(link).then(done).catch(()=>{
+      const inp=$("#linkInput"); if(inp){ inp.focus(); inp.select(); }
+      toast("הקישור מסומן — העתיקו ידנית"); });
+  else { const inp=$("#linkInput"); if(inp){ inp.focus(); inp.select(); }
+    toast("הקישור מסומן — העתיקו ידנית"); }
+}
+/* the link screen: link + copy. Nothing else. */
+function openLinkScreen(state){
+  state=state||{};
+  $("#signInner").classList.remove("fillInner");
+  $("#signMode").classList.add("on");
+  $("#signMode").scrollTop=0;
+  const rec=state.rec||null;
+  let body="";
+  if(state.loading)
+    body='<h2>יוצר קישור…</h2>';
+  else if(state.error)
+    body='<h2>לא נוצר קישור</h2><div class="stack">'+
+      '<button id="linkRetry" class="primary">נסה שוב</button></div>';
+  else if(rec)
+    body='<h2>הקישור מוכן ✓</h2>'+
+      '<input id="linkInput" class="linkInput" readonly value="'+esc(rec.link)+'" aria-label="הקישור" />'+
+      '<button id="linkCopy" class="primary bigCopy">העתק קישור</button>';
+  $("#signInner").innerHTML=
+    '<div class="signTop"><button id="linkBack">→ עריכה</button>'+
+    '<span class="who">'+esc(fileName)+'</span></div>'+
+    '<div class="card simpleCard">'+body+
+    '<div class="stack">'+
+    '<button id="linkNew">＋ טופס חדש</button>'+
+    '<button id="linkControl" class="ghostBtn">שליטה</button>'+
+    '</div></div>';
+  $("#linkBack").addEventListener("click",closeSign);
+  $("#linkNew").addEventListener("click",()=>$("#pdfInput").click());
+  $("#linkControl").addEventListener("click",openControlScreen);
+  const cp=$("#linkCopy");
+  if(cp) cp.addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
+  const rt=$("#linkRetry");
+  if(rt) rt.addEventListener("click",()=>{
+    const p=pendingFallback;
+    if(p){ openLinkScreen({loading:true}); sendViaServer(p.pack,p.sender,p.next); }
+    else finishForm();
+  });
 }
 $("#fillMineBtn").addEventListener("click",()=>openFillSheet(currentSigner,
   selectedId!=null&&getField(selectedId)&&getField(selectedId).signer===currentSigner?selectedId:null));
@@ -4220,7 +4280,7 @@ function setTool(tool){
   document.body.classList.toggle("placing",tool!=="select");
   const pill=$("#placePill");
   if(tool==="smart"){
-    pill.textContent="◎ הקישו ליד מקום במסמך — נקפוץ לשדה הנכון, לא צריך לדייק";
+    pill.textContent="◎ הקישו על מקום במסמך";
     pill.classList.add("on");
     hideSmartBanner();
   }else if(tool!=="select"){
@@ -4383,76 +4443,83 @@ $("#renameSignerBtn").addEventListener("click",()=>{
 });
 
 /* ================= sign mode (cards) ================= */
-$("#toSignBtn").addEventListener("click",()=>{
-  if(!fields.length){ toast("קודם מקמו לפחות שדה אחד על המסמך."); return; }
-  openSignStart();
-});
+$("#toSignBtn").addEventListener("click",finishForm);
+/* opening a link/file to fill: one button. The rest is in שליטה. */
 function openSignStart(){
   $("#signInner").classList.remove("fillInner");
   $("#signMode").classList.add("on");
   $("#signMode").scrollTop=0;
-  const list=signersList().filter(n=>fields.some(f=>f.signer===n));
-  const total=fields.length, filled=fields.filter(f=>f.value).length;
   const ready=allSignersDone();
-  const remaining=orderedSigners().filter(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
-  const fromSide=docMeta&&typeof docMeta.fromSigner==="string"?docMeta.fromSigner:"";
-  const nextSide=docMeta&&typeof docMeta.nextSigner==="string"?docMeta.nextSigner:"";
-  let html='<div class="signTop"><button id="signClose">→ חזרה למסמך</button>'+
+  const remaining=orderedSigners()
+    .filter(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
+  $("#signInner").innerHTML=
+    '<div class="signTop"><button id="signClose">→ עריכה</button>'+
     '<span class="who">'+esc(fileName)+'</span></div>'+
-    '<div class="card"><h2>'+(nextSide&&!ready?"התור של "+esc(nextSide):list.length>1?"מי חותם עכשיו?":"חתימה")+'</h2>'+
-    '<div class="sub">'+(fromSide&&nextSide&&!ready
-      ? esc(fromSide)+" כבר מילא את הצד שלו — הוא מלא ונראה במסמך. עכשיו "+esc(nextSide)+" ממלא רק את השדות שלו, בתוך המסמך או כרטיס־כרטיס, ומאשר בשמו. "
-      : "כל חותם ממלא רק את השדות שלו — בתוך המסמך, עם גרירה לדיוק על השורה, או כרטיס־כרטיס — ומאשר בשמו. ")+
-    filled+'/'+total+' שדות מולאו.</div>';
-  if(ready)
-    html+='<div class="readyBanner">כולם חתמו ואישרו ✓ המסמך מוכן לשליחה</div>';
-  else if(list.length>1)
-    html+='<div class="waitBanner">עדיין ממתינים ל: '+remaining.map(esc).join(", ")+'</div>';
-  html+='<div class="signerPick">';
-  for(const n of list){
-    const st=signerStatus(n);
-    const badge=(st.filled&&st.confirmed)?'<span class="st done">חתם ואישר ✓</span>'
-      :st.filled?'<span class="st wait">חתם · ממתין לאישור בשמו</span>'
-      :st.done?'<span class="st wait">באמצע · '+st.done+'/'+st.total+'</span>'
-      :'<span class="st">ממתין לחתימה</span>';
-    html+='<button data-signer="'+esc(n)+'"'+(n===nextSide&&!ready?' style="border:2px solid var(--accent)"':"")+'><span class="swatch" style="background:'+signerColor(n)+'"></span>'+
-      '<span>חתימה בשם '+esc(n)+(n===nextSide&&!ready?" ← התור שלך":"")+'</span>'+badge+
-      '<span class="meta">'+st.done+'/'+st.total+' שדות</span></button>';
-  }
-  if(list.length>1)
-    html+='<button data-signer="__all__">כולם ברצף, אחד אחרי השני<span class="meta">'+filled+'/'+total+' מולאו</span></button>';
-  html+='</div><div class="stack">'+
-    (!ready&&list.length
-      ? '<button id="fillMineFromSign" class="primary">✍️ מלא את הצד שלי בתוך המסמך'+(nextSide?" ("+esc(nextSide)+")":"")+'</button>'+
-        '<button id="viewDocBtn">👁 צפה במסמך — הצד המלא נראה, אפשר לגרור לדיוק</button>'
-      : "")+
+    '<div class="card simpleCard">'+
+    '<h2>'+(ready?"הושלם ✓":"למלא ולחתום")+'</h2>'+
+    (ready?"":'<div class="sub">'+remaining.map(esc).join(" · ")+'</div>')+
+    '<div class="stack">'+
     (ready
-      ? '<button id="shareSigned" class="primary">שליחת PDF סופי חתום בוואטסאפ / שיתוף</button>'+
-        '<button id="dlSigned">הורדת PDF סופי חתום</button>'+
-        '<button id="sendSigner">שליחה לחותם נוסף</button>'
-      : '<button id="sendSigner" class="primary">שליחה לחותם'+(remaining.length?' הבא: '+esc(remaining[0]):'')+' בוואטסאפ / שיתוף</button>'+
-        '<button id="shareSigned">שליחת PDF חתום (גם אם לא כולם סיימו)</button>'+
-        '<button id="dlSigned">הורדת PDF חתום</button>')+
-    remoteBannerHtml()+
-    '<button id="openSendCenter">מרכז שליחה: שני חותמים · שרשרת · זוגות</button>'+
-    '<button id="exportPack2">הורדת קובץ הכנה (.json) — גיבוי</button>'+
-    '</div></div>';
-  $("#signInner").innerHTML=html;
+      ? '<button id="dlSigned" class="primary">הורדת PDF</button>'
+      : '<button id="fillStart" class="primary bigCopy">מלא ←</button>')+
+    '<button id="openControl" class="ghostBtn">שליטה</button>'+
+    '</div>'+remoteBannerHtml()+'</div>';
   $("#signClose").addEventListener("click",closeSign);
-  document.querySelectorAll("[data-signer]").forEach(b=>b.addEventListener("click",()=>{
-    startCards(b.dataset.signer==="__all__"?null:b.dataset.signer);
-  }));
-  $("#sendSigner").addEventListener("click",()=>{ if(allSignersDone()) sendChainNext(); else saveAndSendOther(); });
+  $("#openControl").addEventListener("click",openControlScreen);
+  const fs=$("#fillStart");
+  if(fs) fs.addEventListener("click",()=>startCards(remaining));
+  const dl=$("#dlSigned");
+  if(dl) dl.addEventListener("click",downloadSignedPdf);
   wireRemoteRetry();
   if(ready&&remoteFormId&&remoteCompleteState==="") completeRemoteForm();
-  const fms=$("#fillMineFromSign");
-  if(fms) fms.addEventListener("click",()=>{ closeSign(); openFillSheet(nextSide||currentSigner); });
-  const vdb=$("#viewDocBtn");
-  if(vdb) vdb.addEventListener("click",()=>{ closeSign(); toggleFinalPreview(true); });
-  $("#openSendCenter").addEventListener("click",()=>openSendCenter());
-  $("#shareSigned").addEventListener("click",()=>shareSignedPdf());
-  $("#dlSigned").addEventListener("click",downloadSignedPdf);
-  $("#exportPack2").addEventListener("click",exportPackage);
+}
+/* ===== שליטה: every other setting, in its own screen ===== */
+function openControlScreen(){
+  $("#signInner").classList.remove("fillInner");
+  $("#signMode").classList.add("on");
+  $("#signMode").scrollTop=0;
+  const list=signersList().filter(n=>fields.some(f=>f.signer===n));
+  const ready=allSignersDone();
+  let html='<div class="signTop"><button id="ctlClose">→ עריכה</button>'+
+    '<span class="who">שליטה</span></div>'+
+    '<div class="card ctlCard"><h2>שליטה</h2>'+
+    '<div class="sub">'+esc(fileName)+'</div>';
+  if(list.length){
+    html+='<div class="signerPick">';
+    for(const n of list){
+      const st=signerStatus(n);
+      html+='<button data-signer="'+esc(n)+'"><span class="swatch" style="background:'+
+        signerColor(n)+'"></span><span>'+esc(n)+'</span>'+statusBadge(n)+
+        '<span class="meta">'+st.done+'/'+st.total+'</span></button>';
+    }
+    html+='</div>';
+  }
+  html+='<div class="stack">'+
+    (ready?'<button id="ctlShare" class="primary">שליחת PDF חתום</button>':"")+
+    '<button id="ctlFillMine">✍️ מלא את הצד שלי</button>'+
+    '<button id="ctlView">👁 צפה במסמך</button>'+
+    '<button id="ctlDl">הורדת PDF</button>'+
+    '<button id="ctlTrack">מעקב — מי מילא</button>'+
+    '<button id="ctlSendCenter">מרכז שליחה — שני חותמים · שרשרת · זוגות</button>'+
+    '<button id="ctlSendFile">שליחת קובץ לחותם</button>'+
+    '<button id="ctlBackup">גיבוי (.json)</button>'+
+    '</div>'+remoteBannerHtml()+'</div>';
+  $("#signInner").innerHTML=html;
+  $("#ctlClose").addEventListener("click",closeSign);
+  document.querySelectorAll("[data-signer]").forEach(b=>b.addEventListener("click",()=>{
+    startCards(b.dataset.signer);
+  }));
+  const sh=$("#ctlShare"); if(sh) sh.addEventListener("click",()=>shareSignedPdf());
+  $("#ctlFillMine").addEventListener("click",()=>{
+    closeSign(); openFillSheet(currentSigner); });
+  $("#ctlView").addEventListener("click",()=>{
+    closeSign(); toggleFinalPreview(true); });
+  $("#ctlDl").addEventListener("click",downloadCurrentPdf);
+  $("#ctlTrack").addEventListener("click",()=>openTrackScreen());
+  $("#ctlSendCenter").addEventListener("click",()=>openSendCenter());
+  $("#ctlSendFile").addEventListener("click",()=>sendToSigner());
+  $("#ctlBackup").addEventListener("click",exportPackage);
+  wireRemoteRetry();
 }
 function closeSign(){
   cardFinal=false; document.body.classList.remove("cardFinal");
@@ -4462,7 +4529,8 @@ function closeSign(){
 function startCards(filter){
   signFilter=filter;
   const rtlQ=docIsRtl();
-  signQueue=fields.filter(f=>!filter||f.signer===filter)
+  signQueue=fields.filter(f=>!filter||
+    (Array.isArray(filter)?filter.includes(f.signer):f.signer===filter))
                   .sort((a,b)=>a.page-b.page||(Math.abs(a.y-b.y)>24?a.y-b.y:(rtlQ?b.x-a.x:a.x-b.x)));
   if(!signQueue.length){ toast("אין שדות לחותם הזה."); return; }
   const firstEmpty=signQueue.findIndex(f=>!f.value);
@@ -4553,6 +4621,7 @@ function layoutStage(f,center){
 /* pan the crop so the current field sits at the exact centre of
    the stage — the stage twin of centerFieldNow */
 function centerStageOn(f){
+  if(pageFixed()) return;   /* computer: datum moves, page crop stays */
   const stage=$("#docStage"), inner=$("#docStageInner");
   if(!stage||!inner||!stageView||showFullPage) return;
   const s=stageView.scale;
@@ -4971,7 +5040,7 @@ function renderSummary(){
     (ready
       ? '<button id="shareSigned" class="primary">שליחת PDF סופי חתום בוואטסאפ / שיתוף</button>'+
         '<button id="dlSigned">הורדת PDF סופי חתום</button>'
-      : '<button id="sendSigner" class="primary">שלח לצד השני'+(remaining.length?': '+esc(remaining[0]):'')+' 📤</button>'+
+      : '<button id="sendSigner" class="primary">סיום ✓</button>'+
         '<button id="returnPack">החזרת הקובץ למי ששלח לי (למיזוג החתימות)</button>'+
         '<button id="shareSigned">שליחת PDF חתום (גם אם לא כולם סיימו)</button>'+
         '<button id="dlSigned">הורדת PDF חתום</button>')+
@@ -5208,10 +5277,7 @@ async function sendReturnPack(){
     fileName+" — חתום, להחזרה",
     "הנה המסמך עם החתימה שלי: "+fileName+". פתחו אותו באתר החתימה כדי למזג את החתימות למסמך אחד.");
 }
-$("#exportPackBtn").addEventListener("click",()=>{
-  if(!fields.length){ toast("קודם מקמו לפחות שדה אחד — למשל «זיהוי חכם» למטה."); return; }
-  openSendCenter();
-});
+$("#exportPackBtn").addEventListener("click",openControlScreen);
 
 async function parsePackFile(file){
   const text=await file.text();
@@ -5319,16 +5385,14 @@ function saveTracked(){
   renderDeskSide();
 }
 function trackStatusText(st){
-  return st==="completed"?"הצד השני מילא וחתם ✓ ירוק"
-    :st==="opened"?"הצד השני פתח את הטופס — בטיפול"
-    :"נשלח לצד השני — ממתין שיפתח";
+  return st==="completed"?"מילא ✓"
+    :st==="opened"?"נפתח · בטיפול"
+    :"ממתין";
 }
 function updateTrackHome(){
   const sub=$("#trackHomeSub"); if(!sub) return;
   const r=trackedForms[0];
-  sub.textContent=r
-    ? (r.title+" · "+trackStatusText(r.status))
-    : "אחרי «שלח לצד השני» יופיע כאן המד: מי מילא ומי בטיפול";
+  sub.textContent=r ? (r.title+" · "+trackStatusText(r.status)) : "";
 }
 function apiUrl(path){ return API_BASE.replace(/\/+$/,"")+path; }
 async function apiJson(path,opts){
@@ -5344,8 +5408,8 @@ async function apiJson(path,opts){
 /* ---- the one button, server side ---- */
 async function sendViaServer(pack,sender,next){
   pendingFallback={pack:pack,sender:sender,next:next};
-  if(!API_BASE){ openTrackScreen({notice:"server-off"}); return; }
-  toast("שולח לצד השני…");
+  if(!API_BASE){ openLinkScreen({error:true}); return; }
+  linkBusy=true;
   try{
     const data=await apiJson("/api/forms",{method:"POST",
       headers:{"Content-Type":"application/json"},
@@ -5357,30 +5421,18 @@ async function sendViaServer(pack,sender,next){
     trackedForms=[rec].concat(trackedForms.filter(r=>r.id!==rec.id)).slice(0,20);
     saveTracked();
     pendingFallback=null;
-    toast("נשלח ✓ עכשיו מעבירים את הקישור האישי ל"+next+" בוואטסאפ");
-    if(isDesktop()&&document.body.classList.contains("hasDoc")){
-      /* one screen: stay on the document — the link, the WhatsApp
-         button and the who-filled list are all in the side panel */
-      renderDeskSide();
-      const lb=$("#deskLinkBox");
-      if(lb) lb.scrollIntoView({behavior:"smooth",block:"nearest"});
-      /* the same click that created the link opens the WhatsApp
-         share; if the browser blocks it, the link box above stays
-         with its own send button */
-      deskSendWhatsApp(rec);
-    }else openTrackScreen({id:rec.id,justSent:true});
+    openLinkScreen({rec:rec});
   }catch(e){
-    openTrackScreen({notice:"send-error",detail:e&&e.message?e.message:""});
-  }
+    openLinkScreen({error:true});
+  }finally{ linkBusy=false; }
 }
 async function fallbackSendFile(){
   const p=pendingFallback; if(!p) return;
   const res=await shareSigningFile(p.pack,
     fileName+"-למילוי-"+p.next+".html",
     fileName+" — למילוי הצד של "+p.next,
-    "שלום "+p.next+", מילאתי את הצד שלי ("+p.sender+") במסמך: "+fileName+
-    ". הצד שלי כבר מלא ונראה בקובץ. פתחו את הקובץ בטלפון ומלאו רק את השדות שלכם ("+p.next+
-    "). בסוף, אם נשאר עוד צד, לחצו «שלח לצד השני», ואם סיימתם — שלחו חזרה אליי.");
+    "שלום, טופס למילוי וחתימה: "+fileName+
+    ". פתחו את הקובץ בטלפון, מלאו את השדות שלכם ואשרו בסוף.");
   if(res==="downloaded") toast("הקובץ ירד ✓ שלחו אותו ל"+p.next+" בוואטסאפ או במייל (בלי מעקב).");
   else if(res==="shared") toast("נשלח ✓ "+p.next+" ימלא רק את הצד שלו.");
 }
@@ -5441,7 +5493,7 @@ function renderTrackScreen(rec,opts){
   opts=opts||{};
   let html='<div class="signTop"><button id="trackClose">→ חזרה</button>'+
     '<span class="who">📊 מעקב</span></div><div class="card">'+
-    '<h2>מי מילא ומי בטיפול?</h2>';
+    '<h2>מעקב</h2>';
   if(opts.notice) html+=noticeHtml(opts.notice,opts.detail);
   if(pendingFallback&&opts.notice)
     html+='<div class="trackBtns">'+
@@ -5450,9 +5502,7 @@ function renderTrackScreen(rec,opts){
       '<button id="trackFallbackDl">⬇ הורדת PDF</button></div>';
   if(!rec){
     if(!opts.notice)
-      html+='<div class="sub">עדיין לא נשלח טופס לצד שני מהמכשיר הזה. ממלאים את הצד שלכם, '+
-        'לוחצים «שלח לצד השני» — וכאן יופיע המד: הצד שלכם מלא בירוק, הצד השני בטיפול בכתום, '+
-        'וכשיסיים הכול יהפוך לירוק.</div>';
+      html+='<div class="sub">עדיין אין שליחות.</div>';
     if(!API_BASE&&!opts.notice) html+=noticeHtml("server-off");
   }else{
     const done=rec.status==="completed", opened=rec.status==="opened"||done;
@@ -5700,7 +5750,8 @@ async function completeRemoteForm(){
 }
 $("#downloadBtn").addEventListener("click",downloadCurrentPdf);
 $("#trackBtn").addEventListener("click",()=>openTrackScreen());
-$("#trackHomeBtn").addEventListener("click",()=>openTrackScreen());
+$("#trackHomeBtn").addEventListener("click",()=>{
+  if(pdfDoc&&fields.length) openControlScreen(); else openTrackScreen(); });
 initRemoteForm();
 
 
@@ -5741,7 +5792,7 @@ function renderSendCenter(){
     '<button class="modeTab'+(sendTab==="chain"?" active":"")+'" data-tab="chain">שרשרת<small>אחד מעביר לשני</small></button>'+
     '<button class="modeTab'+(sendTab==="bulk"?" active":"")+'" data-tab="bulk">זוגות<small>30–40 זוגות + מעקב</small></button>'+
     '</div>'+
-    '<button class="bigBtn primary" id="sendOtherBig" style="margin-top:0">📤 שלח לצד השני — קישור אישי + מעקב</button>'+
+    '<button class="bigBtn primary" id="sendOtherBig" style="margin-top:0">קישור חדש</button>'+
     '<div class="trackBtns" style="margin-top:8px">'+
     '<button id="trackBig">📊 מעקב — מי מילא ומי בטיפול</button>'+
     '<button id="downloadBig">⬇ הורדת PDF</button></div>'+
@@ -6047,76 +6098,17 @@ function renderDeskSide(){
   try{
     const fileEl=$("#deskFile");
     if(fileEl) fileEl.textContent=pdfDoc
-      ? (fileName+" · "+pdfDoc.numPages+" עמודים · "+fields.length+" שדות")
-      : "";
-    /* who filled — the signers of the open document */
-    const who=$("#deskWho");
-    if(who){
-      const names=fields.length?orderedSigners():[];
-      if(!names.length)
-        who.innerHTML='<div class="deskEmpty">עדיין אין שדות על המסמך. לחצו ✨ «הכול» בצד שמאל, או בחרו כלי וגררו ריבוע על המסמך.</div>';
-      else who.innerHTML=names.map(n=>{
-        const st=signerStatus(n);
-        const pill=(st.filled&&st.confirmed)?'<span class="st done">מילא ✓</span>'
-          :st.filled?'<span class="st wait">מילא · ממתין לאישור</span>'
-          :st.done?'<span class="st wait">באמצע · '+st.done+'/'+st.total+'</span>'
-          :'<span class="st">ממתין</span>';
-        const pct=st.total?Math.round(st.done/st.total*100):0;
-        return '<div class="deskWhoRow"><span class="dot" style="background:'+
-          signerColor(n)+'"></span><span class="nm">'+esc(n)+'</span>'+pill+'</div>'+
-          '<div class="deskProg"><div style="width:'+pct+'%"></div></div>';
-      }).join("");
-    }
-    /* fresh link for the open document: send it on WhatsApp from here */
+      ? (fileName+" · "+fields.length+" שדות") : "";
     const lb=$("#deskLinkBox");
     const rec=trackedForms.find(r=>r.title===fileName)||null;
-    const phoneFocused=document.activeElement&&document.activeElement.id==="deskPhone";
-    if(lb&&!phoneFocused){
+    if(lb){
       if(rec&&rec.link){
-        lb.innerHTML='<div class="deskLinkBox"><div class="lbTtl">הקישור האישי ל'+
-          esc(rec.next||"צד שני")+' מוכן ✓</div>'+
-          '<input id="deskLink" readonly value="'+esc(rec.link)+'" aria-label="הקישור האישי" />'+
-          '<input id="deskPhone" inputmode="tel" placeholder="מספר טלפון בוואטסאפ (לא חובה)" value="'+
-          esc(rec.toPhone||"")+'" aria-label="מספר טלפון בוואטסאפ" />'+
-          '<div class="lbRow"><button type="button" id="deskSendWa" class="primary">💬 שלח בוואטסאפ</button>'+
-          '<button type="button" id="deskCopyLink">העתק קישור</button></div></div>';
-        const phoneInp=$("#deskPhone");
-        phoneInp.addEventListener("input",()=>{
-          rec.toPhone=phoneInp.value.trim();
-          try{ localStorage.setItem(TRACK_KEY,JSON.stringify(trackedForms.slice(0,20))); }catch(e){}
-        });
-        $("#deskSendWa").addEventListener("click",()=>deskSendWhatsApp(rec));
-        $("#deskCopyLink").addEventListener("click",async()=>{
-          try{ await navigator.clipboard.writeText(rec.link); toast("הקישור הועתק ✓"); }
-          catch(e){ const i=$("#deskLink"); i.focus(); i.select();
-            toast("הקישור מסומן — העתיקו אותו ידנית."); }
-        });
+        lb.innerHTML='<div class="deskLinkBox">'+
+          '<input id="deskLink" readonly value="'+esc(rec.link)+'" aria-label="הקישור" />'+
+          '<div class="lbRow"><button type="button" id="deskCopyLink" class="primary">העתק קישור</button></div></div>';
+        $("#deskCopyLink").addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
       }else lb.innerHTML="";
     }
-    /* every send from this device + bulk pairs, newest first */
-    const sent=$("#deskSent");
-    if(sent){
-      let html="";
-      if(trackedForms.length)
-        html+=trackedForms.map(r=>
-          '<button type="button" class="deskSentBtn" data-desk-track="'+esc(r.id)+'">'+
-          '<span class="ttl">'+esc(r.title)+' · ל'+esc(r.next||"צד שני")+'</span>'+
-          deskStatusPill(r.status)+'</button>').join("");
-      if(bulkPairs.length){
-        const done=bulkPairs.filter(x=>x.status==="done").length;
-        html+='<div class="deskEmpty" style="margin-bottom:8px">זוגות: '+bulkPairs.length+
-          ' · '+done+' הושלמו</div>'+bulkPairs.map(pair=>
-          '<div class="deskWhoRow"><span class="nm">'+esc(pairLabel(pair))+'</span>'+
-          '<span class="st'+(pair.status==="done"?" done":"")+'">'+
-          esc(PAIR_STATUS[pair.status]||pair.status)+'</span></div>').join("");
-      }
-      if(!html)
-        html='<div class="deskEmpty">עדיין לא נשלח קישור מהמכשיר הזה. אחרי «שלח קישור בוואטסאפ» כל שליחה תופיע כאן עם הסטטוס שלה.</div>';
-      sent.innerHTML=html;
-      sent.querySelectorAll("[data-desk-track]").forEach(b=>
-        b.addEventListener("click",()=>openTrackScreen({id:b.dataset.deskTrack})));
-    }
-    /* keep the list live while the panel is on screen */
     const pending=trackedForms.some(r=>r.status!=="completed");
     if(isDesktop()&&pending&&!deskPollTimer){
       deskPollTimer=setInterval(()=>{
@@ -6146,11 +6138,9 @@ async function deskSendWhatsApp(rec){
     catch(e2){ toast("רשמו מספר טלפון למעלה, או העתיקו את הקישור."); }
   }
 }
-$("#deskWaBtn").addEventListener("click",saveAndSendOther);
-$("#deskFillBtn").addEventListener("click",()=>openFillSheet(currentSigner,
-  selectedId!=null&&getField(selectedId)&&getField(selectedId).signer===currentSigner?selectedId:null));
-$("#deskDlBtn").addEventListener("click",downloadCurrentPdf);
-$("#deskSendCenterBtn").addEventListener("click",()=>openSendCenter());
+$("#deskWaBtn").addEventListener("click",finishForm);
+$("#deskControlBtn").addEventListener("click",openControlScreen);
+$("#deskNewBtn").addEventListener("click",()=>$("#pdfInput").click());
 
 /* ================= sample form ================= */
 $("#sampleBtn").addEventListener("click",async()=>{
@@ -6238,12 +6228,10 @@ $("#sampleBtn").addEventListener("click",async()=>{
     else if(tab==="send"){
       if(typeof pdfDoc!=="undefined" && pdfDoc
          && typeof fields!=="undefined" && fields.length){
-        leaveHome(); openSendCenter();
-      }else{
-        goHome();
-        if(typeof toast==="function")
-          toast("קודם פתחו טופס ומקמו שדות — ואז אפשר לשלוח לחתימה.");
-      }
+        leaveHome(); openControlScreen();
+      }else if(typeof openTrackScreen==="function"){
+        openTrackScreen();
+      }else goHome();
       chrome();
     }
   });
