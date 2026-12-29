@@ -166,6 +166,7 @@
   @media (prefers-color-scheme:dark){ .miniType.active{color:#14213d} }
   .signerChip .num,.tag .num{background:#fff;border-radius:50%;width:19px;height:19px;flex:none;
     display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+  .tag .num{width:15px;height:15px;font-size:11px}
   #miniClose{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:800}
   @media (prefers-color-scheme:dark){ #miniClose{color:#14213d} }
   /* full editor sheet: on demand only, anchored to the very bottom
@@ -285,9 +286,10 @@
   .field.selected{z-index:4}
   /* field tag is symbols only: signer number + type icon. Tapping it
      cycles the field to the next signer. */
-  .field .tag{position:absolute;top:-13px;inset-inline-start:4px;color:#fff;z-index:6;
-    padding:1px 6px;border-radius:999px;display:flex;align-items:center;gap:3px;cursor:pointer}
-  .field .tag svg{width:13px;height:13px}
+  .field .tag{position:absolute;top:-11px;inset-inline-start:3px;color:#fff;z-index:6;
+    padding:0 5px;border-radius:999px;display:flex;align-items:center;gap:3px;cursor:pointer;
+    font-size:12px;line-height:1.5;opacity:.94}
+  .field .tag svg{width:11px;height:11px}
   .field .tag::before{content:"";position:absolute;inset:-11px;border-radius:999px}
   /* big ✕ + ⧉ ALWAYS visible on every field, side by side at the
      corner: ✕ removes in one tap, ⧉ duplicates — tap it and drag the
@@ -300,16 +302,20 @@
      hover or width condition may hide either of them. The duplicate
      is a filled blue disc with a white icon so it cannot be missed
      next to the white/red ✕. */
-  .fieldX,.fieldDup{position:absolute;top:-18px;width:36px;height:36px;min-height:36px;
+  /* compact discs hugging the corner so they stop covering the
+     printed labels above/left of the field; the invisible ::before
+     keeps the tap target finger-sized */
+  .fieldX,.fieldDup{position:absolute;top:-13px;width:27px;height:27px;min-height:27px;
     border-radius:50%;background:#fff;padding:0;z-index:9;display:inline-flex;
     align-items:center;justify-content:center;touch-action:none;
-    box-shadow:0 3px 10px rgba(23,35,59,.35)}
-  .fieldX{left:-18px;right:auto;color:var(--accent);border:2.5px solid var(--accent);
-    font-size:17px;font-weight:800}
-  .fieldDup{left:22px;right:auto;background:#2563eb;color:#fff;
-    border:2.5px solid #fff;cursor:grab}
+    box-shadow:0 2px 7px rgba(23,35,59,.32)}
+  .fieldX::before,.fieldDup::before{content:"";position:absolute;inset:-9px;border-radius:50%}
+  .fieldX{left:-13px;right:auto;color:var(--accent);border:2px solid var(--accent);
+    font-size:14px;font-weight:800}
+  .fieldDup{left:17px;right:auto;background:#2563eb;color:#fff;
+    border:2px solid #fff;cursor:grab}
   .fieldDup:active{cursor:grabbing;background:#1d4ed8}
-  .fieldDup svg{width:19px;height:19px;pointer-events:none}
+  .fieldDup svg{width:15px;height:15px;pointer-events:none}
   .field{z-index:2}
   .field.selected{z-index:6}
   .field .inner svg{display:block}
@@ -1351,7 +1357,7 @@ function setFieldKind(f,kind){
   f.sample="";
   if(p){ f.x=clamp(f.x,0,Math.max(0,p.wPt-f.w)); f.y=clamp(f.y,0,Math.max(0,p.hPt-f.h)); }
   autoFitFont(f);
-  unconfirm(f.signer);
+  clearConfirmed(f.signer);
   commitHistory();
   return true;
 }
@@ -1657,13 +1663,14 @@ function trimAgainstText(p,f){
     const ox=Math.min(f.x+f.w,it.x+it.w)-Math.max(f.x,it.x);
     if(ox<=4) continue;
     /* never sit on top of a printed label (שם הילד/ה, שם ההורה, ת״ז):
-       cut the side where the label is, even if the blank gets short */
+       cut the side where the label is, with a clear 10pt gap so the
+       frame and its tag never touch the printed words */
     if(it.x+it.w/2>=f.x+f.w/2){
-      const nw=it.x-6-f.x;
-      if(nw>=34) f.w=nw;
+      const nw=it.x-10-f.x;
+      if(nw>=30) f.w=nw;
     }else{
-      const nx=it.x+it.w+6;
-      if(f.x+f.w-nx>=34){ f.w-=nx-f.x; f.x=nx; }
+      const nx=it.x+it.w+10;
+      if(f.x+f.w-nx>=30){ f.w-=nx-f.x; f.x=nx; }
     }
   }
   return f;
@@ -1809,10 +1816,31 @@ function assignSigners(list){
       }
     }
   }
+  /* repeated identity units stacked down the page (שם ההורה/ת״ז/
+     תאריך/חתימה, then the same unit again): the unit a field sits
+     in decides its signer even if a signature line was missed —
+     everything from the second שם ההורה down is signer 2's.
+     Fields above the first unit (the child's details) stay with
+     signer 1, who fills them in. */
+  const nameUnitIndex=new Map();
+  if(count>=2&&nameBlocks.length>=2){
+    const units=nameBlocks.slice().sort((a,b)=>a.page-b.page||a.y-b.y);
+    const stackedUnits=units.some((u,i)=>i>0&&(u.page!==units[i-1].page||u.y-units[i-1].y>=40));
+    if(stackedUnits){
+      for(const c of list){
+        let b=0;
+        units.forEach((u,i)=>{
+          if(u.page<c.page||(u.page===c.page&&c.y>=u.y-12)) b=i;
+        });
+        nameUnitIndex.set(c,Math.min(b,count-1));
+      }
+    }
+  }
   for(const c of list){
     let idx=partyHint((c._near||"")+" "+c.label);
     if(idx==null) idx=sectionHint(c);
     if(idx==null&&rowIndex.has(c)) idx=rowIndex.get(c);
+    if(idx==null&&nameUnitIndex.has(c)) idx=nameUnitIndex.get(c);
     if(idx==null&&blockIndex.has(c)) idx=blockIndex.get(c);
     if(idx==null&&count>=2&&rowIndex.size>=2){
       /* side-by-side layout: a field belongs to the signature column
@@ -1831,16 +1859,25 @@ function assignSigners(list){
   return count;
 }
 function candidateField(type,p,x,y,w,h,label,rule,nearTxt){
+  if(type==="check"){ w=Math.max(w,32); h=Math.max(h,32); }
+  const format=type==="date"?"date":(rule&&rule.format?rule.format:"text");
+  /* digits must fit the frame they were given: a short ת״ז line gets
+     a smaller font, never clipped/overflowing digits */
+  let fontSize=clamp(Math.round(h*0.62),13,26);
+  if(format==="number"||format==="date"){
+    const chars=(rule&&rule.maxLength)||10;
+    fontSize=Math.max(11,Math.min(fontSize,Math.floor((w-8)/(chars*0.6))));
+  }
   const f={id:0,page:p.num,type:type,
     /* keep a small inset from the page edges so a field (and its
        ✕/⧉ buttons) is never cut off at the margin */
-    x:clamp(x,4,Math.max(4,p.wPt-w-4)),y:clamp(y,4,Math.max(4,p.hPt-h-4)),
+    x:clamp(x,8,Math.max(8,p.wPt-w-8)),y:clamp(y,4,Math.max(4,p.hPt-h-4)),
     w:Math.min(w,p.wPt),h:Math.min(h,p.hPt),
     label:(partyHint(nearTxt||label)===1&&type==="signature")?"חתימת צד שני":(label||TYPE_LABEL[type]),
     signer:currentSigner,value:null,_near:nearTxt||label||"",
-    format:type==="date"?"date":(rule&&rule.format?rule.format:"text"),
-    fontSize:clamp(Math.round(h*0.62),14,30),font:rule&&rule.format==="number"?"mono":"heebo",
-    align:rule&&rule.format==="number"?"center":"right",
+    format:format,
+    fontSize:fontSize,font:rule&&rule.format==="number"?"mono":"heebo",
+    align:(format==="number"||format==="date")?"center":"right",
     color:"#16337a",maxLength:rule&&rule.maxLength?rule.maxLength:0,sample:"",bold:false};
   return f;
 }
@@ -1848,6 +1885,10 @@ function overlaps(a,b){
   const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
   const oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
   if(ox<=0||oy<=0) return false;
+  /* rows on a dense form sit ~30pt apart, so a signature frame
+     reaching up from its line grazes the frame above it — that is
+     two real fields, not a duplicate. Only a deep overlap counts. */
+  if(oy<=0.42*Math.min(a.h,b.h)||ox<=0.35*Math.min(a.w,b.w)) return false;
   if(ox*oy>0.16*Math.min(a.w*a.h,b.w*b.h)) return true;
   const cx=a.x+a.w/2, cy=a.y+a.h/2;
   return cx>b.x&&cx<b.x+b.w&&cy>b.y&&cy<b.y+b.h;
@@ -1952,16 +1993,47 @@ async function detectFieldsInner(){
     /* snap onto the real printed line under the blank when there is
        one: underscore-position estimates drift and land on labels,
        the vector line is exact */
+    let snapped=false;
     if(f.type!=="check"){
-      let bestLn=null,bestOv=0;
+      let bestLn=null,bestScore=0;
       for(const ln of curLines){
-        if(Math.abs(ln.y-(f.y+f.h))>16) continue;
+        const dy=Math.abs(ln.y-(f.y+f.h));
+        if(dy>22) continue;
         const ov=Math.min(f.x+f.w,ln.x+ln.w)-Math.max(f.x,ln.x);
-        if(ov>0.35*Math.min(f.w,ln.w)&&ov>bestOv){ bestOv=ov; bestLn=ln; }
+        /* underscore-position estimates drift sideways and up/down;
+           the printed vector line is exact, so snap generously */
+        const score=ov-dy*2;
+        if(ov>0.25*Math.min(f.w,ln.w)&&score>bestScore){ bestScore=score; bestLn=ln; }
       }
-      if(bestLn){ f.x=bestLn.x; f.w=bestLn.w; f.y=bestLn.y+1-f.h; }
+      if(bestLn){ f.x=bestLn.x; f.w=bestLn.w; f.y=bestLn.y+1-f.h; snapped=true; }
+    }
+    /* a date is a small datum even on a long line: keep a compact
+       frame on the line, anchored to the label side (right in
+       Hebrew), never a huge box swallowing the neighbouring label */
+    if(f.type==="date"&&f.w>112){
+      if(docIsRtl()) f.x+=f.w-104;
+      f.w=104;
     }
     trimAgainstText(p,f);
+    /* a too-narrow frame from a drifted estimate grows into empty
+       space on the blank side only — never over a label, and never
+       off a real printed line it was snapped onto: on the line,
+       the line's own width is the right width */
+    if(f.type!=="check"&&!snapped){
+      const minW=f.type==="signature"?150:(f.type==="date"?92:
+        (f.format==="number"?98:110));
+      if(f.w<minW){
+        const rtl=docIsRtl(), cy=f.y+f.h/2;
+        let limit=rtl?18:p.wPt-18;
+        for(const it of (p.textItems||[])){
+          if(Math.abs((it.y+it.h/2)-cy)>15) continue;
+          if(rtl&&it.x+it.w<=f.x+4) limit=Math.max(limit,it.x+it.w+10);
+          if(!rtl&&it.x>=f.x+f.w-4) limit=Math.min(limit,it.x-10);
+        }
+        if(rtl){ const nx=Math.min(f.x,Math.max(limit,f.x+f.w-minW)); f.w+=f.x-nx; f.x=nx; }
+        else f.w=Math.max(f.w,Math.min(minW,limit-f.x));
+      }
+    }
     if(f.type!=="check"&&f.w<40) return;
     /* never a field on fixed print (privacy footer, letterhead):
        a wide text frame hugging the footer line is a separator */
@@ -1989,7 +2061,7 @@ async function detectFieldsInner(){
         if(Math.abs(o.y-ln.y)>=3) return false;
         const gap=Math.max(ln.x-(o.x+o.w),o.x-(ln.x+ln.w));
         if(gap>14) return false;
-        if(gap>5){
+        if(gap>2){
           const gx1=Math.min(o.x+o.w,ln.x+ln.w), gx2=Math.max(o.x,ln.x);
           const labelBetween=(p.textItems||[]).some(it=>{
             const t=it.str.trim();
@@ -2003,6 +2075,30 @@ async function detectFieldsInner(){
       if(m){ const x1=Math.min(m.x,ln.x),x2=Math.max(m.x+m.w,ln.x+ln.w); m.x=x1; m.w=x2-x1; }
       else merged.push({x:ln.x,y:ln.y,w:ln.w});
     }
+    /* one long rule with an inline label sitting on it
+       («תאריך ____ חתימה ____» printed as a single line, or two
+       segments merged across the label) is two blanks: split the
+       line at every rule label whose baseline sits on the line and
+       which is not at either end. A caption under the line
+       (baseline below it) never splits it. */
+    const splitLines=[];
+    for(const ln of merged){
+      const cuts=(p.textItems||[]).filter(it=>{
+        const t=it.str.trim();
+        if(!ruleForText(t)||isFixedText(t)) return false;
+        const base=it.y+it.h;
+        return base>ln.y-18&&base<ln.y+7&&
+          it.x>ln.x+34&&it.x+it.w<ln.x+ln.w-20;
+      }).sort((a,b)=>a.x-b.x);
+      if(!cuts.length){ splitLines.push(ln); continue; }
+      let start=ln.x;
+      for(const it of cuts){
+        if(it.x-8-start>=38) splitLines.push({x:start,y:ln.y,w:it.x-8-start});
+        start=it.x+it.w+8;
+      }
+      if(ln.x+ln.w-start>=38) splitLines.push({x:start,y:ln.y,w:ln.x+ln.w-start});
+    }
+    merged.length=0; merged.push(...splitLines);
     curLines=merged;
     /* checkbox squares: only a real empty box with its label beside
        it on the same row — never a piece of a logo or letterhead */
@@ -2026,7 +2122,9 @@ async function detectFieldsInner(){
       }
       if(!near) continue;
       const rule=ruleForText(near);
-      push(p,candidateField("check",p,b.x-2,b.y-2,Math.max(26,b.w+4),Math.max(26,b.h+4),
+      /* a real 32pt frame centred on the printed square — not a
+         tiny sliver at the edge of the row */
+      push(p,candidateField("check",p,b.x+b.w/2-16,b.y+b.h/2-16,32,32,
         near.replace(/[:：]\s*$/,"").slice(0,40),rule,near));
     }
     /* underscore / dotted blanks in the text itself — EVERY blank in
@@ -2056,7 +2154,7 @@ async function detectFieldsInner(){
           if(near&&isFixedText(near)) continue;
           const rule=near?ruleForText(near):null;
           const type=rule?rule.type:"text";
-          const fh=type==="signature"?40:25;
+          const fh=type==="signature"?36:24;
           const baseline=it.y+it.h;
           push(p,candidateField(type,p,fx-2,baseline+2-fh,Math.max(56,segW+4),fh,
             rule?rule.label:(near?near.replace(/[:：]\s*$/,"").slice(0,40):TYPE_LABEL[type]),rule,near));
@@ -2066,7 +2164,7 @@ async function detectFieldsInner(){
       if(/[☐□▢]/.test(str)){
         const near=textNear(p,it.x,it.y+it.h/2,260,22);
         if(near&&isFixedText(near)) continue;
-        push(p,candidateField("check",p,it.x-3,it.y-4,28,28,
+        push(p,candidateField("check",p,it.x-4,it.y-6,32,32,
           near?near.replace(/[☐□▢]/g,"").replace(/[:：]\s*$/,"").trim().slice(0,40)||"סימון V":"סימון V",
           null,near));
       }
@@ -2084,7 +2182,7 @@ async function detectFieldsInner(){
       if(ln.y>p.hPt-64&&!(rule&&(rule.type==="signature"||rule.type==="date"))) continue;
       if(ln.w>p.wPt*0.72&&!(rule&&rule.type==="signature")) continue;
       const type=rule?rule.type:"text";
-      const fh=type==="signature"?40:25;
+      const fh=type==="signature"?36:24;
       push(p,candidateField(type,p,ln.x,ln.y+1-fh,ln.w,fh,
         rule?rule.label:near.replace(/[:：]\s*$/,"").slice(0,40),rule,near));
     }
@@ -2116,23 +2214,71 @@ async function detectFieldsInner(){
         return rtlSide ? (c.x+c.w<=it.x+34) : (c.x>=it.x+it.w-34);
       });
       if(served) continue;
-      const fh=type==="signature"?40:(type==="check"?32:27);
-      let fw=type==="signature"?175:(type==="date"?132:(type==="check"?32:190));
-      const sides=rtlSide
-        ? [{x:it.x-fw-9},{x:it.x+it.w+9}]
-        : [{x:it.x+it.w+9},{x:it.x-fw-9}];
-      for(const sd of sides){
-        let x=sd.x,w=fw;
-        const y=it.y+it.h-fh+3;
-        if(x<22){ w-=22-x; x=22; }
-        if(x+w>p.wPt-18) w=p.wPt-18-x;
-        if(w<(type==="check"?24:70)||y<10||y+fh>p.hPt-14) continue;
+      const fh=type==="signature"?34:(type==="check"?32:24);
+      /* 1) a printed line on the blank side of this label (or right
+         under it) is the field, exactly: signature over its line,
+         date small on its line. This guarantees «חתימה» gets its
+         field even when the line loop labelled the line wrong. */
+      const base=it.y+it.h;
+      const ownLine=merged.find(ln=>{
+        if(Math.abs(ln.y-base)>=20&&!(ln.y>base-2&&ln.y<base+36)) return false;
+        const beside=rtlSide
+          ? (ln.x+ln.w<=it.x+18&&it.x-(ln.x+ln.w)<70)
+          : (ln.x>=it.x+it.w-18&&ln.x-(it.x+it.w)<70);
+        const under=ln.y>base-2&&ln.y<base+36&&
+          Math.min(ln.x+ln.w,it.x+it.w+30)-Math.max(ln.x,it.x-30)>24;
+        if(!beside&&!under) return false;
+        const lnRule=ruleForText(labelForLine(p,ln)||"");
+        return !lnRule||lnRule.type===type;
+      });
+      if(ownLine){
+        const fh2=type==="signature"?36:fh;
+        /* a field of the wrong type already sitting on this line
+           (date frame swallowing the signature line) becomes the
+           right type, resized onto the line */
+        const wrong=cands.find(c=>c.page===p.num&&c.type!==type&&
+          Math.abs((c.y+c.h)-(ownLine.y+1))<24&&
+          Math.min(c.x+c.w,ownLine.x+ownLine.w)-Math.max(c.x,ownLine.x)>0.5*ownLine.w);
+        if(wrong){
+          wrong.type=type; wrong.label=rule?rule.label:t.replace(/[:：]\s*$/,"");
+          wrong._near=t; wrong.format=type==="date"?"date":(rule&&rule.format?rule.format:"text");
+          wrong.x=ownLine.x; wrong.w=ownLine.w; wrong.h=fh2; wrong.y=ownLine.y+1-fh2;
+          if(type==="date"&&wrong.w>112){ if(rtlSide) wrong.x+=wrong.w-104; wrong.w=104; }
+          trimAgainstText(p,wrong);
+        }else{
+          push(p,candidateField(type,p,ownLine.x,ownLine.y+1-fh2,ownLine.w,fh2,
+            rule?rule.label:t.replace(/[:：]\s*$/,""),rule,t));
+        }
+        continue;
+      }
+      /* 2) empty space beside the label: size by datum kind (date
+         compact, signature wide), capped so the frame stops 10pt
+         before the neighbouring label on the same row — never
+         overlapping it, never a huge date box */
+      let fw=type==="signature"?165:(type==="date"?96:(type==="check"?32:
+        (rule&&rule.format==="number"?122:175)));
+      const sides=rtlSide?[-1,1]:[1,-1];
+      for(const dir of sides){
+        let limit=dir<0?18:p.wPt-18;
+        for(const o of (p.textItems||[])){
+          if(o===it) continue;
+          if(Math.abs((o.y+o.h/2)-(it.y+it.h/2))>13) continue;
+          if(dir<0&&o.x+o.w<=it.x-14) limit=Math.max(limit,o.x+o.w+10);
+          if(dir>0&&o.x>=it.x+it.w+14) limit=Math.min(limit,o.x-10);
+        }
+        let w=fw,x;
+        if(dir<0){ x=it.x-10-w; if(x<limit){ w-=limit-x; x=limit; } }
+        else{ x=it.x+it.w+10; if(x+w>limit) w=limit-x; }
+        const y=base-fh+2;
+        if(w<(type==="check"?24:56)||y<10||y+fh>p.hPt-14) continue;
         const rect={x:x,y:y,w:w,h:fh};
+        /* only same-row print blocks the blank; the row above
+           (שם/ת״ז over תאריך/חתימה) must not veto a signature */
         const busy=(p.textItems||[]).some(o=>{
           if(o===it) return false;
+          if(Math.abs((o.y+o.h/2)-(it.y+it.h/2))>13) return false;
           const ox=Math.min(rect.x+rect.w,o.x+o.w)-Math.max(rect.x,o.x);
-          const oy=Math.min(rect.y+rect.h,o.y+o.h)-Math.max(rect.y,o.y);
-          return ox>4&&oy>4;
+          return ox>4;
         });
         if(busy) continue;
         push(p,candidateField(type,p,x,y,w,fh,
@@ -3286,11 +3432,11 @@ function renderFillSheet(){
     else if(act==="signer") openFillSheet(arg);
     else if(act==="today"){
       f.value={text:formatDate(todayIso()),iso:todayIso()};
-      unconfirm(f.signer); commitHistory();
+      clearConfirmed(f.signer); commitHistory();
       renderFillSheet(); refreshSignerUI(); updateHint();
     }
     else if(act==="clear"){
-      f.value=null; unconfirm(f.signer); commitHistory();
+      f.value=null; clearConfirmed(f.signer); commitHistory();
       renderFillSheet(); refreshSignerUI(); updateHint();
     }
     else if(act==="upload"){ pendingSigField=f; $("#sigImgInput").click(); }
@@ -3330,7 +3476,7 @@ function renderFillSheet(){
         if(f.maxLength) v=v.slice(0,f.maxLength);
         f.value=v.trim()?{text:v}:null;
       }
-      unconfirm(f.signer);
+      clearConfirmed(f.signer);
       renderFields(); refreshSignerUI(); updateHint(); updateFillProgress();
     });
     inp.addEventListener("change",()=>commitHistory());
@@ -3341,7 +3487,7 @@ function renderFillSheet(){
   if(checkBtn) checkBtn.addEventListener("click",()=>{
     const on=!(f.value&&f.value.checked);
     f.value=on?{checked:true}:null;
-    unconfirm(f.signer); commitHistory();
+    clearConfirmed(f.signer); commitHistory();
     renderFillSheet(); refreshSignerUI(); updateHint();
   });
   if(f.type==="signature") initFillPad(f);
@@ -3414,7 +3560,7 @@ function initFillPad(f){
     out.width=w*dpr; out.height=h*dpr;
     out.getContext("2d").drawImage(c,x*dpr,y*dpr,w*dpr,h*dpr,0,0,w*dpr,h*dpr);
     f.value={dataUrl:out.toDataURL("image/png")};
-    unconfirm(f.signer); commitHistory();
+    clearConfirmed(f.signer); commitHistory();
     renderFields(); refreshSignerUI(); updateHint(); updateFillProgress();
   };
   c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
@@ -3928,10 +4074,10 @@ async function renderCard(){
     else if(act==="skip"){ if(isLast) renderSummary(); else { signIndex++; renderCard(); } }
     else if(act==="today"){
       f.value={text:formatDate(todayIso()),iso:todayIso()};
-      unconfirm(f.signer); commitHistory(); renderCard();
+      clearConfirmed(f.signer); commitHistory(); renderCard();
     }
     else if(act==="clear"){
-      f.value=null; unconfirm(f.signer); commitHistory(); renderCard();
+      f.value=null; clearConfirmed(f.signer); commitHistory(); renderCard();
     }
     else if(act==="upload"){ pendingSigField=f; $("#sigImgInput").click(); }
     else if(act==="ink"){ inkColor=inkColor==="#16337a"?"#111111":"#16337a"; renderCard(); }
@@ -3963,7 +4109,7 @@ async function renderCard(){
         if(f.maxLength) v=v.slice(0,f.maxLength);
         f.value=v.trim()?{text:v}:null;
       }
-      unconfirm(f.signer);
+      clearConfirmed(f.signer);
       updateStageCur(f);
     };
     inp.addEventListener("input",upd); upd();
@@ -3975,7 +4121,7 @@ async function renderCard(){
     $("#cardCheck").addEventListener("click",()=>{
       const on=!(f.value&&f.value.checked);
       f.value=on?{checked:true}:null;
-      unconfirm(f.signer);
+      clearConfirmed(f.signer);
       commitHistory();
       const btn=$("#cardCheck");
       btn.classList.toggle("on",on);
@@ -3990,7 +4136,7 @@ function formatDate(iso){
   const [y,m,d]=iso.split("-");
   return d+"/"+m+"/"+y;
 }
-function unconfirm(name){ confirmedSigners=confirmedSigners.filter(n=>n!==name); }
+function clearConfirmed(name){ confirmedSigners=confirmedSigners.filter(n=>n!==name); }
 function saveCard(f,require){
   ensureStyle(f);
   const before=JSON.stringify(f.value);
@@ -4015,7 +4161,7 @@ function saveCard(f,require){
     if(data) f.value={dataUrl:data};
     else if(require && !f.value){ toast("חתמו בתיבה, או דלגו ב־⋯"); return false; }
   }
-  if(JSON.stringify(f.value)!==before) unconfirm(f.signer);
+  if(JSON.stringify(f.value)!==before) clearConfirmed(f.signer);
   commitHistory();
   return true;
 }
@@ -4060,7 +4206,7 @@ function initPad(f){
     /* the signature lands live in its frame on the document stage,
        ready to drag/resize there */
     const data=padDataUrl();
-    if(data){ f.value={dataUrl:data}; unconfirm(f.signer); commitHistory(); updateStageCur(f); }
+    if(data){ f.value={dataUrl:data}; clearConfirmed(f.signer); commitHistory(); updateStageCur(f); }
   };
   c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
   function dot(p){ ctx.fillStyle=inkColor; ctx.beginPath(); ctx.arc(p.x,p.y,1.5,0,7); ctx.fill(); mark(p); }
@@ -4085,7 +4231,7 @@ $("#sigImgInput").addEventListener("change",e=>{
       c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
       c.getContext("2d").drawImage(im,0,0,c.width,c.height);
       pendingSigField.value={dataUrl:c.toDataURL("image/png")};
-      unconfirm(pendingSigField.signer);
+      clearConfirmed(pendingSigField.signer);
       commitHistory();
       if(fillOpen){ renderFields(); renderFillSheet(); refreshSignerUI(); updateHint(); }
       else renderCard();
@@ -4804,7 +4950,7 @@ $("#sampleBtn").addEventListener("click",async()=>{
 (function(){
   const $a = s=>document.querySelector(s);
   const tabBar=$a("#tabBar"), more=$a("#moreScreen");
-  let deferredPrompt=null;
+  let deferredInstall=null;
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches
     || window.navigator.standalone===true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
@@ -4892,10 +5038,10 @@ $("#sampleBtn").addEventListener("click",async()=>{
     else{ const ios=$a("#iosSteps"); if(ios) ios.style.display="none"; }
   }
   window.addEventListener("beforeinstallprompt",e=>{
-    e.preventDefault(); deferredPrompt=e; installUI();
+    e.preventDefault(); deferredInstall=e; installUI();
   });
   window.addEventListener("appinstalled",()=>{
-    deferredPrompt=null;
+    deferredInstall=null;
     document.querySelectorAll(".installBtn").forEach(b=>b.style.display="none");
     const st=$a("#installState");
     if(st) st.textContent="הותקן ✓ האייקון מחכה במסך הבית.";
@@ -4903,10 +5049,10 @@ $("#sampleBtn").addEventListener("click",async()=>{
   });
   document.querySelectorAll(".installBtn").forEach(b=>
     b.addEventListener("click",async()=>{
-      if(deferredPrompt){
-        deferredPrompt.prompt();
-        try{ await deferredPrompt.userChoice; }catch(err){}
-        deferredPrompt=null;
+      if(deferredInstall){
+        const showInstall=deferredInstall["prompt"].bind(deferredInstall); showInstall();
+        try{ await deferredInstall.userChoice; }catch(err){}
+        deferredInstall=null;
       }else{
         /* no native prompt (iOS, or not yet offered): show the steps */
         more.classList.add("on"); chrome();
