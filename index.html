@@ -957,6 +957,35 @@
     #toSignBtn{padding:8px 20px}
     .simpleCard{margin-top:3vh;padding:28px 18px}
   }
+  /* ============ QUICK ICONS NEXT TO THE MARKING ============
+     The choice icons appear at click time, right beside the field
+     (or beside the finger on an empty spot) — never a trip to the
+     bottom dock / side rail to change type, signer, duplicate or
+     delete. One row, finger-sized, anchored to the marking and
+     following it while the document pans. */
+  #quickBar{position:fixed;z-index:48;display:none;gap:2px;padding:5px;
+    background:#fff;border:1.5px solid #22c55e;border-radius:18px;
+    box-shadow:0 10px 28px rgba(20,60,35,.24);max-width:calc(100vw - 12px)}
+  #quickBar.on{display:flex;animation:quickPop .16s ease both}
+  @keyframes quickPop{from{opacity:0;transform:scale(.92) translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){#quickBar.on{animation:none}}
+  #quickBar button{flex-direction:column;gap:1px;min-width:46px;min-height:52px;
+    padding:4px 2px;border:none;background:transparent;border-radius:13px;
+    font-size:10.5px;font-weight:800;color:var(--ink);line-height:1.1}
+  #quickBar button svg{width:23px;height:23px}
+  #quickBar button:active{background:#e8f7ee}
+  #quickBar button.active{background:#14532d;color:#fff}
+  #quickBar button.qSmart{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff}
+  #quickBar button.qSmart .qGlyph{font-size:24px;line-height:23px;font-weight:800}
+  #quickBar button.qDel{color:#d92d20}
+  #quickBar .qNum{width:24px;height:24px;border-radius:50%;color:#fff;flex:none;
+    display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+  @media (max-width:400px){#quickBar button{min-width:42px}}
+  body.appHome #quickBar,body.fillMode #quickBar,
+  body.finalPreview #quickBar{display:none!important}
+  .linkBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .linkBtns .bigCopy{min-height:62px;font-size:18px}
+  .deskLinkBox .lbRow{grid-template-columns:1fr 1fr!important}
 </style>
 </head>
 <body>
@@ -968,7 +997,7 @@
     <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ו · סיום ← קישור</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ז · אייקונים ליד הסימון · קישור ישר למילוי</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1052,6 +1081,8 @@
   <button id="miniDel" title="מחיקת השדה" aria-label="מחיקת השדה">✕</button>
   <button id="miniClose" title="סיום" aria-label="סיום עריכת השדה">✓</button>
 </div>
+
+<div id="quickBar" role="toolbar" aria-label="אייקוני בחירה ליד הסימון"></div>
 
 <div id="propsBar">
   <div class="sheetHead">
@@ -1185,7 +1216,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — לשרת נשלח רק כששולחים קישור לצד השני</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ו · סיום ← קישור</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ז · אייקונים ליד הסימון · קישור ישר למילוי</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1840,6 +1871,7 @@ async function loadPdf(bytes, name, opts){
     ? docMeta.order.filter(n=>typeof n==="string").map(n=>n.slice(0,60)) : [];
   uid = fields.reduce((m,f)=>Math.max(m,f.id+1),1);
   selectedId = null; propsExpanded = false; pageImgCache = {}; zoom = 1;
+  quickPlace = null;
   smartCache = null; smartPromise = null; smartDismissed = false; rtlCache = null;
   plannedSigners = chainOrder.slice(); quizAnswers = {}; reviewMode = false;
   fillOpen=false; fillSigner=null; fillIndex=0; finalPreview=false; fillOrder=null;
@@ -1876,7 +1908,7 @@ async function loadPdf(bytes, name, opts){
     showQuiz();
     loadTextItems().then(()=>detectFields().catch(()=>{}));
   }else loadTextItems();
-  if(opts.goSign) openSignStart();
+  if(opts.goSign) openFillDirect();   /* link/file opened: straight to the first field */
   return true;
 }
 
@@ -2892,10 +2924,109 @@ function renderFields(){
 }
 function selectField(id){
   selectedId=id;
+  quickPlace=null;
   if(id==null) propsExpanded=false;
   renderFields();
   if(id!=null) ensureFieldVisible(getField(id));
 }
+/* ===== quick icons beside the marking, at click time =====
+   Selecting / placing a field pops one icon row right next to it:
+   type (חתימה/טקסט/תאריך/V), signer, duplicate, delete. Tapping an
+   empty spot pops the same row beside the finger with ◎ smart first,
+   so a field is born where the finger already is — the dock and the
+   bottom bar stay as backup, not as the route. */
+let quickPlace=null;   /* {page,x,y} in pt while choosing what to place */
+function hideQuickBar(){
+  quickPlace=null;
+  const b=$("#quickBar"); if(b) b.classList.remove("on");
+}
+function quickTypeBtns(activeType){
+  return ["signature","text","date","check"].map(ty=>
+    '<button type="button" data-qact="type" data-qtype="'+ty+'"'+
+    (ty===activeType?' class="active" aria-pressed="true"':'')+
+    ' title="'+typeLabel(ty)+'" aria-label="'+typeLabel(ty)+'">'+
+    TYPE_ICON[ty]+'<span>'+typeLabel(ty)+'</span></button>').join("");
+}
+function renderQuickBar(){
+  const bar=$("#quickBar"); if(!bar) return;
+  if(fillOpen||finalPreview||propsExpanded||fieldDragActive||
+     document.body.classList.contains("appHome")||
+     $("#signMode").classList.contains("on")||
+     $("#sendMode").classList.contains("on")||
+     $("#quiz").classList.contains("on")){ bar.classList.remove("on"); return; }
+  if(quickPlace){
+    bar.innerHTML=
+      '<button type="button" class="qSmart" data-qact="smart" title="סימון חכם ◎" aria-label="סימון חכם">'+
+      '<span class="qGlyph" aria-hidden="true">◎</span><span>חכם</span></button>'+
+      quickTypeBtns(null)+
+      '<button type="button" class="qDel" data-qact="close" title="סגירה" aria-label="סגירה">'+
+      '<span class="qGlyph" style="font-size:20px;line-height:23px" aria-hidden="true">✕</span><span>סגירה</span></button>';
+  }else{
+    const f=getField(selectedId);
+    if(!f){ bar.classList.remove("on"); return; }
+    bar.innerHTML=quickTypeBtns(f.type)+
+      '<button type="button" data-qact="signer" title="מעבר לחותם הבא: '+esc(f.signer)+
+      '" aria-label="שייך ל'+esc(f.signer)+' — הקשה מעבירה לחותם הבא">'+
+      '<span class="qNum" style="background:'+signerColor(f.signer)+'">'+signerNumber(f.signer)+'</span>'+
+      '<span>חותם '+signerNumber(f.signer)+'</span></button>'+
+      '<button type="button" data-qact="dup" title="שכפול" aria-label="שכפול השדה">'+
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'+
+      '<span>שכפול</span></button>'+
+      '<button type="button" class="qDel" data-qact="del" title="מחיקה" aria-label="מחיקת השדה">'+
+      '<span style="font-size:20px;line-height:23px" aria-hidden="true">✕</span><span>מחיקה</span></button>';
+  }
+  bar.classList.add("on");
+  positionQuickBar();
+  requestAnimationFrame(positionQuickBar);
+}
+function positionQuickBar(){
+  const bar=$("#quickBar");
+  if(!bar||!bar.classList.contains("on")) return;
+  let ax, atop, abottom;
+  if(quickPlace){
+    const p=pages[quickPlace.page-1]; if(!p){ hideQuickBar(); return; }
+    const r=p.wrap.getBoundingClientRect(), sc=pageScale(p);
+    ax=r.left+quickPlace.x*sc;
+    atop=abottom=r.top+quickPlace.y*sc;
+  }else{
+    const el=document.querySelector('.field[data-id="'+selectedId+'"]');
+    if(!el){ bar.classList.remove("on"); return; }
+    const r=el.getBoundingClientRect();
+    ax=r.left+r.width/2; atop=r.top-16; abottom=r.bottom+6;
+  }
+  const bw=bar.offsetWidth, bh=bar.offsetHeight, band=visibleBand();
+  const minX=Math.max(6,band.left+6), maxX=Math.max(minX,band.right-bw-6);
+  let y=atop-bh-8;
+  if(y<band.top+6) y=abottom+8;                 /* no room above: below the marking */
+  if(y+bh>band.bottom-6) y=Math.max(band.top+6,band.bottom-bh-6);
+  bar.style.left=clamp(ax-bw/2,minX,maxX)+"px";
+  bar.style.top=y+"px";
+}
+$("#quickBar").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const act=b.dataset.qact;
+  if(act==="close"){ hideQuickBar(); return; }
+  if(quickPlace){
+    const qp=quickPlace, p=pages[qp.page-1];
+    if(!p){ hideQuickBar(); return; }
+    if(act==="smart"){ quickPlace=null; placeSmart(p,{x:qp.x,y:qp.y},null); return; }
+    if(act==="type"){
+      const type=b.dataset.qtype, size=TYPE_SIZE[type];
+      quickPlace=null;
+      addField(makeField(type,p.num,qp.x-size.w/2,qp.y-size.h/2,size.w,size.h));
+      return;
+    }
+    return;
+  }
+  const f=getField(selectedId); if(!f) return;
+  if(act==="type") setFieldType(f,b.dataset.qtype);
+  else if(act==="signer") cycleSigner(f);
+  else if(act==="dup") duplicateField(f);
+  else if(act==="del") deleteField(f.id);
+});
+/* the row is anchored to the marking: follow it while panning */
+$("#workspace").addEventListener("scroll",positionQuickBar,{passive:true});
+window.addEventListener("resize",positionQuickBar);
 /* ===== the selected / current field lives at the centre =====
    Selecting a field, moving to the next/back field, placing,
    duplicating, resizing or nudging all pan the page so the field
@@ -3224,7 +3355,7 @@ function makeField(type,pageNum,x,y,w,h){
   return f;
 }
 function addField(f){
-  fields.push(f); selectedId=f.id; propsExpanded=false;
+  fields.push(f); selectedId=f.id; propsExpanded=false; quickPlace=null;
   commitHistory(); renderFields(); updateHint();
   ensureFieldVisible(f);
   return f;
@@ -3327,9 +3458,10 @@ function onFieldDupPointerDown(ev,f){
   if(!smartCache) detectFields().catch(()=>{});
   const c=makeCopy(f);
   fields.push(c);
-  selectedId=c.id; propsExpanded=false;
+  selectedId=c.id; propsExpanded=false; quickPlace=null;
   fieldDragActive=true;
   renderFields();
+  $("#quickBar").classList.remove("on");
   const el2=document.querySelector('.field[data-id="'+c.id+'"]');
   const startX=ev.clientX, startY=ev.clientY;
   const orig={x:f.x,y:f.y};
@@ -3393,12 +3525,19 @@ function onPagePointerDown(ev){
     const sx=ev.clientX, sy=ev.clientY, t0=Date.now();
     const up=e=>{
       window.removeEventListener("pointerup",up);
-      if(Math.hypot(e.clientX-sx,e.clientY-sy)<10&&Date.now()-t0<500) selectField(null);
+      if(Math.hypot(e.clientX-sx,e.clientY-sy)<10&&Date.now()-t0<500){
+        /* tap on an empty spot: the choice icons pop up beside the
+           finger — ◎ smart or a type, and the field is born there */
+        selectedId=null; propsExpanded=false;
+        quickPlace={page:p.num,x:start.x,y:start.y};
+        renderFields();
+      }
     };
     window.addEventListener("pointerup",up);
     return;
   }
   if(ev.pointerType==="mouse") ev.preventDefault();
+  $("#quickBar").classList.remove("on");
   const type=activeTool;
   let rectEl=null, cur=start, lastE=null;
   function draw(){
@@ -3495,7 +3634,10 @@ function onFieldPointerDown(ev,f,el){
   function move(e){
     lastE=e;
     const dx=(e.clientX-startX+panX)/s, dy=(e.clientY-startY+panY)/s;
-    if(Math.abs(dx)+Math.abs(dy)>1.5) moved=true;
+    if(Math.abs(dx)+Math.abs(dy)>1.5&&!moved){
+      moved=true;
+      $("#quickBar").classList.remove("on");   /* finger busy dragging */
+    }
     hideGuides();
     if(isHandle){
       f.w=clamp(orig.w+dx,24,p.wPt-f.x);
@@ -3576,6 +3718,7 @@ function setVal(el,v){ if(document.activeElement!==el) el.value=v; }
 function updateProps(){
   const f=getField(selectedId), bar=$("#propsBar"), mini=$("#miniBar");
   document.body.classList.toggle("hasSelection",!!f);
+  renderQuickBar();   /* icons beside the marking, immediately */
   if(fillOpen){ bar.classList.remove("on"); mini.classList.remove("on"); return; }
   if(!f){ bar.classList.remove("on"); mini.classList.remove("on"); propsExpanded=false; return; }
   ensureStyle(f);
@@ -4218,6 +4361,15 @@ function finishForm(){
   sendViaServer(packObject({meta:meta}),filledSide,next);
 }
 function saveAndSendOther(){ finishForm(); }
+/* one tap from the link screen straight into WhatsApp (no generic
+   share sheet in between): wa.me opens WhatsApp with the message
+   ready, the sender only picks who. The message is the link
+   itself, straight to filling — no instructions to read. */
+function shareLink(rec){
+  const text="שלום, טופס למילוי וחתימה: "+rec.title+
+    ". הקישור ישר למילוי: "+rec.link;
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+}
 function copyLinkText(link,btn){
   const done=()=>{ if(btn){ const t=btn.textContent; btn.textContent="הועתק ✓";
     setTimeout(()=>{ btn.textContent=t; },1600); } toast("הקישור הועתק ✓"); };
@@ -4244,7 +4396,9 @@ function openLinkScreen(state){
   else if(rec)
     body='<h2>הקישור מוכן ✓</h2>'+
       '<input id="linkInput" class="linkInput" readonly value="'+esc(rec.link)+'" aria-label="הקישור" />'+
-      '<button id="linkCopy" class="primary bigCopy">העתק קישור</button>';
+      '<div class="linkBtns">'+
+      '<button id="linkShare" class="primary bigCopy">שלח בוואטסאפ</button>'+
+      '<button id="linkCopy" class="bigCopy">העתק קישור</button></div>';
   $("#signInner").innerHTML=
     '<div class="signTop"><button id="linkBack">→ עריכה</button>'+
     '<span class="who">'+esc(fileName)+'</span></div>'+
@@ -4257,7 +4411,16 @@ function openLinkScreen(state){
   $("#linkNew").addEventListener("click",()=>$("#pdfInput").click());
   $("#linkControl").addEventListener("click",openControlScreen);
   const cp=$("#linkCopy");
-  if(cp) cp.addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
+  if(cp){
+    cp.addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
+    /* the link is already on the clipboard when the screen lands:
+       סיום -> paste in WhatsApp, zero extra taps */
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(rec.link)
+        .then(()=>{ cp.textContent="הועתק ✓"; }).catch(()=>{});
+  }
+  const sh=$("#linkShare");
+  if(sh) sh.addEventListener("click",()=>shareLink(rec));
   const rt=$("#linkRetry");
   if(rt) rt.addEventListener("click",()=>{
     const p=pendingFallback;
@@ -4276,6 +4439,7 @@ $("#miniFill").addEventListener("click",()=>{
 /* tools / signer / zoom */
 function setTool(tool){
   activeTool=tool;
+  hideQuickBar();
   document.querySelectorAll(".tool[data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool===tool));
   document.body.classList.toggle("placing",tool!=="select");
   const pill=$("#placePill");
@@ -4405,6 +4569,7 @@ document.addEventListener("keydown",e=>{
   if((e.key==="Delete"||e.key==="Backspace") && selectedId!=null && !$("#signMode").classList.contains("on")){
     deleteField(selectedId);
   }
+  if(e.key==="Escape"&&quickPlace) hideQuickBar();
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); undo(); }
 });
 
@@ -4444,6 +4609,18 @@ $("#renameSignerBtn").addEventListener("click",()=>{
 
 /* ================= sign mode (cards) ================= */
 $("#toSignBtn").addEventListener("click",finishForm);
+/* a link (or signing file) opens STRAIGHT into filling: first
+   unfilled field, no start screen, no choice, no words. Only the
+   signer's own side when the link names one. The simple start
+   screen below remains as the intentional back/escape route. */
+function openFillDirect(){
+  const remaining=orderedSigners()
+    .filter(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
+  if(!remaining.length){ openSignStart(); return; }
+  const next=(docMeta&&typeof docMeta.nextSigner==="string")?docMeta.nextSigner:"";
+  $("#signMode").classList.add("on");
+  startCards(next&&remaining.includes(next)?next:remaining);
+}
 /* opening a link/file to fill: one button. The rest is in שליטה. */
 function openSignStart(){
   $("#signInner").classList.remove("fillInner");
@@ -4861,7 +5038,14 @@ async function renderCard(){
       updateStageCur(f);
     };
     inp.addEventListener("input",upd); upd();
-    inp.addEventListener("change",()=>commitHistory());
+    inp.addEventListener("change",()=>{
+      commitHistory();
+      /* date picked = done: advance without another tap */
+      if((f.type==="date"||f.format==="date")&&inp.value)
+        setTimeout(()=>{
+          if(signQueue[signIndex]===f){ const nx=$("#cardNext"); if(nx) nx.click(); }
+        },220);
+    });
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter") $("#cardNext").click(); });
     if(f.type==="text"&&f.format!=="date") setTimeout(()=>inp.focus({preventScroll:true}),80);
   }
@@ -4875,6 +5059,12 @@ async function renderCard(){
       btn.classList.toggle("on",on);
       btn.innerHTML='<span class="box">'+(on?"✓":"")+'</span><span>'+(on?"סומן ✓":"סמן V")+'</span>';
       updateStageCur(f);
+      /* one tap on V = done: move on by itself, finger stays put */
+      if(on) setTimeout(()=>{
+        if(signQueue[signIndex]===f&&f.value&&f.value.checked){
+          const nx=$("#cardNext"); if(nx) nx.click();
+        }
+      },280);
     });
   }
   if(f.type==="signature") initPad(f);
@@ -5224,7 +5414,7 @@ function buildStandaloneHtml(pack){
   const th=q("#trackHomeBtn"); if(th) th.hidden=true;
   q("#modal").className=""; q("#toast").className=""; q("#toast").textContent="";
   const fa=q("#finalApproval"); if(fa){ fa.className=""; q("#finalPages").innerHTML=""; }
-  q("#propsBar").className=""; q("#miniBar").className="";
+  q("#propsBar").className=""; q("#miniBar").className=""; q("#quickBar").className=""; q("#quickBar").innerHTML="";
   const fsh=q("#fillSheet"); if(fsh){ fsh.className=""; q("#fillSheetInner").innerHTML=""; }
   const fpb2=q("#finalPreviewBtn"); if(fpb2){ fpb2.textContent="👁 איך ייראה סופי"; fpb2.setAttribute("aria-pressed","false"); }
   q("#fileInfo").textContent=""; q("#hint").textContent="";
@@ -5339,7 +5529,7 @@ async function importPackObject(pack){
   if(!pdfDoc && pack.meta && pack.meta.pairId) upsertPairFromPack(pack);
   const ok=await loadPdf(b64ToBytes(pack.pdfBase64), pack.name||"מסמך",
     {fields:pack.fields||[], confirmed:pack.confirmed||[], meta:pack.meta||null, goSign:true});
-  if(ok) toast("המסמך נטען. בחרו מי חותם ומתחילים.");
+  if(ok) toast("ישר למילוי ✓");
 }
 async function importPackage(file){
   try{
@@ -5566,9 +5756,8 @@ function renderTrackScreen(rec,opts){
   });
   $("#trackWa").addEventListener("click",async()=>{
     rec.toPhone=phoneInp.value.trim(); saveTracked();
-    const text="שלום"+(rec.next?" "+rec.next:"")+", מילאתי את הצד שלי במסמך: "+rec.title+
-      ". זה הקישור האישי שלך למילוי הצד שלך: "+rec.link+
-      " — פותחים בטלפון, ממלאים רק את השדות שלך, ובסוף מאשרים. תודה!";
+    const text="שלום"+(rec.next?" "+rec.next:"")+", טופס למילוי וחתימה: "+rec.title+
+      ". הקישור ישר למילוי: "+rec.link;
     const phone=waPhone(rec.toPhone);
     if(phone){ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank"); return; }
     try{
@@ -5693,7 +5882,7 @@ async function initRemoteForm(){
       const from=pack.meta&&pack.meta.fromSigner;
       toast(data.status==="completed"
         ?"הטופס הזה כבר הושלם ✓ ירוק 🟢"
-        :"הטופס נטען ✓"+(from?" הצד של "+from+" כבר מלא —":"")+" עכשיו התור שלך למלא רק את השדות שלך.");
+        :"מלאו את השדות שלכם ✓");
     }
   }catch(e){
     remoteFormId=null;
@@ -6105,8 +6294,10 @@ function renderDeskSide(){
       if(rec&&rec.link){
         lb.innerHTML='<div class="deskLinkBox">'+
           '<input id="deskLink" readonly value="'+esc(rec.link)+'" aria-label="הקישור" />'+
-          '<div class="lbRow"><button type="button" id="deskCopyLink" class="primary">העתק קישור</button></div></div>';
+          '<div class="lbRow"><button type="button" id="deskShareLink" class="primary">שלח בוואטסאפ</button>'+
+          '<button type="button" id="deskCopyLink">העתק קישור</button></div></div>';
         $("#deskCopyLink").addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
+        $("#deskShareLink").addEventListener("click",()=>shareLink(rec));
       }else lb.innerHTML="";
     }
     const pending=trackedForms.some(r=>r.status!=="completed");
@@ -6124,9 +6315,8 @@ function renderDeskSide(){
   }catch(e){ /* panel is an overlay on the editor; never break editing */ }
 }
 async function deskSendWhatsApp(rec){
-  const text="שלום"+(rec.next?" "+rec.next:"")+", מילאתי את הצד שלי במסמך: "+rec.title+
-    ". זה הקישור האישי שלך למילוי הצד שלך: "+rec.link+
-    " — פותחים בטלפון, ממלאים רק את השדות שלך, ובסוף מאשרים. תודה!";
+  const text="שלום"+(rec.next?" "+rec.next:"")+", טופס למילוי וחתימה: "+rec.title+
+    ". הקישור ישר למילוי: "+rec.link;
   const phone=waPhone(rec.toPhone);
   if(phone){ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank"); return; }
   try{
