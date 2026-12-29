@@ -588,6 +588,45 @@
   .pairBtns button{min-height:56px;border-radius:13px;font-size:15px;padding:7px 8px}
   .pairBtns .waBtn{grid-column:span 1;min-height:48px;font-size:14px;color:var(--muted)}
   .pairDel{color:var(--accent);min-height:48px}
+  /* ---- tracking: one meter, my side full (green), other side
+     in progress (orange) -> opened -> completed (green) ---- */
+  .noticeOrange{background:#fff7e6;border:2px solid #f59e0b;color:#7c4a03;border-radius:16px;
+    padding:14px 16px;font-weight:700;font-size:15.5px;line-height:1.6;margin:12px 0}
+  .trackMeter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
+  .trackSide{border-radius:16px;padding:14px 10px;text-align:center;font-weight:800;line-height:1.4}
+  .trackSide .who3{display:block;font-size:13.5px;font-weight:700;opacity:.85}
+  .trackSide .st3{display:block;font-size:19px}
+  .trackSide.done{background:#dcfce7;border:2px solid #22c55e;color:#14532d}
+  .trackSide.wait{background:#fff7e6;border:2px solid #f59e0b;color:#92400e}
+  .trackBar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#fde68a;margin:4px 0 12px}
+  .trackBar>div{height:100%;transition:width .4s}
+  .trackBar .halfA{width:50%;background:#22c55e}
+  .trackBar .halfB{width:0;background:#f59e0b}
+  .trackBar.opened .halfB{width:25%}
+  .trackBar.completed .halfB{width:50%;background:#22c55e}
+  .trackMsg{font-size:18px;font-weight:800;text-align:center;margin:6px 0 2px;line-height:1.45}
+  .trackMsg.green{color:#15803d}
+  .trackSteps{display:flex;flex-direction:column;gap:7px;margin:12px 0}
+  .trackStep{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:13px;padding:10px 13px;font-size:15.5px;font-weight:700;color:var(--muted)}
+  .trackStep .dot3{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;
+    justify-content:center;background:#fff;border:2px solid var(--line);font-size:15px}
+  .trackStep.on{color:var(--ink)}
+  .trackStep.on .dot3{background:#22c55e;border-color:#22c55e;color:#fff}
+  .trackStep.now{border-color:#f59e0b;color:#92400e;background:#fff7e6}
+  .trackStep.now .dot3{border-color:#f59e0b;color:#d97706}
+  .linkRow{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+  .linkRow input{flex:1;min-width:180px;min-height:54px;font-size:15px;direction:ltr;text-align:left}
+  .linkRow button{min-height:54px;border-radius:13px;font-size:15.5px;padding:8px 16px}
+  .trackBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .trackBtns button{min-height:58px;border-radius:14px;font-size:16px;padding:8px 10px}
+  .trackList{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .trackList button{justify-content:flex-start;min-height:54px;border-radius:14px;text-align:start;flex-wrap:wrap}
+  .trackList .st{margin-inline-start:auto;font-size:13px;font-weight:800;border-radius:999px;
+    padding:3px 11px;background:#fff7e6;color:#92400e}
+  .trackList .st.done{background:#dcfce7;color:#14532d}
+  #downloadBtn,#trackBtn{font-weight:800}
+  @media (max-width:640px){ .trackBtns{grid-template-columns:1fr} .linkRow button{flex:1} }
   .bulkBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
   .bulkBar .cnt{font-weight:800;font-size:16px;flex:1}
   .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -810,7 +849,7 @@
     <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ב · השדה תמיד במרכז</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ג · שלח לצד השני + מעקב</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחתימה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
@@ -822,7 +861,9 @@
     <button id="renameSignerBtn" class="signerChip" title="שינוי שם החותם הנבחר" data-i18n="rename">שם…</button>
     <button id="fillMineBtn" class="signerChip" title="מילוי השדות של הצד שלי בתוך המסמך — רואים מיד איך זה ייראה, ואפשר לגרור לדיוק על השורה" data-i18n="fillMine">✍️ מלא את הצד שלי</button>
     <button id="finalPreviewBtn" class="signerChip" title="תצוגה סופית: רק הנתונים שמולאו, בלי מסגרות" aria-pressed="false" data-i18n="finalPreview">👁 איך ייראה סופי</button>
-    <button id="saveSendBtn" class="signerChip" title="שמירת הצד שלי ושליחת קובץ לצד השני בוואטסאפ או במייל" data-i18n="saveSendOther">שמור ושלח לצד השני 📤</button>
+    <button id="saveSendBtn" class="signerChip" title="שולח קישור אישי לצד השני — הצד שלי מלא, ואפשר לעקוב אם פתח ומילא" data-i18n="saveSendOther">שלח לצד השני 📤</button>
+    <button id="downloadBtn" class="signerChip" title="הורדת PDF — חתום אם מולא, מקורי אם עדיין לא">⬇ הורדה</button>
+    <button id="trackBtn" class="signerChip" title="מעקב: מי מילא, מי בטיפול, מי פתח">📊 מעקב</button>
   </div>
   <div class="bar" id="hintRow"><span class="hint" id="hint"></span></div>
 </header>
@@ -982,6 +1023,11 @@
     <span class="aTxt"><span data-i18n="resumeDoc">המשך במסמך</span><small id="resumeName"></small></span>
     <span class="chev" aria-hidden="true">‹</span>
   </button>
+  <button type="button" id="trackHomeBtn" class="actionCard whiteCard">
+    <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+    <span class="aTxt">📊 מעקב שליחות<small id="trackHomeSub">אחרי «שלח לצד השני» יופיע כאן המד: מי מילא ומי בטיפול</small></span>
+    <span class="chev" aria-hidden="true">‹</span>
+  </button>
   <div class="drop" id="drop">
     <button type="button" class="actionCard primaryCard" id="pickPdfBtn">
       <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -1003,9 +1049,9 @@
   <div class="homeBadges">
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeFree">חינם לגמרי</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
-    <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">הקובץ מעובד במכשיר ולא נשלח לשרת</span></span>
+    <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — לשרת נשלח רק כששולחים קישור לצד השני</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ב · השדה תמיד במרכז</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ג · שלח לצד השני + מעקב</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1038,7 +1084,7 @@
   <div class="steps">
     <div class="step"><div class="n">1</div><h3 data-i18n="step1t">מעלים קובץ</h3><p data-i18n="step1d">חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.</p></div>
     <div class="step"><div class="n">2</div><h3 data-i18n="step2t">מסמנים שדות</h3><p data-i18n="step2d">שאלון קצר (כמה חותמים?) ואז הזיהוי החכם מסמן הכול ומשייך לכל חותם את שלו — מסירים מיותר ב־✕. או הקשה אחת על מקום במסמך, והסוג והגודל נקבעים לבד.</p></div>
-    <div class="step"><div class="n">3</div><h3 data-i18n="step3t">ממלאים ושולחים לצד השני</h3><p data-i18n="step3d">ממלאים את הצד שלכם בתוך המסמך וגוררים לדיוק על השורה. אז «שמור ושלח לצד השני» בוואטסאפ או במייל — הצד שלכם כבר מלא ונראה לו, והוא ממלא רק את שלו.</p></div>
+    <div class="step"><div class="n">3</div><h3 data-i18n="step3t">ממלאים ושולחים לצד השני</h3><p data-i18n="step3d">ממלאים את הצד שלכם בתוך המסמך וגוררים לדיוק על השורה. אז לוחצים כפתור אחד «שלח לצד השני» ומעבירים לו קישור אישי בוואטסאפ — הצד שלכם כבר מלא ונראה לו, הוא ממלא רק את שלו, ואתם עוקבים במד: מלא / בטיפול / ירוק.</p></div>
     <div class="step"><div class="n">4</div><h3 data-i18n="step4t">מקבלים PDF חתום</h3><p data-i18n="step4d">רואים מי חתם ומי נשאר. כשכל הצדדים סיימו — מורידים או שולחים PDF סופי אחד, חתום ומוכן.</p></div>
   </div>
   <h2 class="secTitle" data-i18n="modesTitle">שלוש דרכי שליחה — בוחרים מה שמתאים</h2>
@@ -1053,7 +1099,7 @@
     <div class="use"><h3 data-i18n="use2t">עורכי דין ומשרדים</h3><p data-i18n="use2d">שליחת מסמכים לחתימת לקוחות בלי הדפסה, בלי סריקה ובלי תוכנה בתשלום.</p></div>
     <div class="use"><h3 data-i18n="use3t">טפסים ועסקים</h3><p data-i18n="use3d">טפסי הצטרפות, אישורים והצהרות — הלקוח ממלא מהטלפון תוך דקה.</p></div>
   </div>
-  <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. הקובץ לא עולה לשום שרת — כל העיבוד קורה במכשיר שלכם.</p>
+  <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. המילוי קורה במכשיר שלכם; רק כששולחים קישור אישי לצד השני הטופס נשמר בשרת, כדי שהוא יפתח אותו וכדי שתוכלו לעקוב אם מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
   <p class="privacy">גרסה 29.12.2026 · 📱 אפליקציה: מסך בית, ניווט תחתון והתקנה למסך הבית</p>
  </div>
@@ -1109,6 +1155,12 @@
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script>
 "use strict";
+/* ===== כתובת השרת (קישור אישי + מעקב) — מקום אחד בלבד =====
+   כששרת pdf-sign-server יעלה (Vercel), ממלאים כאן את הכתובת שלו,
+   למשל: const API_BASE = "https://pdf-sign-server.vercel.app";
+   בלי קו נטוי בסוף. ריק = השרת עדיין לא חובר: «שלח לצד השני»
+   יציג הודעה ברורה ויציע שליחת קובץ כמו עד היום, בלי מעקב. */
+const API_BASE = "";
 const PDFJS_BASE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/";
 if(window.pdfjsLib)
   pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "build/pdf.worker.min.js";
@@ -1129,19 +1181,19 @@ const I18N={
 he:{dir:"rtl",brand:"חתימת PDF חינם",brandSub:"חוזים וטפסים — מהטלפון, בלי הרשמה",
 heroTitle:"מעלים חוזה או טופס PDF, מסמנים איפה חותמים — ושולחים לחתימה מהטלפון.",
 heroLead:"עונים על שתי שאלות קצרות, והזיהוי החכם מסמן לבד את כל מקומות המילוי ומשייך כל שדה לחותם הנכון. או מקישים על מקום במסמך — והמערכת מבינה לבד מה צריך שם. ממלאים את הצד שלכם בתוך המסמך, רואים מיד איך זה ייראה בטופס הסופי, וגוררים כל נתון בדיוק על השורה שלו. כשמסיימים — שומרים ושולחים לצד השני, והוא ממלא רק את שלו. כשכולם חתמו יוצא PDF סופי אחד.",
-badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה",badgePrivate:"הקובץ מעובד במכשיר ולא נשלח לשרת",
+badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה",badgePrivate:"בלי הרשמה — לשרת נשלח רק כששולחים קישור לצד השני",
 dropTitle:"גררו לכאן קובץ PDF",dropSub:"או בחרו קובץ מהמכשיר. קיבלתם קובץ לחתימה? פתחו אותו כאן ותיכנסו ישר למסך החתימה.",
 appHello:"מה חותמים היום?",appHelloSub:"טופס חדש או קובץ שקיבלתם לחתימה — הכול מהטלפון, בלי הרשמה.",newFormSub:"בחירת PDF מהמכשיר",installApp:"התקנה למסך הבית",tabHome:"בית",tabNew:"טופס חדש",tabSend:"שליחה",tabMore:"עוד",resumeDoc:"המשך במסמך",moreTitle:"עוד",pickPdf:"בחירת PDF",pickPack:"פתיחת קובץ שקיבלתי לחתימה",sample:"נסו עם טופס לדוגמה",
 howTitle:"איך זה עובד",step1t:"מעלים קובץ",step1d:"חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.",
 step2t:"מסמנים שדות",step2d:"שאלון קצר (כמה חותמים?) ואז הזיהוי החכם מסמן הכול ומשייך לכל חותם את שלו — מסירים מיותר ב־✕. או הקשה אחת על מקום במסמך, והסוג והגודל נקבעים לבד.",
-step3t:"ממלאים ושולחים לצד השני",step3d:"ממלאים את הצד שלכם בתוך המסמך וגוררים לדיוק על השורה. אז «שמור ושלח לצד השני» בוואטסאפ או במייל — הצד שלכם כבר מלא ונראה לו, והוא ממלא רק את שלו.",
+step3t:"ממלאים ושולחים לצד השני",step3d:"ממלאים את הצד שלכם בתוך המסמך וגוררים לדיוק על השורה. אז לוחצים כפתור אחד «שלח לצד השני» ומעבירים לו קישור אישי בוואטסאפ — הצד שלכם כבר מלא ונראה לו, הוא ממלא רק את שלו, ואתם עוקבים במד: מלא / בטיפול / ירוק.",
 step4t:"מקבלים PDF חתום",step4d:"רואים מי חתם ומי נשאר. כשכל הצדדים סיימו — מורידים או שולחים PDF סופי אחד, חתום ומוכן.",
 useTitle:"למי זה מתאים",use1t:"חוזים והסכמים",use1d:"שכירות, עבודה, שירותים ומכירה — שני צדדים או יותר, כל אחד חותם באזור שלו.",
 use2t:"עורכי דין ומשרדים",use2d:"שליחת מסמכים לחתימת לקוחות בלי הדפסה, בלי סריקה ובלי תוכנה בתשלום.",
 use3t:"טפסים ועסקים",use3d:"טפסי הצטרפות, אישורים והצהרות — הלקוח ממלא מהטלפון תוך דקה.",
-privacy:"עובד מכל טלפון או מחשב עם דפדפן. הקובץ לא עולה לשום שרת — כל העיבוד קורה במכשיר שלכם.",
+privacy:"עובד מכל טלפון או מחשב עם דפדפן. המילוי קורה במכשיר שלכם; רק כששולחים קישור אישי לצד השני הטופס נשמר בשרת, כדי שהוא יפתח אותו וכדי שתוכלו לעקוב אם מילא.",
 footer:"שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב",
-sendToSigner:"שליחה לחתימה",toSign:"לחתימה ←",placingFor:"ממקם עבור:",addSigner:"＋ חותם",rename:"שם…",fillMine:"✍️ מלא את הצד שלי",finalPreview:"👁 איך ייראה סופי",saveSendOther:"שמור ושלח לצד השני 📤",
+sendToSigner:"שליחה לחתימה",toSign:"לחתימה ←",placingFor:"ממקם עבור:",addSigner:"＋ חותם",rename:"שם…",fillMine:"✍️ מלא את הצד שלי",finalPreview:"👁 איך ייראה סופי",saveSendOther:"שלח לצד השני 📤",
 type_signature:"חתימה",type_text:"טקסט",type_date:"תאריך",type_check:"סימון V",smart:"זיהוי חכם",
 duplicate:"שכפול",delete:"מחיקה",done:"✓ סיום",doneCheck:"סיום ✓",collapse:"סגירה ▾",
 nudgeLabel:"הזזה מדויקת בלי גרירה:",sizeLabel:"גודל המסגרת:",styleSummary:"עיצוב, פורמט וגודל כתב",
@@ -1152,7 +1204,7 @@ hintTail:"«✍️ מלא את הצד שלי» — המילוי מתחת לטו�
 en:{dir:"ltr",brand:"Free PDF Signing",brandSub:"Contracts & forms — from your phone, no sign-up",
 heroTitle:"Upload a contract or PDF form, mark where to sign — and send it for signing from your phone.",
 heroLead:"Smart detection finds the fill-in spots by itself, or mark an area with your finger. Fill your own side inside the document, see exactly how it will look in the final form, and drag each entry precisely onto its line. When you finish, save and send it to the other side — they fill only theirs. When everyone has signed, you get one final PDF.",
-badgeFree:"Completely free",badgeNoSignup:"No sign-up",badgePrivate:"Your file is processed on your device, never sent to a server",
+badgeFree:"Completely free",badgeNoSignup:"No sign-up",badgePrivate:"No sign-up — sent to the server only when you share a link",
 dropTitle:"Drop a PDF file here",dropSub:"Or choose a file from your device. Received a file to sign? Open it here and go straight to the signing screen.",
 appHello:"What are we signing today?",appHelloSub:"A new form or a file you received to sign — all from your phone, no sign-up.",newFormSub:"Choose a PDF from your device",installApp:"Install to home screen",tabHome:"Home",tabNew:"New form",tabSend:"Send",tabMore:"More",resumeDoc:"Continue document",moreTitle:"More",pickPdf:"Choose PDF",pickPack:"Open a file I received to sign",sample:"Try a sample form",
 howTitle:"How it works",step1t:"Upload a file",step1d:"A contract, a form or any PDF — from phone or computer, no account and no password.",
@@ -1162,7 +1214,7 @@ step4t:"Get the signed PDF",step4d:"See who signed and who is left. When all par
 useTitle:"Who it is for",use1t:"Contracts & agreements",use1d:"Rent, work, services and sales — two parties or more, each signing in their own area.",
 use2t:"Lawyers & offices",use2d:"Send documents for client signing with no printing, no scanning and no paid software.",
 use3t:"Forms & businesses",use3d:"Joining forms, approvals and declarations — the client fills them from their phone in a minute.",
-privacy:"Works on any phone or computer with a browser. Your file never goes to a server — everything happens on your device.",
+privacy:"Works on any phone or computer with a browser. Filling happens on your device; only when you send a personal link to the other side is the form stored on the server so they can open it and you can track it.",
 footer:"Free service for signing contracts and PDF forms · No sign-up · Phone or computer",
 sendToSigner:"Send to signer",toSign:"Sign →",placingFor:"Placing for:",addSigner:"＋ Signer",rename:"Name…",fillMine:"✍️ Fill my side",finalPreview:"👁 Final look",saveSendOther:"Save & send to other side 📤",
 type_signature:"Signature",type_text:"Text",type_date:"Date",type_check:"Check ✓",smart:"Smart detect",
@@ -1175,7 +1227,7 @@ hintTail:"Tap a field to edit, drag a selected field to move it, ⧉ beside the 
 ar:{dir:"rtl",brand:"توقيع PDF مجانًا",brandSub:"عقود ونماذج — من الهاتف، بدون تسجيل",
 heroTitle:"ارفع عقدًا أو نموذج PDF، حدّد أين يوقّع كل طرف — وأرسله للتوقيع من هاتفك.",
 heroLead:"الاكتشاف الذكي يجد أماكن التعبئة بنفسه، أو حدّد منطقة بإصبعك. كل موقّع يحصل على حقوله فقط، يعبّئها واحدًا تلو الآخر ويوافق باسمه — وعندما يوقّع الجميع تحصل على PDF نهائي واحد.",
-badgeFree:"مجاني تمامًا",badgeNoSignup:"بدون تسجيل",badgePrivate:"يُعالج الملف على جهازك ولا يُرسل إلى أي خادم",
+badgeFree:"مجاني تمامًا",badgeNoSignup:"بدون تسجيل",badgePrivate:"بدون تسجيل — يُرسل إلى الخادم فقط عند مشاركة رابط",
 dropTitle:"اسحب ملف PDF إلى هنا",dropSub:"أو اختر ملفًا من جهازك. وصلك ملف للتوقيع؟ افتحه هنا وادخل مباشرة إلى شاشة التوقيع.",
 appHello:"ماذا نوقّع اليوم؟",appHelloSub:"نموذج جديد أو ملف وصلك للتوقيع — كل شيء من الهاتف، بدون تسجيل.",newFormSub:"اختيار PDF من الجهاز",installApp:"التثبيت على الشاشة الرئيسية",tabHome:"الرئيسية",tabNew:"نموذج جديد",tabSend:"إرسال",tabMore:"المزيد",resumeDoc:"متابعة المستند",moreTitle:"المزيد",pickPdf:"اختيار PDF",pickPack:"فتح ملف وصلني للتوقيع",sample:"جرّب نموذجًا تجريبيًا",
 howTitle:"كيف يعمل",step1t:"رفع الملف",step1d:"عقد أو نموذج أو أي PDF — من الهاتف أو الحاسوب، بدون حساب وبدون كلمة مرور.",
@@ -1185,7 +1237,7 @@ step4t:"استلام PDF موقّع",step4d:"ترى من وقّع ومن تبق�
 useTitle:"لمن يناسب",use1t:"العقود والاتفاقيات",use1d:"إيجار وعمل وخدمات وبيع — طرفان أو أكثر، كل واحد يوقّع في منطقته.",
 use2t:"المحامون والمكاتب",use2d:"إرسال المستندات لتوقيع العملاء بدون طباعة وبدون مسح وبدون برامج مدفوعة.",
 use3t:"النماذج والأعمال",use3d:"نماذج انضمام وموافقات وإقرارات — العميل يعبّئها من هاتفه خلال دقيقة.",
-privacy:"يعمل على أي هاتف أو حاسوب فيه متصفح. الملف لا يذهب إلى أي خادم — كل المعالجة تتم على جهازك.",
+privacy:"يعمل على أي هاتف أو حاسوب فيه متصفح. التعبئة تتم على جهازك؛ فقط عند إرسال رابط شخصي للطرف الثاني يُحفظ النموذج على الخادم ليفتحه ولتتابع إن عبّأه.",
 footer:"خدمة مجانية لتوقيع العقود ونماذج PDF · بدون تسجيل · من الهاتف أو الحاسوب",
 sendToSigner:"إرسال إلى الموقّع",toSign:"للتوقيع ←",placingFor:"أضع من أجل:",addSigner:"＋ موقّع",rename:"الاسم…",fillMine:"✍️ عبّئ جانبي",finalPreview:"👁 الشكل النهائي",saveSendOther:"حفظ وإرسال إلى الطرف الثاني 📤",
 type_signature:"توقيع",type_text:"نص",type_date:"تاريخ",type_check:"علامة ✓",smart:"اكتشاف ذكي",
@@ -1198,7 +1250,7 @@ hintTail:"انقر على حقل لتحريره، واسحب الحقل المح
 ru:{dir:"ltr",brand:"Бесплатная подпись PDF",brandSub:"Договоры и формы — с телефона, без регистрации",
 heroTitle:"Загрузите договор или PDF-форму, отметьте, где подписывать, — и отправьте на подпись с телефона.",
 heroLead:"Умное распознавание само находит места для заполнения, или отметьте область пальцем. Каждый подписант получает только свои поля, заполняет их по одному и подтверждает от своего имени — когда все подписали, вы получаете один итоговый PDF.",
-badgeFree:"Полностью бесплатно",badgeNoSignup:"Без регистрации",badgePrivate:"Файл обрабатывается на вашем устройстве и не отправляется на сервер",
+badgeFree:"Полностью бесплатно",badgeNoSignup:"Без регистрации",badgePrivate:"Без регистрации — на сервер только при отправке ссылки",
 dropTitle:"Перетащите сюда PDF-файл",dropSub:"Или выберите файл на устройстве. Получили файл на подпись? Откройте его здесь — и сразу на экран подписания.",
 appHello:"Что подписываем сегодня?",appHelloSub:"Новая форма или полученный на подпись файл — всё с телефона, без регистрации.",newFormSub:"Выбрать PDF на устройстве",installApp:"Установить на главный экран",tabHome:"Главная",tabNew:"Новая форма",tabSend:"Отправка",tabMore:"Ещё",resumeDoc:"Продолжить документ",moreTitle:"Ещё",pickPdf:"Выбрать PDF",pickPack:"Открыть файл, полученный на подпись",sample:"Попробовать образец формы",
 howTitle:"Как это работает",step1t:"Загрузите файл",step1d:"Договор, форма или любой PDF — с телефона или компьютера, без аккаунта и пароля.",
@@ -1208,7 +1260,7 @@ step4t:"Получите подписанный PDF",step4d:"Видно, кто 
 useTitle:"Кому подходит",use1t:"Договоры и соглашения",use1d:"Аренда, работа, услуги и продажа — две стороны и больше, каждая подписывает в своей области.",
 use2t:"Юристы и офисы",use2d:"Отправка документов клиентам на подпись без печати, сканирования и платного софта.",
 use3t:"Формы и бизнес",use3d:"Анкеты, согласия и заявления — клиент заполняет с телефона за минуту.",
-privacy:"Работает на любом телефоне или компьютере с браузером. Файл не уходит на сервер — всё происходит на вашем устройстве.",
+privacy:"Работает на любом телефоне или компьютере с браузером. Заполнение происходит на вашем устройстве; только при отправке личной ссылки второй стороне форма сохраняется на сервере, чтобы её открыли и вы могли отслеживать.",
 footer:"Бесплатный сервис подписания договоров и PDF-форм · Без регистрации · Телефон или компьютер",
 sendToSigner:"Отправить подписанту",toSign:"Подписать →",placingFor:"Ставлю для:",addSigner:"＋ Подписант",rename:"Имя…",fillMine:"✍️ Заполнить мою сторону",finalPreview:"👁 Итоговый вид",saveSendOther:"Сохранить и отправить второй стороне 📤",
 type_signature:"Подпись",type_text:"Текст",type_date:"Дата",type_check:"Флажок ✓",smart:"Умный поиск",
@@ -3701,7 +3753,7 @@ function renderFillSheet(){
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature") menuItems.push(["upload","העלאת תמונת חתימה"]);
   menuItems.push(["zoom",fillWide?"🔍 קרוב לשדה":"🔍 עמוד מלא"]);
-  menuItems.push(["send","שמור ושלח לצד השני 📤"+(others.length?" ("+esc(others[0])+")":"")]);
+  menuItems.push(["send","שלח לצד השני 📤"+(others.length?" ("+esc(others[0])+")":"")]);
   menuItems.push(["backup","שמור קובץ גיבוי"]);
   sheet.classList.add("on");
   document.body.classList.add("fillMode");
@@ -3721,7 +3773,7 @@ function renderFillSheet(){
       'aria-label="תצוגה סופית — בלי מסגרות, בדיוק כמו ב־PDF הסופי">'+
       (finalPreview?"✎ עריכה":"👁 סופי")+'</button>'+
     '<button id="fillNext" class="primary nextBtn">'+
-      (allDone&&others.length?"שמור ושלח לצד השני 📤":fillIndex<q.length-1&&!allDone?"הבא ←":"סיום ✓")+'</button>'+
+      (allDone&&others.length?"שלח לצד השני 📤":fillIndex<q.length-1&&!allDone?"הבא ←":"סיום ✓")+'</button>'+
     '</div>';
   renderFields();
   ensureFieldVisible(f);
@@ -3760,7 +3812,15 @@ function renderFillSheet(){
     if(qq.every(x=>x.value)){
       const rest=orderedSigners().filter(n=>n!==fillSigner&&!(signerStatus(n).filled&&signerStatus(n).confirmed));
       if(rest.length) saveAndSendOther();
-      else showFinalApproval("סיום ✓",()=>closeFillSheet());
+      else showFinalApproval("סיום ✓",()=>{
+        closeFillSheet();
+        if(remoteFormId&&fields.every(f=>f.value)){
+          orderedSigners().forEach(n=>{ if(signerStatus(n).filled&&!confirmedSigners.includes(n)) confirmedSigners.push(n); });
+          refreshSignerUI(); updateHint();
+          completeRemoteForm();
+          openSignStart();
+        }
+      });
       return;
     }
     if(fillIndex<qq.length-1) fillIndex++;
@@ -3813,7 +3873,7 @@ function updateFillProgress(){
   if(bar) bar.style.width=(q.length?done/q.length*100:0)+"%";
   if(next&&q.length){
     const rest=orderedSigners().filter(n=>n!==fillSigner&&!(signerStatus(n).filled&&signerStatus(n).confirmed));
-    next.textContent=done===q.length?(rest.length?"שמור ושלח לצד השני 📤":"סיום ✓")
+    next.textContent=done===q.length?(rest.length?"שלח לצד השני 📤":"סיום ✓")
       :fillIndex<q.length-1?"הבא ←":"סיום ✓";
   }
 }
@@ -3951,12 +4011,12 @@ function toggleFinalPreview(force){
   if(finalPreview) requestAnimationFrame(scrollPageTop);
   else ensureFieldVisible(getField(selectedId));
 }
-/* save my filled side and hand the file to the other side: no server,
-   so no personal link — one self-contained file, shared in one tap
-   via WhatsApp / mail, with my side already filled and visible */
+/* ONE button — send to the other side: my side is filled and saved,
+   a personal link goes to the other side, and the tracking meter
+   shows mine full / theirs in progress until it turns green */
 function saveAndSendOther(){
   if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר למלא ולשלוח."); return; }
-  showFinalApproval("שמור ושלח לצד השני 📤",()=>doSaveAndSendOther());
+  showFinalApproval("שלח לצד השני 📤",()=>doSaveAndSendOther());
 }
 async function doSaveAndSendOther(){
   if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר למלא ולשלוח."); return; }
@@ -3965,7 +4025,10 @@ async function doSaveAndSendOther(){
     const done=orderedSigners().find(n=>signerStatus(n).done>0);
     sender=done||orderedSigners()[0]||sender;
   }
-  if(allSignersDone()){ toast("כולם כבר חתמו ואישרו ✓ שולחים PDF סופי חתום."); shareSignedPdf(true); return; }
+  if(allSignersDone()){
+    if(remoteFormId&&remoteCompleteState!=="done"){ completeRemoteForm(); openSignStart(); return; }
+    toast("כולם כבר חתמו ואישרו ✓ שולחים PDF סופי חתום."); shareSignedPdf(true); return;
+  }
   const others=orderedSigners().filter(n=>n!==sender&&!(signerStatus(n).filled&&signerStatus(n).confirmed));
   if(!others.length){
     toast("בטופס יש כרגע רק צד אחד ("+sender+"). הוסיפו חותם שני עם «＋ חותם» ומקמו את השדות שלו, ואז אפשר לשלוח אליו.");
@@ -3976,18 +4039,11 @@ async function doSaveAndSendOther(){
   if(mine.filled&&!confirmedSigners.includes(sender)) confirmedSigners.push(sender);
   commitHistory(); refreshSignerUI(); renderFields(); updateHint();
   if(fillOpen) updateFillProgress();
-  const meta=Object.assign({},docMeta||{},{mode:"chain",order:orderedSigners(),
+  const meta=Object.assign({},docMeta||{},{mode:"link",order:orderedSigners(),
     fromSigner:sender,nextSigner:next,filledBy:confirmedSigners.slice()});
-  const res=await shareSigningFile(packObject({meta:meta}),
-    fileName+"-למילוי-"+next+".html",
-    fileName+" — למילוי הצד של "+next,
-    "שלום "+next+", מילאתי את הצד שלי ("+sender+") במסמך: "+fileName+
-    ". הצד שלי כבר מלא ונראה בקובץ. פתחו את הקובץ בטלפון ומלאו רק את השדות שלכם ("+next+
-    "). בסוף, אם נשאר עוד צד, לחצו «שמור ושלח לצד השני», ואם סיימתם — שלחו חזרה אליי.");
-  if(res==="downloaded")
-    toast("נשמר כקובץ עם הצד שלך מלא ✓ (בלי שרת אין קישור אישי) — שלחו אותו ל"+next+" בוואטסאפ או במייל.");
-  else if(res==="shared")
-    toast("נשלח ✓ "+next+" יפתח, יראה את הצד שלך מלא, וימלא רק את שלו.");
+  /* one button: personal link + tracking via the server when it is
+     connected; a clear notice + the old file route when it is not */
+  await sendViaServer(packObject({meta:meta}),sender,next);
 }
 $("#fillMineBtn").addEventListener("click",()=>openFillSheet(currentSigner,
   selectedId!=null&&getField(selectedId)&&getField(selectedId).signer===currentSigner?selectedId:null));
@@ -4209,6 +4265,7 @@ function openSignStart(){
       : '<button id="sendSigner" class="primary">שליחה לחותם'+(remaining.length?' הבא: '+esc(remaining[0]):'')+' בוואטסאפ / שיתוף</button>'+
         '<button id="shareSigned">שליחת PDF חתום (גם אם לא כולם סיימו)</button>'+
         '<button id="dlSigned">הורדת PDF חתום</button>')+
+    remoteBannerHtml()+
     '<button id="openSendCenter">מרכז שליחה: שני חותמים · שרשרת · זוגות</button>'+
     '<button id="exportPack2">הורדת קובץ הכנה (.json) — גיבוי</button>'+
     '</div></div>';
@@ -4217,7 +4274,9 @@ function openSignStart(){
   document.querySelectorAll("[data-signer]").forEach(b=>b.addEventListener("click",()=>{
     startCards(b.dataset.signer==="__all__"?null:b.dataset.signer);
   }));
-  $("#sendSigner").addEventListener("click",()=>sendChainNext());
+  $("#sendSigner").addEventListener("click",()=>{ if(allSignersDone()) sendChainNext(); else saveAndSendOther(); });
+  wireRemoteRetry();
+  if(ready&&remoteFormId&&remoteCompleteState==="") completeRemoteForm();
   const fms=$("#fillMineFromSign");
   if(fms) fms.addEventListener("click",()=>{ closeSign(); openFillSheet(nextSide||currentSigner); });
   const vdb=$("#viewDocBtn");
@@ -4744,10 +4803,11 @@ function renderSummary(){
     (ready
       ? '<button id="shareSigned" class="primary">שליחת PDF סופי חתום בוואטסאפ / שיתוף</button>'+
         '<button id="dlSigned">הורדת PDF סופי חתום</button>'
-      : '<button id="sendSigner" class="primary">שמור ושלח לצד הבא'+(remaining.length?': '+esc(remaining[0]):'')+' בוואטסאפ / מייל (קובץ)</button>'+
+      : '<button id="sendSigner" class="primary">שלח לצד השני'+(remaining.length?': '+esc(remaining[0]):'')+' 📤</button>'+
         '<button id="returnPack">החזרת הקובץ למי ששלח לי (למיזוג החתימות)</button>'+
         '<button id="shareSigned">שליחת PDF חתום (גם אם לא כולם סיימו)</button>'+
         '<button id="dlSigned">הורדת PDF חתום</button>')+
+    remoteBannerHtml()+
     '<button id="backPrepare">✋ חזרה למסמך — גרירה ודיוק על השורה</button>'+
     '</div></div>';
   $("#signMode").scrollTop=0;
@@ -4755,7 +4815,9 @@ function renderSummary(){
   $("#shareSigned").addEventListener("click",()=>shareSignedPdf());
   $("#dlSigned").addEventListener("click",downloadSignedPdf);
   const sendNext=$("#sendSigner");
-  if(sendNext) sendNext.addEventListener("click",()=>sendChainNext());
+  if(sendNext) sendNext.addEventListener("click",()=>saveAndSendOther());
+  wireRemoteRetry();
+  if(ready&&remoteFormId&&remoteCompleteState==="") completeRemoteForm();
   const retBtn=$("#returnPack");
   if(retBtn) retBtn.addEventListener("click",sendReturnPack);
   $("#backPrepare").addEventListener("click",closeSign);
@@ -4922,6 +4984,7 @@ function buildStandaloneHtml(pack){
   q("#empty").removeAttribute("style");
   const ms=q("#moreScreen"); if(ms) ms.className="";
   const rb=q("#resumeBtn"); if(rb) rb.hidden=true;
+  const th=q("#trackHomeBtn"); if(th) th.hidden=true;
   q("#modal").className=""; q("#toast").className=""; q("#toast").textContent="";
   const fa=q("#finalApproval"); if(fa){ fa.className=""; q("#finalPages").innerHTML=""; }
   q("#propsBar").className=""; q("#miniBar").className="";
@@ -4968,7 +5031,7 @@ async function sendChainNext(){
   await shareSigningFile(packObject({meta:meta}), fileName+"-לחתימה.html",
     fileName+" — לחתימה",
     "שלום"+(next?" "+next:"")+", מצורף מסמך לחתימה: "+fileName+
-    ". הצד של "+sender+" כבר מלא ונראה בקובץ. פתחו את הקובץ בטלפון ומלאו רק את השדות שלכם. בסוף, אם נשאר עוד צד, לחצו «שמור ושלח לצד השני».");
+    ". הצד של "+sender+" כבר מלא ונראה בקובץ. פתחו את הקובץ בטלפון ומלאו רק את השדות שלכם. בסוף, אם נשאר עוד צד, לחצו «שלח לצד השני».");
 }
 /* parallel: the signer returns this file and the organizer merges it */
 async function sendReturnPack(){
@@ -5056,6 +5119,412 @@ async function importPackage(file){
 async function importStandalone(file){ return importPackage(file); }
 
 
+
+/* ================= personal link + tracking (server) =================
+   One button sends the form to the other side: POST /api/forms with
+   the pack -> a personal link to pass on WhatsApp, ownerToken+id kept
+   on this device, and a tracking meter (my side full/green, other
+   side in progress/orange -> opened -> completed/green, then download
+   the signed PDF or send it to an email). Opening ?form=<id> loads
+   the pack from the server (which marks it opened); finishing and
+   approving sends POST /complete. API_BASE (top of this script) is
+   the only server address; while it is empty every step says so
+   clearly and offers the old file route instead of faking a link. */
+let remoteFormId=null;          /* set when this page was opened via ?form=<id> */
+let remoteCompleteState="";     /* "" | sending | done | error */
+let trackedForms=[];            /* [{id,ownerToken,link,title,sender,next,status,toPhone,toEmail,createdAt}] */
+let currentTrackId=null;
+let pendingFallback=null;       /* {pack,sender,next} for the file route */
+let trackPollTimer=null;
+const TRACK_KEY="vrk-pdf-tracked-forms";
+function loadTracked(){
+  try{
+    const raw=localStorage.getItem(TRACK_KEY);
+    const arr=raw?JSON.parse(raw):[];
+    trackedForms=Array.isArray(arr)?arr.filter(r=>r&&r.id&&r.ownerToken).slice(0,20):[];
+  }catch(e){ trackedForms=[]; }
+  return trackedForms;
+}
+function saveTracked(){
+  try{ localStorage.setItem(TRACK_KEY,JSON.stringify(trackedForms.slice(0,20))); }catch(e){}
+  updateTrackHome();
+}
+function trackStatusText(st){
+  return st==="completed"?"הצד השני מילא וחתם ✓ ירוק"
+    :st==="opened"?"הצד השני פתח את הטופס — בטיפול"
+    :"נשלח לצד השני — ממתין שיפתח";
+}
+function updateTrackHome(){
+  const sub=$("#trackHomeSub"); if(!sub) return;
+  const r=trackedForms[0];
+  sub.textContent=r
+    ? (r.title+" · "+trackStatusText(r.status))
+    : "אחרי «שלח לצד השני» יופיע כאן המד: מי מילא ומי בטיפול";
+}
+function apiUrl(path){ return API_BASE.replace(/\/+$/,"")+path; }
+async function apiJson(path,opts){
+  const res=await fetch(apiUrl(path),opts||{});
+  let data=null;
+  try{ data=await res.json(); }catch(e){}
+  if(!res.ok){
+    const err=new Error((data&&(data.message||data.error))||("HTTP "+res.status));
+    err.status=res.status; err.data=data; throw err;
+  }
+  return data;
+}
+/* ---- the one button, server side ---- */
+async function sendViaServer(pack,sender,next){
+  pendingFallback={pack:pack,sender:sender,next:next};
+  if(!API_BASE){ openTrackScreen({notice:"server-off"}); return; }
+  toast("שולח לצד השני…");
+  try{
+    const data=await apiJson("/api/forms",{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({pack:pack,title:fileName,senderName:sender})});
+    if(!data||!data.id||!data.ownerToken) throw new Error("bad_response");
+    const rec={id:data.id,ownerToken:data.ownerToken,link:data.link||"",
+      title:fileName,sender:sender,next:next,status:data.status||"sent",
+      toPhone:"",toEmail:"",createdAt:Date.now()};
+    trackedForms=[rec].concat(trackedForms.filter(r=>r.id!==rec.id)).slice(0,20);
+    saveTracked();
+    pendingFallback=null;
+    toast("נשלח ✓ עכשיו מעבירים את הקישור האישי ל"+next+" בוואטסאפ");
+    openTrackScreen({id:rec.id,justSent:true});
+  }catch(e){
+    openTrackScreen({notice:"send-error",detail:e&&e.message?e.message:""});
+  }
+}
+async function fallbackSendFile(){
+  const p=pendingFallback; if(!p) return;
+  const res=await shareSigningFile(p.pack,
+    fileName+"-למילוי-"+p.next+".html",
+    fileName+" — למילוי הצד של "+p.next,
+    "שלום "+p.next+", מילאתי את הצד שלי ("+p.sender+") במסמך: "+fileName+
+    ". הצד שלי כבר מלא ונראה בקובץ. פתחו את הקובץ בטלפון ומלאו רק את השדות שלכם ("+p.next+
+    "). בסוף, אם נשאר עוד צד, לחצו «שלח לצד השני», ואם סיימתם — שלחו חזרה אליי.");
+  if(res==="downloaded") toast("הקובץ ירד ✓ שלחו אותו ל"+p.next+" בוואטסאפ או במייל (בלי מעקב).");
+  else if(res==="shared") toast("נשלח ✓ "+p.next+" ימלא רק את הצד שלו.");
+}
+/* ---- download (toolbar / send center): signed if filled, else original ---- */
+function downloadCurrentPdf(){
+  if(!pdfDoc){ toast("קודם פתחו טופס."); return; }
+  if(fields.some(f=>f.value))
+    showFinalApproval("⬇ הורדת PDF חתום",()=>downloadSignedPdf());
+  else{
+    downloadBlob(new Blob([pdfBytes],{type:"application/pdf"}),fileName+".pdf");
+    toast("הקובץ המקורי ירד ✓ (עדיין לא מולא שום שדה)");
+  }
+}
+/* ---- tracking screen (inside the send center shell) ---- */
+function stopTrackPoll(){
+  if(trackPollTimer){ clearInterval(trackPollTimer); trackPollTimer=null; }
+}
+function openTrackScreen(opts){
+  opts=opts||{};
+  stopTrackPoll();
+  if(opts.id) currentTrackId=opts.id;
+  if(!trackedForms.some(r=>r.id===currentTrackId))
+    currentTrackId=trackedForms.length?trackedForms[0].id:null;
+  const rec=trackedForms.find(r=>r.id===currentTrackId)||null;
+  $("#sendMode").classList.add("on");
+  $("#sendMode").scrollTop=0;
+  renderTrackScreen(rec,opts);
+  if(rec&&API_BASE&&rec.status!=="completed"){
+    refreshTrackStatus(rec,true);
+    trackPollTimer=setInterval(()=>{
+      if(!$("#sendMode").classList.contains("on")||!$("#trackMsg")){ stopTrackPoll(); return; }
+      const cur=trackedForms.find(r=>r.id===currentTrackId);
+      if(cur) refreshTrackStatus(cur,true);
+    },15000);
+  }
+}
+function noticeHtml(kind,detail){
+  if(kind==="server-off")
+    return '<div class="noticeOrange">⚠️ <b>השרת עדיין לא חובר</b> — כתובת השרת '+
+      '(<span dir="ltr">API_BASE</span>) ריקה בקוד, לכן עדיין אין קישור אישי ואין מעקב. '+
+      'אפשר לשלוח קובץ בוואטסאפ כמו עד היום, או להוריד PDF. כשהשרת יעלה ממלאים את '+
+      'הכתובת פעם אחת — ואותו כפתור יוצר קישור אישי עם מד מעקב.</div>';
+  if(kind==="send-error")
+    return '<div class="noticeOrange">⚠️ <b>לא הצלחנו להגיע לשרת</b>'+
+      (detail?' ('+esc(detail)+')':"")+' — הקישור האישי לא נוצר. אפשר לנסות שוב, '+
+      'או לשלוח קובץ בוואטסאפ כמו עד היום.</div>';
+  if(kind==="form-off")
+    return '<div class="noticeOrange">⚠️ קיבלתם קישור אישי לטופס, אבל <b>השרת עדיין לא חובר</b> '+
+      'באפליקציה זו (<span dir="ltr">API_BASE</span> ריק), אז אי אפשר לטעון את הטופס מהקישור. '+
+      'בקשו מהשולח שישלח את הקובץ עצמו לחתימה.</div>';
+  if(kind==="form-error")
+    return '<div class="noticeOrange">⚠️ <b>לא הצלחנו לטעון את הטופס מהקישור</b>'+
+      (detail?' ('+esc(detail)+')':"")+'. ייתכן שהקישור שגוי או שהשרת לא זמין. '+
+      'בקשו מהשולח קישור חדש או את הקובץ עצמו.</div>';
+  return "";
+}
+function renderTrackScreen(rec,opts){
+  opts=opts||{};
+  let html='<div class="signTop"><button id="trackClose">→ חזרה</button>'+
+    '<span class="who">📊 מעקב</span></div><div class="card">'+
+    '<h2>מי מילא ומי בטיפול?</h2>';
+  if(opts.notice) html+=noticeHtml(opts.notice,opts.detail);
+  if(pendingFallback&&opts.notice)
+    html+='<div class="trackBtns">'+
+      (opts.notice==="send-error"?'<button id="trackRetry" class="primary">נסה שוב לשלוח לשרת</button>':"")+
+      '<button id="trackFallbackFile" class="'+(opts.notice==="send-error"?"":"primary")+'">שלח קובץ בוואטסאפ (בלי מעקב)</button>'+
+      '<button id="trackFallbackDl">⬇ הורדת PDF</button></div>';
+  if(!rec){
+    if(!opts.notice)
+      html+='<div class="sub">עדיין לא נשלח טופס לצד שני מהמכשיר הזה. ממלאים את הצד שלכם, '+
+        'לוחצים «שלח לצד השני» — וכאן יופיע המד: הצד שלכם מלא בירוק, הצד השני בטיפול בכתום, '+
+        'וכשיסיים הכול יהפוך לירוק.</div>';
+    if(!API_BASE&&!opts.notice) html+=noticeHtml("server-off");
+  }else{
+    const done=rec.status==="completed", opened=rec.status==="opened"||done;
+    html+='<div class="sub">«'+esc(rec.title)+'» · נשלח ל'+esc(rec.next||"צד שני")+'</div>'+
+      (opts.justSent?'<div class="readyBanner">נשלח ✓ עכשיו מעבירים את הקישור האישי בוואטסאפ למטה</div>':"")+
+      '<div class="trackMeter">'+
+      '<div class="trackSide done"><span class="who3">הצד שלי · '+esc(rec.sender||"אני")+'</span>'+
+      '<span class="st3">מלא ✓</span></div>'+
+      '<div class="trackSide '+(done?"done":"wait")+'" id="trackSideB">'+
+      '<span class="who3">הצד השני · '+esc(rec.next||"")+'</span>'+
+      '<span class="st3" id="trackSideBText">'+(done?"מלא ✓":opened?"נפתח · בטיפול":"בטיפול")+'</span></div></div>'+
+      '<div class="trackBar '+(done?"completed":opened?"opened":"")+'" id="trackBar" '+
+      'role="progressbar" aria-label="התקדמות החתימה"><div class="halfA"></div><div class="halfB"></div></div>'+
+      '<div class="trackMsg'+(done?" green":"")+'" id="trackMsg">'+esc(trackStatusText(rec.status))+'</div>'+
+      '<div class="trackSteps">'+
+      '<div class="trackStep on"><span class="dot3">✓</span>נשלח לצד השני — הודעה עם קישור אישי</div>'+
+      '<div class="trackStep '+(opened?"on":"now")+'" id="trackStepOpened"><span class="dot3">'+(opened?"✓":"…")+'</span>הצד השני פתח את הטופס</div>'+
+      '<div class="trackStep '+(done?"on":"")+'" id="trackStepDone"><span class="dot3">'+(done?"✓":"○")+'</span>הצד השני מילא וחתם — ירוק 🟢</div>'+
+      '</div>'+
+      '<label class="hint" for="trackLink">הקישור האישי לצד השני:</label>'+
+      '<div class="linkRow"><input id="trackLink" readonly value="'+esc(rec.link)+'" aria-label="הקישור האישי" />'+
+      '<button id="trackCopy">העתק קישור</button></div>'+
+      '<div class="linkRow"><input id="trackPhone" inputmode="tel" placeholder="מספר טלפון של הצד השני (לא חובה)" '+
+      'value="'+esc(rec.toPhone||"")+'" aria-label="מספר טלפון של הצד השני" style="direction:rtl;text-align:start" />'+
+      '<button id="trackWa" class="primary">💬 שלח בוואטסאפ</button></div>'+
+      '<div class="trackBtns">'+
+      '<button id="trackRefresh">↻ בדוק עכשיו אם מילא</button>'+
+      '<button id="trackDl" class="'+(done?"primary":"")+'" '+(done?"":"disabled")+'>⬇ הורדת PDF חתום</button></div>'+
+      '<div class="linkRow"><input id="trackEmail" inputmode="email" placeholder="מייל לשליחת הטופס החתום" '+
+      'value="'+esc(rec.toEmail||"")+'" aria-label="מייל לשליחת הטופס החתום" style="direction:rtl;text-align:start" />'+
+      '<button id="trackEmailBtn" '+(done?"":"disabled")+'>✉️ שלח למייל</button></div>'+
+      '<div class="hint" id="trackHint">'+(done
+        ?"הכול ירוק ✓ אפשר להוריד את ה־PDF החתום או לשלוח אותו למייל."
+        :"ההורדה והמייל ייפתחו כשהצד השני יסיים והמד יהפוך לירוק. המסך מתעדכן לבד.")+'</div>'+
+      '<div id="trackEmailNote"></div>';
+  }
+  if(trackedForms.length>1){
+    html+='<div class="trackList"><div class="hint"><b>שליחות קודמות מהמכשיר הזה:</b></div>'+
+      trackedForms.map(r=>'<button data-track-id="'+esc(r.id)+'">'+esc(r.title)+' · ל'+esc(r.next||"צד שני")+
+        '<span class="st'+(r.status==="completed"?" done":"")+'">'+
+        (r.status==="completed"?"מלא ✓ ירוק":r.status==="opened"?"נפתח · בטיפול":"בטיפול")+'</span></button>').join("")+
+      '</div>';
+  }
+  html+='</div>';
+  $("#sendInner").innerHTML=html;
+  $("#trackClose").addEventListener("click",closeSendCenter);
+  const fb=$("#trackFallbackFile"); if(fb) fb.addEventListener("click",fallbackSendFile);
+  const fd=$("#trackFallbackDl"); if(fd) fd.addEventListener("click",downloadCurrentPdf);
+  const rt=$("#trackRetry");
+  if(rt) rt.addEventListener("click",()=>{ const p=pendingFallback; if(p) sendViaServer(p.pack,p.sender,p.next); });
+  document.querySelectorAll("[data-track-id]").forEach(b=>
+    b.addEventListener("click",()=>openTrackScreen({id:b.dataset.trackId})));
+  if(!rec) return;
+  const phoneInp=$("#trackPhone"), emailInp=$("#trackEmail");
+  phoneInp.addEventListener("change",()=>{ rec.toPhone=phoneInp.value.trim(); saveTracked(); });
+  emailInp.addEventListener("change",()=>{ rec.toEmail=emailInp.value.trim(); saveTracked(); });
+  $("#trackCopy").addEventListener("click",async()=>{
+    const inp=$("#trackLink");
+    try{ await navigator.clipboard.writeText(rec.link); toast("הקישור הועתק ✓"); }
+    catch(e){ inp.focus(); inp.select(); toast("הקישור מסומן — העתיקו אותו ידנית."); }
+  });
+  $("#trackWa").addEventListener("click",async()=>{
+    rec.toPhone=phoneInp.value.trim(); saveTracked();
+    const text="שלום"+(rec.next?" "+rec.next:"")+", מילאתי את הצד שלי במסמך: "+rec.title+
+      ". זה הקישור האישי שלך למילוי הצד שלך: "+rec.link+
+      " — פותחים בטלפון, ממלאים רק את השדות שלך, ובסוף מאשרים. תודה!";
+    const phone=waPhone(rec.toPhone);
+    if(phone){ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank"); return; }
+    try{
+      if(navigator.share){ await navigator.share({title:rec.title+" — לחתימה",text:text,url:rec.link}); return; }
+      throw new Error("no-share");
+    }catch(e){
+      if(e&&e.name==="AbortError") return;
+      try{ await navigator.clipboard.writeText(text); toast("ההודעה עם הקישור הועתקה ✓ הדביקו בוואטסאפ."); }
+      catch(e2){ toast("רשמו מספר טלפון למעלה, או העתיקו את הקישור."); }
+    }
+  });
+  $("#trackRefresh").addEventListener("click",()=>refreshTrackStatus(rec,false));
+  $("#trackDl").addEventListener("click",()=>downloadTrackedPdf(rec));
+  $("#trackEmailBtn").addEventListener("click",()=>emailTrackedPdf(rec));
+}
+function updateTrackDom(rec){
+  const done=rec.status==="completed", opened=rec.status==="opened"||done;
+  const sideB=$("#trackSideB"), sideBT=$("#trackSideBText"), bar=$("#trackBar"),
+        msg=$("#trackMsg"), stO=$("#trackStepOpened"), stD=$("#trackStepDone"),
+        dl=$("#trackDl"), em=$("#trackEmailBtn"), hint=$("#trackHint");
+  if(!msg) return;
+  if(sideB) sideB.className="trackSide "+(done?"done":"wait");
+  if(sideBT) sideBT.textContent=done?"מלא ✓":opened?"נפתח · בטיפול":"בטיפול";
+  if(bar) bar.className="trackBar "+(done?"completed":opened?"opened":"");
+  msg.textContent=trackStatusText(rec.status);
+  msg.classList.toggle("green",done);
+  if(stO){ stO.className="trackStep "+(opened?"on":"now");
+    stO.querySelector(".dot3").textContent=opened?"✓":"…"; }
+  if(stD){ stD.className="trackStep "+(done?"on":"");
+    stD.querySelector(".dot3").textContent=done?"✓":"○"; }
+  if(dl){ dl.disabled=!done; dl.classList.toggle("primary",done); }
+  if(em) em.disabled=!done;
+  if(hint) hint.textContent=done
+    ?"הכול ירוק ✓ אפשר להוריד את ה־PDF החתום או לשלוח אותו למייל."
+    :"ההורדה והמייל ייפתחו כשהצד השני יסיים והמד יהפוך לירוק. המסך מתעדכן לבד.";
+}
+async function refreshTrackStatus(rec,silent){
+  if(!API_BASE){ if(!silent) toast("השרת עדיין לא חובר (API_BASE ריק) — אין מעקב."); return; }
+  const prev=rec.status;
+  try{
+    const data=await apiJson("/api/forms/"+encodeURIComponent(rec.id)+"/status",
+      {headers:{"X-Owner-Token":rec.ownerToken}});
+    if(data&&data.status) rec.status=data.status;
+    saveTracked();
+    if(rec.id===currentTrackId) updateTrackDom(rec);
+    if(rec.status==="completed"){
+      stopTrackPoll();
+      if(prev!=="completed") toast("הצד השני מילא וחתם ✓ ירוק 🟢 אפשר להוריד או לשלוח למייל.");
+      else if(!silent) toast("הצד השני כבר מילא ✓ ירוק 🟢");
+    }else if(!silent)
+      toast(rec.status==="opened"?"הצד השני פתח את הטופס — עדיין בטיפול 🟠":"עדיין לא נפתח — בטיפול 🟠");
+  }catch(e){
+    if(!silent) toast("לא הצלחנו לבדוק מול השרת. נסו שוב בעוד רגע.");
+  }
+}
+async function downloadTrackedPdf(rec){
+  if(rec.status!=="completed"){ toast("הצד השני עדיין בטיפול 🟠 ההורדה תיפתח כשיהיה ירוק."); return; }
+  if(!API_BASE){ toast("השרת עדיין לא חובר (API_BASE ריק)."); return; }
+  toast("מוריד את ה־PDF החתום…");
+  try{
+    const res=await fetch(apiUrl("/api/forms/"+encodeURIComponent(rec.id)+"/download"),
+      {headers:{"X-Owner-Token":rec.ownerToken}});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const type=res.headers.get("Content-Type")||"";
+    if(type.includes("application/pdf")){
+      downloadBlob(await res.blob(),rec.title+"-חתום.pdf");
+    }else{
+      const data=await res.json();
+      const pack=data&&data.pack;
+      if(!pack||!pack.pdfBase64) throw new Error("bad_pack");
+      const blob=await buildSignedPdfBlob(sanitizeFields(pack.fields||[]),b64ToBytes(pack.pdfBase64));
+      if(!blob) return;
+      downloadBlob(blob,rec.title+"-חתום.pdf");
+    }
+    toast("ה־PDF החתום ירד ✓");
+  }catch(e){ toast("ההורדה נכשלה. נסו שוב."); }
+}
+async function emailTrackedPdf(rec){
+  const inp=$("#trackEmail");
+  const to=(inp?inp.value:"").trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){ toast("רשמו כתובת מייל תקינה."); if(inp) inp.focus(); return; }
+  rec.toEmail=to; saveTracked();
+  if(!API_BASE){ toast("השרת עדיין לא חובר (API_BASE ריק) — אי אפשר לשלוח למייל."); return; }
+  toast("שולח למייל…");
+  try{
+    await apiJson("/api/forms/"+encodeURIComponent(rec.id)+"/email",
+      {method:"POST",headers:{"Content-Type":"application/json","X-Owner-Token":rec.ownerToken},
+       body:JSON.stringify({to:to})});
+    toast("נשלח למייל ✓ "+to);
+    const note=$("#trackEmailNote");
+    if(note) note.innerHTML='<div class="readyBanner">הטופס החתום נשלח ל־'+esc(to)+' ✓</div>';
+  }catch(e){
+    const note=$("#trackEmailNote");
+    if(e&&e.status===501){
+      /* server has no mail key yet: say so, and open the mail app */
+      if(note) note.innerHTML='<div class="noticeOrange">שליחת מייל מהשרת עדיין לא הוגדרה '+
+        '(חסר מפתח מייל בשרת). אפשר להוריד את ה־PDF החתום ולצרף אותו למייל — '+
+        '<a href="mailto:'+esc(to)+'?subject='+encodeURIComponent("טופס חתום: "+rec.title)+
+        '">פתיחת מייל ל־'+esc(to)+'</a></div>';
+      toast("המייל מהשרת עדיין לא מוגדר — הורידו PDF וצרפו למייל.");
+    }else toast("שליחת המייל נכשלה. נסו שוב.");
+  }
+}
+/* ---- other side: opening the personal link ---- */
+async function initRemoteForm(){
+  loadTracked(); updateTrackHome();
+  let id="";
+  try{ id=new URLSearchParams(location.search).get("form")||""; }catch(e){}
+  if(!id) return;
+  if(!/^[A-Za-z0-9_-]{8,128}$/.test(id)){ openTrackScreen({notice:"form-error",detail:"קישור לא תקין"}); return; }
+  if(!API_BASE){ openTrackScreen({notice:"form-off"}); return; }
+  toast("טוען את הטופס מהקישור האישי…");
+  try{
+    const data=await apiJson("/api/forms/"+encodeURIComponent(id));
+    const pack=data&&data.pack;
+    if(!pack||pack.app!=="vrk-pdf"||!pack.pdfBase64) throw new Error("bad_pack");
+    remoteFormId=id;
+    remoteCompleteState=data.status==="completed"?"done":"";
+    const ok=await loadPdf(b64ToBytes(pack.pdfBase64),pack.name||"מסמך",
+      {fields:pack.fields||[],confirmed:pack.confirmed||[],meta:pack.meta||null,goSign:true});
+    if(ok){
+      const from=pack.meta&&pack.meta.fromSigner;
+      toast(data.status==="completed"
+        ?"הטופס הזה כבר הושלם ✓ ירוק 🟢"
+        :"הטופס נטען ✓"+(from?" הצד של "+from+" כבר מלא —":"")+" עכשיו התור שלך למלא רק את השדות שלך.");
+    }
+  }catch(e){
+    remoteFormId=null;
+    openTrackScreen({notice:"form-error",
+      detail:e&&e.status===404?"הקישור לא נמצא":(e&&e.message)||""});
+  }
+}
+/* ---- other side finished: tell the server (turns green for sender) ---- */
+function remoteBannerHtml(){
+  if(!remoteFormId) return "";
+  const st=remoteCompleteState;
+  const txt=st==="done"?"נשלח ✓ סיימת — אצל השולח המד עכשיו ירוק 🟢"
+    :st==="sending"?"שולח את הסיום לשרת…"
+    :st==="error"?"⚠️ הסיום לא הגיע לשרת — בדקו חיבור ונסו שוב."
+    :"כשכל הצדדים יאשרו, הסיום יישלח לשרת והמד אצל השולח יהפוך לירוק 🟢";
+  return '<div class="'+(st==="done"?"readyBanner":st==="error"?"noticeOrange":"waitBanner")+
+    '" id="remoteState">'+txt+'</div>'+
+    '<button id="remoteRetry" class="primary" '+(st==="error"?"":"hidden")+'>שלח שוב את הסיום לשרת ✓</button>';
+}
+function wireRemoteRetry(){
+  const b=$("#remoteRetry");
+  if(b) b.addEventListener("click",completeRemoteForm);
+}
+function updateRemoteBanner(){
+  const el=$("#remoteState"), b=$("#remoteRetry");
+  if(el){
+    const st=remoteCompleteState;
+    el.className=st==="done"?"readyBanner":st==="error"?"noticeOrange":"waitBanner";
+    el.textContent=st==="done"?"נשלח ✓ סיימת — אצל השולח המד עכשיו ירוק 🟢"
+      :st==="sending"?"שולח את הסיום לשרת…"
+      :st==="error"?"⚠️ הסיום לא הגיע לשרת — בדקו חיבור ונסו שוב."
+      :"כשכל הצדדים יאשרו, הסיום יישלח לשרת והמד אצל השולח יהפוך לירוק 🟢";
+  }
+  if(b) b.hidden=remoteCompleteState!=="error";
+}
+async function completeRemoteForm(){
+  if(!remoteFormId||remoteCompleteState==="sending"||remoteCompleteState==="done") return;
+  if(!API_BASE){ remoteCompleteState="error"; updateRemoteBanner(); return; }
+  remoteCompleteState="sending"; updateRemoteBanner();
+  try{
+    const blob=await buildSignedPdfBlob();
+    const signedPdfBase64=blob?bytesToB64(new Uint8Array(await blob.arrayBuffer())):null;
+    const pack=packObject({meta:Object.assign({},docMeta||{},{mode:"link",formId:remoteFormId})});
+    await apiJson("/api/forms/"+encodeURIComponent(remoteFormId)+"/complete",
+      {method:"POST",headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({pack:pack,signedPdfBase64:signedPdfBase64})});
+    remoteCompleteState="done";
+    toast("נשלח ✓ סיימת — אצל השולח זה עכשיו ירוק 🟢");
+  }catch(e){
+    remoteCompleteState="error";
+    toast("הסיום לא הגיע לשרת. בדקו חיבור ולחצו «שלח שוב».");
+  }
+  updateRemoteBanner();
+}
+$("#downloadBtn").addEventListener("click",downloadCurrentPdf);
+$("#trackBtn").addEventListener("click",()=>openTrackScreen());
+$("#trackHomeBtn").addEventListener("click",()=>openTrackScreen());
+initRemoteForm();
+
+
 /* ================= send center: parallel / chain / bulk pairs ================= */
 const PAIR_STATUS={new:"לא נשלח",sent:"נשלח",a:"צד א חתם ✓",b:"צד ב חתם ✓",done:"הושלם ✓✓"};
 function pairLabel(pair){
@@ -5076,12 +5545,13 @@ function openSendCenter(tab){
   $("#sendMode").scrollTop=0;
   renderSendCenter();
 }
-function closeSendCenter(){ $("#sendMode").classList.remove("on"); }
+function closeSendCenter(){ stopTrackPoll(); $("#sendMode").classList.remove("on"); }
 function howSteps(list){
   return '<div class="howSteps">'+list.map((x,i)=>
     '<div class="howStep"><span class="n">'+(i+1)+'</span><span>'+x+'</span></div>').join("")+'</div>';
 }
 function renderSendCenter(){
+  stopTrackPoll();
   const signers=templateSigners();
   let html='<div class="signTop"><button id="sendClose">→ חזרה למסמך</button>'+
     '<span class="who">שליחה לחתימה</span></div>'+
@@ -5091,9 +5561,17 @@ function renderSendCenter(){
     '<button class="modeTab'+(sendTab==="parallel"?" active":"")+'" data-tab="parallel">שני חותמים<small>במקביל, ואז ממזגים</small></button>'+
     '<button class="modeTab'+(sendTab==="chain"?" active":"")+'" data-tab="chain">שרשרת<small>אחד מעביר לשני</small></button>'+
     '<button class="modeTab'+(sendTab==="bulk"?" active":"")+'" data-tab="bulk">זוגות<small>30–40 זוגות + מעקב</small></button>'+
-    '</div><div id="sendTabBody"></div></div>';
+    '</div>'+
+    '<button class="bigBtn primary" id="sendOtherBig" style="margin-top:0">📤 שלח לצד השני — קישור אישי + מעקב</button>'+
+    '<div class="trackBtns" style="margin-top:8px">'+
+    '<button id="trackBig">📊 מעקב — מי מילא ומי בטיפול</button>'+
+    '<button id="downloadBig">⬇ הורדת PDF</button></div>'+
+    '<div id="sendTabBody"></div></div>';
   $("#sendInner").innerHTML=html;
   $("#sendClose").addEventListener("click",closeSendCenter);
+  $("#sendOtherBig").addEventListener("click",saveAndSendOther);
+  $("#trackBig").addEventListener("click",()=>openTrackScreen());
+  $("#downloadBig").addEventListener("click",downloadCurrentPdf);
   document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
     sendTab=b.dataset.tab; renderSendCenter();
   }));
@@ -5146,7 +5624,7 @@ function renderChainTab(body,signers){
   const order=orderedSigners();
   let html=howSteps([
     "ממלאים את הצד שלכם בתוך המסמך (✍️ «מלא את הצד שלי»), גוררים לדיוק על השורה, מסדרים את סדר החתימה עם החצים — ושולחים לצד הבא.",
-    "הצד הבא פותח את הקובץ, רואה את הצד שלכם מלא, ממלא רק את שלו ומאשר. בסוף הוא לוחץ «שמור ושלח לצד השני» — אותו קובץ, עם כל הצדדים שמולאו, עובר הלאה בוואטסאפ או במייל.",
+    "הצד הבא פותח את הקובץ, רואה את הצד שלכם מלא, ממלא רק את שלו ומאשר. בסוף הוא לוחץ «שלח לצד השני» — אותו קובץ, עם כל הצדדים שמולאו, עובר הלאה בוואטסאפ או במייל.",
     "האחרון בשרשרת שולח PDF סופי חתום. ככה כל החתימות מצטברות במסמך אחד, בלי למזג ידנית."]);
   html+=twoSignersNote(signers);
   order.forEach((n,i)=>{
