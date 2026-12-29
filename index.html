@@ -313,6 +313,53 @@
     background:#fff;border:2.5px solid #2563eb;box-shadow:0 2px 8px rgba(23,35,59,.3)}
   .field.selected .handle{display:block}
   .field.filled{border-style:solid}
+  /* final preview: only the filled values on the document, exactly as
+     the finished form will look — frames, tags, ✕ and ⧉ all hidden */
+  body.finalPreview .field{border-color:transparent!important;background:transparent!important;
+    box-shadow:none!important;pointer-events:none}
+  body.finalPreview .field .tag,body.finalPreview .fieldX,body.finalPreview .fieldDup,
+  body.finalPreview .field .handle{display:none!important}
+  body.finalPreview #dock,body.finalPreview #miniBar,body.finalPreview #propsBar{display:none!important}
+  #fillMineBtn{background:#067647;border-color:#067647;color:#fff;font-weight:800}
+  #saveSendBtn{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
+  #finalPreviewBtn{font-weight:800}
+  body.finalPreview #finalPreviewBtn{background:var(--navy);color:#fff;border-color:var(--navy)}
+  @media (prefers-color-scheme:dark){ body.finalPreview #finalPreviewBtn{color:#14213d} }
+  #miniFill{background:#067647;border-color:#067647;color:#fff;font-weight:800;white-space:nowrap}
+  /* fill-my-side sheet: fills the current signer's fields INSIDE the
+     editor — the value appears live on the document above the sheet,
+     exactly as in the final form, and stays draggable afterwards */
+  #fillSheet{position:fixed;inset-inline:0;margin:auto;max-width:680px;z-index:49;display:none;
+    bottom:0;background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;
+    box-shadow:var(--shadow);padding:10px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    max-height:62dvh;overflow-y:auto;overscroll-behavior:contain}
+  #fillSheet.on{display:block}
+  .fillHead{display:flex;align-items:center;gap:8px}
+  .fillHead .ttl{flex:1;font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fillHead button{min-width:48px;min-height:48px;border-radius:12px;font-size:18px}
+  .fillProg{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+  .fillProg>div{height:100%;background:#067647;border-radius:99px;transition:width .25s}
+  .fillFieldLbl{font-size:19px;font-weight:800;margin:8px 0 2px}
+  .fillNote{font-size:13.5px;color:var(--muted);line-height:1.5;margin:8px 0}
+  #fillSheet input[type=text],#fillSheet input[type=date]{width:100%;font-size:19px;padding:13px;min-height:56px}
+  .fillPadWrap{border:2px dashed var(--muted);border-radius:14px;background:#fff;overflow:hidden}
+  .fillPadWrap canvas{display:block;width:100%;height:150px;touch-action:none;cursor:crosshair}
+  .fillRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .fillRow button{min-height:52px;border-radius:13px;font-size:15.5px;padding:8px 14px}
+  .fillRow .grow{flex:1}
+  .fillNudge{display:flex;gap:6px;align-items:center;margin-top:10px}
+  .fillNudge .hint{flex:1}
+  .fillNudge button{min-width:52px;min-height:52px;font-size:19px;border-radius:12px;padding:4px}
+  .fillSend{width:100%;min-height:62px;border-radius:15px;font-size:18px;margin-top:12px}
+  .fillReady{background:#dcfae6;border:1.5px solid var(--good);color:#054f31;border-radius:14px;
+    padding:12px 14px;font-weight:800;font-size:16px;margin-top:12px;text-align:center}
+  @media (max-width:640px){
+    #fillMineBtn,#saveSendBtn,#finalPreviewBtn{min-height:48px;font-size:14.5px;padding:6px 12px}
+    #renameSignerBtn{display:none}
+    #fillMineBtn,#saveSendBtn{flex:1}
+    #fillSheet{max-height:66dvh}
+    .fillPadWrap canvas{height:132px}
+  }
 
   #signMode{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;display:none}
   #signMode.on{display:block}
@@ -495,7 +542,7 @@
     <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · ⧉</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · ✍️ מלא־וגרור · ⧉</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחתימה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
@@ -505,6 +552,9 @@
     <div class="signerChips" id="signerChips"></div>
     <button id="addSignerBtn" class="signerChip" data-i18n="addSigner">＋ חותם</button>
     <button id="renameSignerBtn" class="signerChip" title="שינוי שם החותם הנבחר" data-i18n="rename">שם…</button>
+    <button id="fillMineBtn" class="signerChip" title="מילוי השדות של הצד שלי בתוך המסמך — רואים מיד איך זה ייראה, ואפשר לגרור לדיוק על השורה" data-i18n="fillMine">✍️ מלא את הצד שלי</button>
+    <button id="finalPreviewBtn" class="signerChip" title="תצוגה סופית: רק הנתונים שמולאו, בלי מסגרות" aria-pressed="false" data-i18n="finalPreview">👁 איך ייראה סופי</button>
+    <button id="saveSendBtn" class="signerChip" title="שמירת הצד שלי ושליחת קובץ לצד השני בוואטסאפ או במייל" data-i18n="saveSendOther">שמור ושלח לצד השני 📤</button>
   </div>
   <div class="bar" id="hintRow"><span class="hint" id="hint"></span></div>
 </header>
@@ -552,6 +602,7 @@
   <button class="miniType" data-minitype="text" title="טקסט" aria-label="שינוי סוג השדה לטקסט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14M12 5v14M9 19h6"/></svg></button>
   <button class="miniType" data-minitype="date" title="תאריך" aria-label="שינוי סוג השדה לתאריך"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
   <button class="miniType" data-minitype="check" title="סימון V" aria-label="שינוי סוג השדה לתיבת סימון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
+  <button id="miniFill" title="מילוי השדה הזה בתוך המסמך" aria-label="מילוי השדה הזה">✎ מלא</button>
   <button id="miniDup" title="שכפול השדה — העותק נבחר ומוכן לגרירה" aria-label="שכפול השדה">⧉ שכפול</button>
   <button id="miniDel" title="מחיקת השדה" aria-label="מחיקת השדה">✕</button>
   <button id="miniClose" title="סיום" aria-label="סיום עריכת השדה">✓</button>
@@ -639,13 +690,15 @@
   </details>
 </div>
 
+<div id="fillSheet" role="dialog" aria-label="מילוי הצד שלי בתוך המסמך"><div id="fillSheetInner"></div></div>
+
 <main id="empty">
   <div class="siteHead">
     <div class="brand">
       <span class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg></span>
       <span><span class="brandName" data-i18n="brand">חתימת PDF חינם</span><br/>
       <span class="brandSub" data-i18n="brandSub">חוזים וטפסים — מהטלפון, בלי הרשמה</span><br/>
-      <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12.2026 · ⧉ שכפול</span></span>
+      <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12.2026 · ✍️ מילוי חי + גרירה לדיוק · ⧉ שכפול</span></span>
     </div>
     <nav class="langBar" id="langBar" aria-label="Language / שפה">
       <button data-lang="he" class="active">עברית</button>
@@ -655,7 +708,7 @@
     </nav>
   </div>
   <h1 data-i18n="heroTitle">מעלים חוזה או טופס PDF, מסמנים איפה חותמים — ושולחים לחתימה מהטלפון.</h1>
-  <p class="lead" data-i18n="heroLead">עונים על שתי שאלות קצרות, והזיהוי החכם מסמן לבד את כל מקומות המילוי ומשייך כל שדה לחותם הנכון. או מקישים על מקום במסמך — והמערכת מבינה לבד מה צריך שם. כל חותם ממלא רק את השדות שלו ומאשר בשמו, וכשכולם חתמו יוצא PDF סופי אחד.</p>
+  <p class="lead" data-i18n="heroLead">עונים על שתי שאלות קצרות, והזיהוי החכם מסמן לבד את כל מקומות המילוי ומשייך כל שדה לחותם הנכון. או מקישים על מקום במסמך — והמערכת מבינה לבד מה צריך שם. ממלאים את הצד שלכם בתוך המסמך, רואים מיד איך זה ייראה בטופס הסופי, וגוררים כל נתון בדיוק על השורה שלו. כשמסיימים — שומרים ושולחים לצד השני, והוא ממלא רק את שלו. כשכולם חתמו יוצא PDF סופי אחד.</p>
   <div class="badges">
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeFree">חינם לגמרי</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה ובלי התקנה</span></span>
@@ -675,7 +728,7 @@
   <div class="steps">
     <div class="step"><div class="n">1</div><h3 data-i18n="step1t">מעלים קובץ</h3><p data-i18n="step1d">חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.</p></div>
     <div class="step"><div class="n">2</div><h3 data-i18n="step2t">מסמנים שדות</h3><p data-i18n="step2d">שאלון קצר (כמה חותמים?) ואז הזיהוי החכם מסמן הכול ומשייך לכל חותם את שלו — מסירים מיותר ב־✕. או הקשה אחת על מקום במסמך, והסוג והגודל נקבעים לבד.</p></div>
-    <div class="step"><div class="n">3</div><h3 data-i18n="step3t">שולחים לחתימה</h3><p data-i18n="step3d">שולחים בוואטסאפ או במייל. החותם פותח בטלפון, ממלא רק את השדות שלו ומאשר בשמו.</p></div>
+    <div class="step"><div class="n">3</div><h3 data-i18n="step3t">ממלאים ושולחים לצד השני</h3><p data-i18n="step3d">ממלאים את הצד שלכם בתוך המסמך וגוררים לדיוק על השורה. אז «שמור ושלח לצד השני» בוואטסאפ או במייל — הצד שלכם כבר מלא ונראה לו, והוא ממלא רק את שלו.</p></div>
     <div class="step"><div class="n">4</div><h3 data-i18n="step4t">מקבלים PDF חתום</h3><p data-i18n="step4d">רואים מי חתם ומי נשאר. כשכל הצדדים סיימו — מורידים או שולחים PDF סופי אחד, חתום ומוכן.</p></div>
   </div>
   <h2 class="secTitle" data-i18n="modesTitle">שלוש דרכי שליחה — בוחרים מה שמתאים</h2>
@@ -692,7 +745,7 @@
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. הקובץ לא עולה לשום שרת — כל העיבוד קורה במכשיר שלכם.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy" aria-label="גרסת האתר">גרסה 29.12.2026 · כפתור שכפול ⧉ ליד כל ✕</p>
+  <p class="privacy" aria-label="גרסת האתר">גרסה 29.12.2026 · ✍️ ממלאים את הצד שלכם בתוך המסמך, גוררים לדיוק על השורה, ושומרים־ושולחים לצד השני · ⧉ ליד כל ✕</p>
 </main>
 
 <div id="workspace"></div>
@@ -738,30 +791,30 @@ const SIGNER_NAMES = ["חותם 1","צד שני","חותם 3","חותם 4"];
 const I18N={
 he:{dir:"rtl",brand:"חתימת PDF חינם",brandSub:"חוזים וטפסים — מהטלפון, בלי הרשמה",
 heroTitle:"מעלים חוזה או טופס PDF, מסמנים איפה חותמים — ושולחים לחתימה מהטלפון.",
-heroLead:"עונים על שתי שאלות קצרות, והזיהוי החכם מסמן לבד את כל מקומות המילוי ומשייך כל שדה לחותם הנכון. או מקישים על מקום במסמך — והמערכת מבינה לבד מה צריך שם. כל חותם ממלא רק את השדות שלו ומאשר בשמו, וכשכולם חתמו יוצא PDF סופי אחד.",
+heroLead:"עונים על שתי שאלות קצרות, והזיהוי החכם מסמן לבד את כל מקומות המילוי ומשייך כל שדה לחותם הנכון. או מקישים על מקום במסמך — והמערכת מבינה לבד מה צריך שם. ממלאים את הצד שלכם בתוך המסמך, רואים מיד איך זה ייראה בטופס הסופי, וגוררים כל נתון בדיוק על השורה שלו. כשמסיימים — שומרים ושולחים לצד השני, והוא ממלא רק את שלו. כשכולם חתמו יוצא PDF סופי אחד.",
 badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה ובלי התקנה",badgePrivate:"הקובץ מעובד במכשיר ולא נשלח לשרת",
 dropTitle:"גררו לכאן קובץ PDF",dropSub:"או בחרו קובץ מהמכשיר. קיבלתם קובץ לחתימה? פתחו אותו כאן ותיכנסו ישר למסך החתימה.",
 pickPdf:"בחירת PDF",pickPack:"פתיחת קובץ שקיבלתי לחתימה",sample:"נסו עם טופס לדוגמה",
 howTitle:"איך זה עובד",step1t:"מעלים קובץ",step1d:"חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.",
 step2t:"מסמנים שדות",step2d:"שאלון קצר (כמה חותמים?) ואז הזיהוי החכם מסמן הכול ומשייך לכל חותם את שלו — מסירים מיותר ב־✕. או הקשה אחת על מקום במסמך, והסוג והגודל נקבעים לבד.",
-step3t:"שולחים לחתימה",step3d:"שולחים בוואטסאפ או במייל. החותם פותח בטלפון, ממלא רק את השדות שלו ומאשר בשמו.",
+step3t:"ממלאים ושולחים לצד השני",step3d:"ממלאים את הצד שלכם בתוך המסמך וגוררים לדיוק על השורה. אז «שמור ושלח לצד השני» בוואטסאפ או במייל — הצד שלכם כבר מלא ונראה לו, והוא ממלא רק את שלו.",
 step4t:"מקבלים PDF חתום",step4d:"רואים מי חתם ומי נשאר. כשכל הצדדים סיימו — מורידים או שולחים PDF סופי אחד, חתום ומוכן.",
 useTitle:"למי זה מתאים",use1t:"חוזים והסכמים",use1d:"שכירות, עבודה, שירותים ומכירה — שני צדדים או יותר, כל אחד חותם באזור שלו.",
 use2t:"עורכי דין ומשרדים",use2d:"שליחת מסמכים לחתימת לקוחות בלי הדפסה, בלי סריקה ובלי תוכנה בתשלום.",
 use3t:"טפסים ועסקים",use3d:"טפסי הצטרפות, אישורים והצהרות — הלקוח ממלא מהטלפון תוך דקה.",
 privacy:"עובד מכל טלפון או מחשב עם דפדפן. הקובץ לא עולה לשום שרת — כל העיבוד קורה במכשיר שלכם.",
 footer:"שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב",
-sendToSigner:"שליחה לחותם",toSign:"לחתימה ←",placingFor:"ממקם עבור:",addSigner:"＋ חותם",rename:"שם…",
+sendToSigner:"שליחה לחתימה",toSign:"לחתימה ←",placingFor:"ממקם עבור:",addSigner:"＋ חותם",rename:"שם…",fillMine:"✍️ מלא את הצד שלי",finalPreview:"👁 איך ייראה סופי",saveSendOther:"שמור ושלח לצד השני 📤",
 type_signature:"חתימה",type_text:"טקסט",type_date:"תאריך",type_check:"סימון V",smart:"זיהוי חכם",
 duplicate:"שכפול",delete:"מחיקה",done:"✓ סיום",doneCheck:"סיום ✓",collapse:"סגירה ▾",
 nudgeLabel:"הזזה מדויקת בלי גרירה:",sizeLabel:"גודל המסגרת:",styleSummary:"עיצוב, פורמט וגודל כתב",
 tapToPlace:"הקישו על המסמך להוספת",
 hintEmpty:"✨ למטה מסמן את כל מקומות המילוי לבד. ◎ ואז הקשה על מקום במסמך — הסוג והגודל נקבעים לבד.",
 hintDone:"כולם חתמו ואישרו ✓ המסמך מוכן לשליחה.",fieldsWord:"שדות",filledWord:"מולאו",
-hintTail:"הקישו על שדה כדי לערוך, גררו שדה נבחר כדי להזיז, ⧉ ליד ה־✕ משכפל שדה וגורר את העותק למקום הנכון.",modesTitle:"שלוש דרכי שליחה — בוחרים מה שמתאים",mode1t:"שני חותמים במקביל",mode1d:"שולחים את אותו טופס לשני אנשים. כל אחד חותם את החלק שלו ומחזיר — וממזגים את החתימות למסמך אחד, עד שכולם חתמו.",mode2t:"שרשרת: אחד מעביר לשני",mode2d:"שולחים לחותם הראשון. כשהוא מסיים, כפתור אחד מעביר את המסמך לחותם הבא — ובסוף יוצא PDF סופי חתום.",mode3t:"שליחה מרוכזת לזוגות",mode3d:"אותו טופס ל־30–40 זוגות: רשימת זוגות עם שמות וטלפונים, קובץ נפרד לכל זוג, שליחה בוואטסאפ ומעקב מי כבר חתם."},
+hintTail:"«✍️ מלא את הצד שלי» ממלא בתוך המסמך. נתון שמולא אפשר לגרור בדיוק על השורה — העריכה נשארת פתוחה. ⧉ ליד ה־✕ משכפל.",modesTitle:"שלוש דרכי שליחה — בוחרים מה שמתאים",mode1t:"שני חותמים במקביל",mode1d:"שולחים את אותו טופס לשני אנשים. כל אחד חותם את החלק שלו ומחזיר — וממזגים את החתימות למסמך אחד, עד שכולם חתמו.",mode2t:"שרשרת: אחד מעביר לשני",mode2d:"שולחים לחותם הראשון. כשהוא מסיים, כפתור אחד מעביר את המסמך לחותם הבא — ובסוף יוצא PDF סופי חתום.",mode3t:"שליחה מרוכזת לזוגות",mode3d:"אותו טופס ל־30–40 זוגות: רשימת זוגות עם שמות וטלפונים, קובץ נפרד לכל זוג, שליחה בוואטסאפ ומעקב מי כבר חתם."},
 en:{dir:"ltr",brand:"Free PDF Signing",brandSub:"Contracts & forms — from your phone, no sign-up",
 heroTitle:"Upload a contract or PDF form, mark where to sign — and send it for signing from your phone.",
-heroLead:"Smart detection finds the fill-in spots by itself, or mark an area with your finger. Each signer gets only their own fields, fills them one by one and approves in their name — when everyone has signed, you get one final PDF.",
+heroLead:"Smart detection finds the fill-in spots by itself, or mark an area with your finger. Fill your own side inside the document, see exactly how it will look in the final form, and drag each entry precisely onto its line. When you finish, save and send it to the other side — they fill only theirs. When everyone has signed, you get one final PDF.",
 badgeFree:"Completely free",badgeNoSignup:"No sign-up, no install",badgePrivate:"Your file is processed on your device, never sent to a server",
 dropTitle:"Drop a PDF file here",dropSub:"Or choose a file from your device. Received a file to sign? Open it here and go straight to the signing screen.",
 pickPdf:"Choose PDF",pickPack:"Open a file I received to sign",sample:"Try a sample form",
@@ -774,7 +827,7 @@ use2t:"Lawyers & offices",use2d:"Send documents for client signing with no print
 use3t:"Forms & businesses",use3d:"Joining forms, approvals and declarations — the client fills them from their phone in a minute.",
 privacy:"Works on any phone or computer with a browser. Your file never goes to a server — everything happens on your device.",
 footer:"Free service for signing contracts and PDF forms · No sign-up · Phone or computer",
-sendToSigner:"Send to signer",toSign:"Sign →",placingFor:"Placing for:",addSigner:"＋ Signer",rename:"Name…",
+sendToSigner:"Send to signer",toSign:"Sign →",placingFor:"Placing for:",addSigner:"＋ Signer",rename:"Name…",fillMine:"✍️ Fill my side",finalPreview:"👁 Final look",saveSendOther:"Save & send to other side 📤",
 type_signature:"Signature",type_text:"Text",type_date:"Date",type_check:"Check ✓",smart:"Smart detect",
 duplicate:"Duplicate",delete:"Delete",done:"✓ Done",doneCheck:"Done ✓",collapse:"Close ▾",
 nudgeLabel:"Move precisely without dragging:",sizeLabel:"Frame size:",styleSummary:"Style, format & font size",
@@ -797,7 +850,7 @@ use2t:"المحامون والمكاتب",use2d:"إرسال المستندات �
 use3t:"النماذج والأعمال",use3d:"نماذج انضمام وموافقات وإقرارات — العميل يعبّئها من هاتفه خلال دقيقة.",
 privacy:"يعمل على أي هاتف أو حاسوب فيه متصفح. الملف لا يذهب إلى أي خادم — كل المعالجة تتم على جهازك.",
 footer:"خدمة مجانية لتوقيع العقود ونماذج PDF · بدون تسجيل · من الهاتف أو الحاسوب",
-sendToSigner:"إرسال إلى الموقّع",toSign:"للتوقيع ←",placingFor:"أضع من أجل:",addSigner:"＋ موقّع",rename:"الاسم…",
+sendToSigner:"إرسال إلى الموقّع",toSign:"للتوقيع ←",placingFor:"أضع من أجل:",addSigner:"＋ موقّع",rename:"الاسم…",fillMine:"✍️ عبّئ جانبي",finalPreview:"👁 الشكل النهائي",saveSendOther:"حفظ وإرسال إلى الطرف الثاني 📤",
 type_signature:"توقيع",type_text:"نص",type_date:"تاريخ",type_check:"علامة ✓",smart:"اكتشاف ذكي",
 duplicate:"نسخ",delete:"حذف",done:"✓ إنهاء",doneCheck:"إنهاء ✓",collapse:"إغلاق ▾",
 nudgeLabel:"تحريك دقيق بدون سحب:",sizeLabel:"حجم الإطار:",styleSummary:"التصميم والتنسيق وحجم الخط",
@@ -820,7 +873,7 @@ use2t:"Юристы и офисы",use2d:"Отправка документов 
 use3t:"Формы и бизнес",use3d:"Анкеты, согласия и заявления — клиент заполняет с телефона за минуту.",
 privacy:"Работает на любом телефоне или компьютере с браузером. Файл не уходит на сервер — всё происходит на вашем устройстве.",
 footer:"Бесплатный сервис подписания договоров и PDF-форм · Без регистрации · Телефон или компьютер",
-sendToSigner:"Отправить подписанту",toSign:"Подписать →",placingFor:"Ставлю для:",addSigner:"＋ Подписант",rename:"Имя…",
+sendToSigner:"Отправить подписанту",toSign:"Подписать →",placingFor:"Ставлю для:",addSigner:"＋ Подписант",rename:"Имя…",fillMine:"✍️ Заполнить мою сторону",finalPreview:"👁 Итоговый вид",saveSendOther:"Сохранить и отправить второй стороне 📤",
 type_signature:"Подпись",type_text:"Текст",type_date:"Дата",type_check:"Флажок ✓",smart:"Умный поиск",
 duplicate:"Дублировать",delete:"Удалить",done:"✓ Готово",doneCheck:"Готово ✓",collapse:"Закрыть ▾",
 nudgeLabel:"Точное перемещение без перетаскивания:",sizeLabel:"Размер рамки:",styleSummary:"Стиль, формат и размер шрифта",
@@ -869,6 +922,8 @@ let chainOrder = [];         /* signing order for the chain route */
 let bulkPairs = [];          /* pairs list for bulk sending (this session) */
 let sendTab = "parallel";
 let bulkPasteDraft = "", pairDraft = {aName:"",aPhone:"",bName:"",bPhone:""};
+let fillOpen=false, fillSigner=null, fillIndex=0;  /* fill-my-side sheet inside the editor */
+let finalPreview=false;                            /* values only, as the finished form */
 
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 const FONT_STACK = {heebo:'"Heebo",Arial,sans-serif', arial:'Arial,Helvetica,sans-serif',
@@ -998,7 +1053,16 @@ async function loadPdf(bytes, name, opts){
   uid = fields.reduce((m,f)=>Math.max(m,f.id+1),1);
   selectedId = null; propsExpanded = false; pageImgCache = {}; zoom = 1;
   smartCache = null; smartPromise = null; smartDismissed = false; rtlCache = null;
-  plannedSigners = []; quizAnswers = {}; reviewMode = false;
+  plannedSigners = chainOrder.slice(); quizAnswers = {}; reviewMode = false;
+  fillOpen=false; fillSigner=null; fillIndex=0; finalPreview=false;
+  document.body.classList.remove("finalPreview");
+  const fs=$("#fillSheet"); if(fs) fs.classList.remove("on");
+  const fpb=$("#finalPreviewBtn"); if(fpb){ fpb.textContent=t("finalPreview"); fpb.setAttribute("aria-pressed","false"); }
+  /* a file that arrives from the other side: their side is already
+     filled and visible — start on the signer whose turn it is */
+  currentSigner = (docMeta && typeof docMeta.nextSigner==="string" && docMeta.nextSigner)
+    ? docMeta.nextSigner.slice(0,60)
+    : (plannedSigners[0] || (fields[0] && fields[0].signer) || "חותם 1");
   hideSmartBanner(); hideQuiz(); hideReviewBar();
   history=[]; hIndex=-1; commitHistory();
   await buildPages();
@@ -1881,7 +1945,7 @@ function ensureFieldVisible(f){
     if(!el) return;
     const r=el.getBoundingClientRect();
     const top=($("#toolbar").offsetHeight||0)+14;
-    const bottomPad=propsExpanded?window.innerHeight*0.58:150;
+    const bottomPad=fillOpen?(($("#fillSheet").offsetHeight||320)+96):propsExpanded?window.innerHeight*0.58:150;
     const bottom=window.innerHeight-bottomPad;
     if(r.top<top) window.scrollBy({top:r.top-top-10,behavior:"smooth"});
     else if(r.bottom>bottom) window.scrollBy({top:r.bottom-bottom+10,behavior:"smooth"});
@@ -2385,6 +2449,7 @@ function setVal(el,v){ if(document.activeElement!==el) el.value=v; }
 function updateProps(){
   const f=getField(selectedId), bar=$("#propsBar"), mini=$("#miniBar");
   document.body.classList.toggle("hasSelection",!!f);
+  if(fillOpen){ bar.classList.remove("on"); mini.classList.remove("on"); return; }
   if(!f){ bar.classList.remove("on"); mini.classList.remove("on"); propsExpanded=false; return; }
   ensureStyle(f);
   /* default: slim bar only — document stays visible, next tap places the
@@ -2612,6 +2677,320 @@ $("#propSample").addEventListener("input",e=>{
 });
 $("#propSample").addEventListener("change",()=>styleChanged(true));
 
+
+/* ================= fill my side, inside the editor =================
+   The preparer fills their own side without leaving the document:
+   every keystroke / stroke lands live on the form above the sheet,
+   in the exact style it will print. The filled datum stays a normal
+   field afterwards — drag it precisely onto its line, nudge it with
+   arrows, resize, duplicate ⧉ or remove ✕. Editing never locks. */
+function myQueue(name){
+  const rtl=docIsRtl();
+  return fields.filter(f=>f.signer===name)
+               .sort((a,b)=>a.page-b.page||(Math.abs(a.y-b.y)>24?a.y-b.y:(rtl?b.x-a.x:a.x-b.x)));
+}
+let fillFocus=false;
+function openFillSheet(signer,fieldId){
+  if(!fields.length){ toast("קודם מקמו שדות על המסמך — למשל ✨ «הכול» או ◎ סימון חכם למטה."); return; }
+  if(finalPreview) toggleFinalPreview(false);
+  let name=signer||currentSigner;
+  if(!myQueue(name).length){
+    const withFields=signersList().filter(n=>myQueue(n).length);
+    if(!withFields.length){ toast("אין שדות למילוי."); return; }
+    name=withFields[0];
+  }
+  fillSigner=name; currentSigner=name;
+  const q=myQueue(name);
+  const byId=fieldId!=null?q.findIndex(f=>f.id===fieldId):-1;
+  const firstEmpty=q.findIndex(f=>!f.value);
+  fillIndex=byId>=0?byId:(firstEmpty<0?0:firstEmpty);
+  fillOpen=true; propsExpanded=false; fillFocus=true;
+  hideSmartBanner(); hideReviewBar();
+  renderFillSheet();
+  refreshSignerUI(); updateHint();
+}
+function closeFillSheet(){
+  fillOpen=false;
+  $("#fillSheet").classList.remove("on");
+  renderFields(); refreshSignerUI(); updateHint();
+}
+function fillCurrent(){ const q=myQueue(fillSigner); return q[clamp(fillIndex,0,Math.max(0,q.length-1))]; }
+function renderFillSheet(){
+  const sheet=$("#fillSheet");
+  if(!fillOpen){ sheet.classList.remove("on"); return; }
+  const q=myQueue(fillSigner);
+  if(!q.length){ closeFillSheet(); return; }
+  fillIndex=clamp(fillIndex,0,q.length-1);
+  const f=q[fillIndex];
+  selectedId=f.id;
+  ensureStyle(f);
+  const done=q.filter(x=>x.value).length;
+  const signers=signersList().filter(n=>myQueue(n).length);
+  let inputHtml="";
+  if(f.type==="text"&&f.format!=="date"){
+    const isNum=f.format==="number";
+    inputHtml='<input type="text" id="fillInput" placeholder="'+esc(f.label)+'" value="'+esc(f.value?f.value.text:"")+'" autocomplete="off"'+
+      (isNum?' inputmode="numeric" pattern="[0-9]*" dir="ltr" style="text-align:center"':"")+
+      (f.maxLength?' maxlength="'+f.maxLength+'"':"")+' />';
+  }else if(f.type==="date"||f.format==="date"){
+    inputHtml='<input type="date" id="fillInput" value="'+esc(f.value&&f.value.iso?f.value.iso:"")+'" />'+
+      '<div class="fillRow"><button id="fillToday">היום ('+formatDate(todayIso())+')</button></div>';
+  }else if(f.type==="check"){
+    const on=f.value&&f.value.checked;
+    inputHtml='<button type="button" class="checkBig'+(on?" on":"")+'" id="fillCheck"><span class="box">'+(on?"✓":"")+
+      '</span><span>'+(on?"סומן ✓":"לחצו כדי לסמן V")+'</span></button>';
+  }else if(f.type==="signature"){
+    inputHtml='<div class="fillPadWrap"><canvas id="fillPad"></canvas></div>'+
+      '<div class="fillRow"><button id="fillPadClear">ניקוי חתימה</button>'+
+      '<button id="fillPadUpload">העלאת תמונת חתימה</button></div>';
+  }
+  const remainingMine=q.length-done;
+  const others=orderedSigners().filter(n=>n!==fillSigner&&!(signerStatus(n).filled&&signerStatus(n).confirmed));
+  sheet.classList.add("on");
+  $("#fillSheetInner").innerHTML=
+    '<div class="fillHead"><span class="ttl">✍️ ממלא את הצד שלי: '+esc(fillSigner)+'</span>'+
+    '<span class="hint" id="fillCountTxt">'+done+'/'+q.length+' מולאו</span>'+
+    '<button id="fillClose" aria-label="סגירת המילוי וחזרה לעריכה">✕</button></div>'+
+    '<div class="fillProg"><div id="fillProgBar" style="width:'+(done/q.length*100)+'%"></div></div>'+
+    (signers.length>1?'<div class="signerChips" style="margin-top:6px">'+signers.map(n=>
+      '<button class="signerChip'+(n===fillSigner?" active":"")+'" data-fillsigner="'+esc(n)+'">'+
+      '<span class="num" style="color:'+signerColor(n)+'">'+signerNumber(n)+'</span>'+
+      '<span class="dot" style="background:'+signerColor(n)+'"></span>'+esc(n)+
+      ' '+signerStatus(n).done+'/'+signerStatus(n).total+'</button>').join("")+'</div>':"")+
+    '<div class="fillFieldLbl">'+esc(f.label)+' <span style="color:var(--muted);font-size:14px;font-weight:600">'+
+      TYPE_LABEL[f.type]+' · עמוד '+f.page+' · שדה '+(fillIndex+1)+' מתוך '+q.length+'</span></div>'+
+    inputHtml+
+    '<div class="fillNote">רואים את זה מיד על המסמך למעלה, בדיוק כמו שייראה בטופס הסופי. '+
+      'לא יושב בדיוק על השורה? גררו את הנתון עצמו על המסמך, או דייקו בחצים — העריכה נשארת פתוחה גם אחרי המילוי.</div>'+
+    '<div class="fillNudge"><span class="hint">דיוק על השורה:</span>'+
+      '<button data-fillnudge="0,-2" aria-label="הזז למעלה">↑</button>'+
+      '<button data-fillnudge="0,2" aria-label="הזז למטה">↓</button>'+
+      '<button data-fillnudge="2,0" aria-label="הזז ימינה">→</button>'+
+      '<button data-fillnudge="-2,0" aria-label="הזז שמאלה">←</button>'+
+      '<button id="fillDrag" style="min-width:0;font-size:15px;padding:4px 14px">✋ סגור וגרור</button></div>'+
+    '<div class="fillRow">'+
+      (fillIndex>0?'<button id="fillPrev">הקודם</button>':"")+
+      '<button id="fillNext" class="primary grow">'+(fillIndex<q.length-1?"הבא ←":"סיום הצד שלי ✓")+'</button>'+
+      (f.value&&f.type!=="signature"?'<button id="fillClear">נקה</button>':"")+
+    '</div>'+
+    '<div id="fillReady" class="fillReady"'+(remainingMine?' style="display:none"':"")+'>הצד של '+esc(fillSigner)+' מלא ✓ עכשיו שומרים ושולחים לצד השני.</div>'+
+    '<button id="fillSend" class="fillSend primary">שמור ושלח לצד השני 📤'+
+      (others.length?" ("+esc(others[0])+")":"")+
+      (remainingMine?" · עוד "+remainingMine+" שדות שלך ריקים":"")+'</button>'+
+    '<div class="fillRow"><button id="fillPreview" class="grow">'+(finalPreview?"✎ חזרה לעריכה":"👁 איך ייראה סופי")+'</button>'+
+    '<button id="fillBackup" class="grow">שמור קובץ גיבוי</button></div>'+
+    '<div class="fillNote">בלי שרת אין קישור אישי למסמך, אז נוצר קובץ אחד עם הצד שלך כבר מלא בתוכו. '+
+      'שולחים אותו בוואטסאפ או במייל בלחיצה אחת — הצד השני פותח בטלפון, רואה את הצד שלך מלא, וממלא רק את השדות שלו.</div>';
+  renderFields();
+  ensureFieldVisible(f);
+  $("#fillClose").addEventListener("click",()=>{
+    closeFillSheet();
+    toast("העריכה פתוחה: גררו כל נתון שמולא כדי לדייק אותו על השורה ✋");
+  });
+  document.querySelectorAll("[data-fillsigner]").forEach(b=>b.addEventListener("click",()=>{
+    openFillSheet(b.dataset.fillsigner);
+  }));
+  document.querySelectorAll("[data-fillnudge]").forEach(b=>b.addEventListener("click",()=>{
+    const cur=fillCurrent(); if(!cur) return;
+    const pg=pages[cur.page-1], d=b.dataset.fillnudge.split(",").map(Number);
+    cur.x=clamp(cur.x+d[0],0,pg.wPt-cur.w); cur.y=clamp(cur.y+d[1],0,pg.hPt-cur.h);
+    commitHistory(); renderFields(); ensureFieldVisible(cur);
+  }));
+  $("#fillDrag").addEventListener("click",()=>{
+    const cur=fillCurrent();
+    closeFillSheet();
+    if(cur){ selectedId=cur.id; renderFields(); ensureFieldVisible(cur); }
+    toast("גררו את «"+(cur?cur.label:"")+"» בדיוק על השורה שלו ✋");
+  });
+  const prev=$("#fillPrev");
+  if(prev) prev.addEventListener("click",()=>{ fillIndex--; fillFocus=true; renderFillSheet(); });
+  $("#fillNext").addEventListener("click",()=>{
+    const qq=myQueue(fillSigner);
+    if(fillIndex<qq.length-1){ fillIndex++; }
+    else{
+      const empty=qq.findIndex(x=>!x.value);
+      if(empty>=0){ fillIndex=empty; toast("נשארו שדות ריקים בצד שלך — קפצנו לראשון שבהם."); }
+      else toast("הצד שלך מלא ✓ שמור ושלח לצד השני 📤");
+    }
+    fillFocus=true; renderFillSheet();
+  });
+  const clearBtn=$("#fillClear");
+  if(clearBtn) clearBtn.addEventListener("click",()=>{
+    f.value=null; unconfirm(f.signer); commitHistory();
+    renderFillSheet(); refreshSignerUI(); updateHint();
+  });
+  $("#fillSend").addEventListener("click",saveAndSendOther);
+  $("#fillPreview").addEventListener("click",()=>toggleFinalPreview());
+  $("#fillBackup").addEventListener("click",exportPackage);
+  const inp=$("#fillInput");
+  if(inp){
+    inp.addEventListener("input",()=>{
+      if(f.type==="date"||f.format==="date"){
+        f.value=inp.value?{text:formatDate(inp.value),iso:inp.value}:null;
+      }else{
+        let v=inp.value;
+        if(f.format==="number"){ v=v.replace(/\D/g,"").slice(0,f.maxLength||undefined); if(v!==inp.value) inp.value=v; }
+        if(f.maxLength) v=v.slice(0,f.maxLength);
+        f.value=v.trim()?{text:v}:null;
+      }
+      unconfirm(f.signer);
+      renderFields(); refreshSignerUI(); updateHint(); updateFillProgress();
+    });
+    inp.addEventListener("change",()=>commitHistory());
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#fillNext").click(); } });
+    if(fillFocus&&f.type==="text"&&f.format!=="date") setTimeout(()=>inp.focus(),60);
+  }
+  const todayBtn=$("#fillToday");
+  if(todayBtn) todayBtn.addEventListener("click",()=>{
+    f.value={text:formatDate(todayIso()),iso:todayIso()};
+    unconfirm(f.signer); commitHistory();
+    renderFillSheet(); refreshSignerUI(); updateHint();
+  });
+  const checkBtn=$("#fillCheck");
+  if(checkBtn) checkBtn.addEventListener("click",()=>{
+    const on=!(f.value&&f.value.checked);
+    f.value=on?{checked:true}:null;
+    unconfirm(f.signer); commitHistory();
+    renderFillSheet(); refreshSignerUI(); updateHint();
+  });
+  if(f.type==="signature"){
+    initFillPad(f);
+    $("#fillPadClear").addEventListener("click",()=>{
+      f.value=null; unconfirm(f.signer); commitHistory();
+      renderFillSheet(); refreshSignerUI(); updateHint();
+    });
+    $("#fillPadUpload").addEventListener("click",()=>{ pendingSigField=f; $("#sigImgInput").click(); });
+  }
+  fillFocus=false;
+}
+function updateFillProgress(){
+  if(!fillOpen) return;
+  const q=myQueue(fillSigner), done=q.filter(x=>x.value).length;
+  const bar=$("#fillProgBar"), txt=$("#fillCountTxt"), ready=$("#fillReady"), send=$("#fillSend");
+  if(bar) bar.style.width=(q.length?done/q.length*100:0)+"%";
+  if(txt) txt.textContent=done+"/"+q.length+" מולאו";
+  if(ready) ready.style.display=done===q.length&&q.length?"":"none";
+  if(send){
+    const others=orderedSigners().filter(n=>n!==fillSigner&&!(signerStatus(n).filled&&signerStatus(n).confirmed));
+    send.textContent="שמור ושלח לצד השני 📤"+(others.length?" ("+others[0]+")":"")+
+      (done<q.length?" · עוד "+(q.length-done)+" שדות שלך ריקים":"");
+  }
+}
+/* signature pad inside the fill sheet: the stroke appears live on the
+   document field as soon as the finger lifts */
+let fillPadState=null;
+function initFillPad(f){
+  const c=$("#fillPad"); if(!c) return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const rect=c.getBoundingClientRect();
+  const padH=rect.height||150;
+  c.width=Math.max(50,rect.width)*dpr; c.height=padH*dpr;
+  const ctx=c.getContext("2d");
+  ctx.scale(dpr,dpr); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=2.6;
+  ctx.strokeStyle=inkColor; ctx.fillStyle=inkColor;
+  fillPadState={canvas:c,ctx,drawing:false,dirty:false,bounds:null,w:rect.width,h:padH,last:null};
+  if(f.value&&safeDataUrl(f.value.dataUrl)){
+    const im=new Image();
+    im.onload=()=>{
+      const sc=Math.min(rect.width/im.width,padH/im.height)*0.92;
+      ctx.drawImage(im,(rect.width-im.width*sc)/2,(padH-im.height*sc)/2,im.width*sc,im.height*sc);
+      fillPadState.bounds={x1:(rect.width-im.width*sc)/2,y1:(padH-im.height*sc)/2,
+                           x2:(rect.width+im.width*sc)/2,y2:(padH+im.height*sc)/2};
+    };
+    im.src=f.value.dataUrl;
+  }
+  const pos=e=>{ const r=c.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; };
+  const mark=pt=>{
+    fillPadState.dirty=true;
+    if(!fillPadState.bounds) fillPadState.bounds={x1:pt.x,y1:pt.y,x2:pt.x,y2:pt.y};
+    const b=fillPadState.bounds;
+    b.x1=Math.min(b.x1,pt.x); b.y1=Math.min(b.y1,pt.y);
+    b.x2=Math.max(b.x2,pt.x); b.y2=Math.max(b.y2,pt.y);
+  };
+  c.addEventListener("pointerdown",e=>{
+    e.preventDefault(); c.setPointerCapture(e.pointerId);
+    fillPadState.drawing=true; fillPadState.last=pos(e);
+    ctx.beginPath(); ctx.arc(fillPadState.last.x,fillPadState.last.y,1.5,0,7); ctx.fill();
+    mark(fillPadState.last);
+  });
+  c.addEventListener("pointermove",e=>{
+    if(!fillPadState.drawing) return;
+    const pt=pos(e);
+    ctx.beginPath(); ctx.moveTo(fillPadState.last.x,fillPadState.last.y);
+    ctx.lineTo(pt.x,pt.y); ctx.stroke();
+    fillPadState.last=pt; mark(pt);
+  });
+  const end=()=>{
+    if(!fillPadState.drawing) return;
+    fillPadState.drawing=false;
+    if(!fillPadState.dirty||!fillPadState.bounds) return;
+    const b=fillPadState.bounds, pad=8;
+    const x=Math.max(0,b.x1-pad), y=Math.max(0,b.y1-pad);
+    const w=Math.min(fillPadState.w,b.x2+pad)-x, h=Math.min(fillPadState.h,b.y2+pad)-y;
+    if(w<4||h<4) return;
+    const out=document.createElement("canvas");
+    out.width=w*dpr; out.height=h*dpr;
+    out.getContext("2d").drawImage(c,x*dpr,y*dpr,w*dpr,h*dpr,0,0,w*dpr,h*dpr);
+    f.value={dataUrl:out.toDataURL("image/png")};
+    unconfirm(f.signer); commitHistory();
+    renderFields(); refreshSignerUI(); updateHint(); updateFillProgress();
+  };
+  c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
+}
+/* final look: values only on the document, no frames — one tap back
+   to editing, nothing is locked or flattened */
+function toggleFinalPreview(force){
+  finalPreview=typeof force==="boolean"?force:!finalPreview;
+  document.body.classList.toggle("finalPreview",finalPreview);
+  const btn=$("#finalPreviewBtn");
+  if(btn){ btn.textContent=finalPreview?"✎ חזרה לעריכה":t("finalPreview");
+           btn.setAttribute("aria-pressed",finalPreview?"true":"false"); }
+  const fp=$("#fillPreview"); if(fp) fp.textContent=finalPreview?"✎ חזרה לעריכה":"👁 איך ייראה סופי";
+  if(finalPreview){ setTool("select"); toast("ככה זה ייראה בטופס הסופי 👁 «חזרה לעריכה» למעלה כדי להמשיך לגרור ולדייק."); }
+  renderFields();
+}
+/* save my filled side and hand the file to the other side: no server,
+   so no personal link — one self-contained file, shared in one tap
+   via WhatsApp / mail, with my side already filled and visible */
+async function saveAndSendOther(){
+  if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר למלא ולשלוח."); return; }
+  let sender=(fillOpen&&fillSigner)||currentSigner;
+  if(!myQueue(sender).length){
+    const done=orderedSigners().find(n=>signerStatus(n).done>0);
+    sender=done||orderedSigners()[0]||sender;
+  }
+  if(allSignersDone()){ toast("כולם כבר חתמו ואישרו ✓ שולחים PDF סופי חתום."); shareSignedPdf(); return; }
+  const others=orderedSigners().filter(n=>n!==sender&&!(signerStatus(n).filled&&signerStatus(n).confirmed));
+  if(!others.length){
+    toast("בטופס יש כרגע רק צד אחד ("+sender+"). הוסיפו חותם שני עם «＋ חותם» ומקמו את השדות שלו, ואז אפשר לשלוח אליו.");
+    return;
+  }
+  const next=others[0];
+  const mine=signerStatus(sender);
+  if(mine.filled&&!confirmedSigners.includes(sender)) confirmedSigners.push(sender);
+  commitHistory(); refreshSignerUI(); renderFields(); updateHint();
+  if(fillOpen) updateFillProgress();
+  const meta=Object.assign({},docMeta||{},{mode:"chain",order:orderedSigners(),
+    fromSigner:sender,nextSigner:next,filledBy:confirmedSigners.slice()});
+  const res=await shareSigningFile(packObject({meta:meta}),
+    fileName+"-למילוי-"+next+".html",
+    fileName+" — למילוי הצד של "+next,
+    "שלום "+next+", מילאתי את הצד שלי ("+sender+") במסמך: "+fileName+
+    ". הצד שלי כבר מלא ונראה בקובץ. פתחו את הקובץ בטלפון ומלאו רק את השדות שלכם ("+next+
+    "). בסוף, אם נשאר עוד צד, לחצו «שמור ושלח לצד השני», ואם סיימתם — שלחו חזרה אליי.");
+  if(res==="downloaded")
+    toast("נשמר כקובץ עם הצד שלך מלא ✓ (בלי שרת אין קישור אישי) — שלחו אותו ל"+next+" בוואטסאפ או במייל.");
+  else if(res==="shared")
+    toast("נשלח ✓ "+next+" יפתח, יראה את הצד שלך מלא, וימלא רק את שלו.");
+}
+$("#fillMineBtn").addEventListener("click",()=>openFillSheet(currentSigner,
+  selectedId!=null&&getField(selectedId)&&getField(selectedId).signer===currentSigner?selectedId:null));
+$("#saveSendBtn").addEventListener("click",saveAndSendOther);
+$("#finalPreviewBtn").addEventListener("click",()=>toggleFinalPreview());
+$("#miniFill").addEventListener("click",()=>{
+  const f=getField(selectedId); if(f) openFillSheet(f.signer,f.id);
+});
+
 /* tools / signer / zoom */
 function setTool(tool){
   activeTool=tool;
@@ -2753,10 +3132,15 @@ function openSignStart(){
   const total=fields.length, filled=fields.filter(f=>f.value).length;
   const ready=allSignersDone();
   const remaining=orderedSigners().filter(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
-  let html='<div class="signTop"><button id="signClose">→ חזרה להכנה</button>'+
+  const fromSide=docMeta&&typeof docMeta.fromSigner==="string"?docMeta.fromSigner:"";
+  const nextSide=docMeta&&typeof docMeta.nextSigner==="string"?docMeta.nextSigner:"";
+  let html='<div class="signTop"><button id="signClose">→ חזרה למסמך</button>'+
     '<span class="who">'+esc(fileName)+'</span></div>'+
-    '<div class="card"><h2>'+(list.length>1?"מי חותם עכשיו?":"חתימה")+'</h2>'+
-    '<div class="sub">כל חותם רואה רק את השדות שלו, ממלא כרטיס־כרטיס ומאשר בשמו. '+filled+'/'+total+' שדות מולאו.</div>';
+    '<div class="card"><h2>'+(nextSide&&!ready?"התור של "+esc(nextSide):list.length>1?"מי חותם עכשיו?":"חתימה")+'</h2>'+
+    '<div class="sub">'+(fromSide&&nextSide&&!ready
+      ? esc(fromSide)+" כבר מילא את הצד שלו — הוא מלא ונראה במסמך. עכשיו "+esc(nextSide)+" ממלא רק את השדות שלו, בתוך המסמך או כרטיס־כרטיס, ומאשר בשמו. "
+      : "כל חותם ממלא רק את השדות שלו — בתוך המסמך, עם גרירה לדיוק על השורה, או כרטיס־כרטיס — ומאשר בשמו. ")+
+    filled+'/'+total+' שדות מולאו.</div>';
   if(ready)
     html+='<div class="readyBanner">כולם חתמו ואישרו ✓ המסמך מוכן לשליחה</div>';
   else if(list.length>1)
@@ -2768,13 +3152,17 @@ function openSignStart(){
       :st.filled?'<span class="st wait">חתם · ממתין לאישור בשמו</span>'
       :st.done?'<span class="st wait">באמצע · '+st.done+'/'+st.total+'</span>'
       :'<span class="st">ממתין לחתימה</span>';
-    html+='<button data-signer="'+esc(n)+'"><span class="swatch" style="background:'+signerColor(n)+'"></span>'+
-      '<span>חתימה בשם '+esc(n)+'</span>'+badge+
+    html+='<button data-signer="'+esc(n)+'"'+(n===nextSide&&!ready?' style="border:2px solid var(--accent)"':"")+'><span class="swatch" style="background:'+signerColor(n)+'"></span>'+
+      '<span>חתימה בשם '+esc(n)+(n===nextSide&&!ready?" ← התור שלך":"")+'</span>'+badge+
       '<span class="meta">'+st.done+'/'+st.total+' שדות</span></button>';
   }
   if(list.length>1)
     html+='<button data-signer="__all__">כולם ברצף, אחד אחרי השני<span class="meta">'+filled+'/'+total+' מולאו</span></button>';
   html+='</div><div class="stack">'+
+    (!ready&&list.length
+      ? '<button id="fillMineFromSign" class="primary">✍️ מלא את הצד שלי בתוך המסמך'+(nextSide?" ("+esc(nextSide)+")":"")+'</button>'+
+        '<button id="viewDocBtn">👁 צפה במסמך — הצד המלא נראה, אפשר לגרור לדיוק</button>'
+      : "")+
     (ready
       ? '<button id="shareSigned" class="primary">שליחת PDF סופי חתום בוואטסאפ / שיתוף</button>'+
         '<button id="dlSigned">הורדת PDF סופי חתום</button>'+
@@ -2791,6 +3179,10 @@ function openSignStart(){
     startCards(b.dataset.signer==="__all__"?null:b.dataset.signer);
   }));
   $("#sendSigner").addEventListener("click",()=>sendChainNext());
+  const fms=$("#fillMineFromSign");
+  if(fms) fms.addEventListener("click",()=>{ closeSign(); openFillSheet(nextSide||currentSigner); });
+  const vdb=$("#viewDocBtn");
+  if(vdb) vdb.addEventListener("click",()=>{ closeSign(); toggleFinalPreview(true); });
   $("#openSendCenter").addEventListener("click",()=>openSendCenter());
   $("#shareSigned").addEventListener("click",shareSignedPdf);
   $("#dlSigned").addEventListener("click",downloadSignedPdf);
@@ -2802,8 +3194,9 @@ function closeSign(){
 }
 function startCards(filter){
   signFilter=filter;
+  const rtlQ=docIsRtl();
   signQueue=fields.filter(f=>!filter||f.signer===filter)
-                  .sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
+                  .sort((a,b)=>a.page-b.page||(Math.abs(a.y-b.y)>24?a.y-b.y:(rtlQ?b.x-a.x:a.x-b.x)));
   if(!signQueue.length){ toast("אין שדות לחותם הזה."); return; }
   const firstEmpty=signQueue.findIndex(f=>!f.value);
   signIndex=firstEmpty<0?0:firstEmpty;
@@ -3063,7 +3456,9 @@ $("#sigImgInput").addEventListener("change",e=>{
       c.getContext("2d").drawImage(im,0,0,c.width,c.height);
       pendingSigField.value={dataUrl:c.toDataURL("image/png")};
       unconfirm(pendingSigField.signer);
-      commitHistory(); renderCard();
+      commitHistory();
+      if(fillOpen){ renderFields(); renderFillSheet(); refreshSignerUI(); updateHint(); }
+      else renderCard();
     };
     im.onerror=()=>toast("לא הצלחנו לקרוא את התמונה.");
     im.src=r.result;
@@ -3120,11 +3515,11 @@ function renderSummary(){
     (ready
       ? '<button id="shareSigned" class="primary">שליחת PDF סופי חתום בוואטסאפ / שיתוף</button>'+
         '<button id="dlSigned">הורדת PDF סופי חתום</button>'
-      : '<button id="sendSigner" class="primary">העברה לחותם הבא'+(remaining.length?': '+esc(remaining[0]):'')+' בוואטסאפ / שיתוף</button>'+
+      : '<button id="sendSigner" class="primary">שמור ושלח לצד הבא'+(remaining.length?': '+esc(remaining[0]):'')+' בוואטסאפ / מייל (קובץ)</button>'+
         '<button id="returnPack">החזרת הקובץ למי ששלח לי (למיזוג החתימות)</button>'+
         '<button id="shareSigned">שליחת PDF חתום (גם אם לא כולם סיימו)</button>'+
         '<button id="dlSigned">הורדת PDF חתום</button>')+
-    '<button id="backPrepare">חזרה למסך ההכנה</button>'+
+    '<button id="backPrepare">✋ חזרה למסמך — גרירה ודיוק על השורה</button>'+
     '</div></div>';
   $("#signMode").scrollTop=0;
   $("#signBack").addEventListener("click",openSignStart);
@@ -3294,6 +3689,8 @@ function buildStandaloneHtml(pack){
   q("#empty").removeAttribute("style");
   q("#modal").className=""; q("#toast").className=""; q("#toast").textContent="";
   q("#propsBar").className=""; q("#miniBar").className="";
+  const fsh=q("#fillSheet"); if(fsh){ fsh.className=""; q("#fillSheetInner").innerHTML=""; }
+  const fpb2=q("#finalPreviewBtn"); if(fpb2){ fpb2.textContent="👁 איך ייראה סופי"; fpb2.setAttribute("aria-pressed","false"); }
   q("#fileInfo").textContent=""; q("#hint").textContent="";
   q("#signerChips").innerHTML=""; q("#propSignerChips").innerHTML="";
   q("#labelChips").innerHTML=""; q("#smartBanner").className="";
@@ -3328,10 +3725,14 @@ async function sendChainNext(){
   if(!fields.length){ toast("קודם מקמו שדות על המסמך."); return; }
   const order=orderedSigners();
   const next=order.find(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
-  const meta=Object.assign({},docMeta||{},{mode:(docMeta&&docMeta.mode)||"chain",order:order});
+  const sender=(currentSigner&&signerStatus(currentSigner).done>0)?currentSigner
+    :(order.filter(n=>n!==next&&signerStatus(n).done>0).pop()||currentSigner);
+  const meta=Object.assign({},docMeta||{},{mode:(docMeta&&docMeta.mode)||"chain",order:order,
+    fromSigner:sender,nextSigner:next||"",filledBy:confirmedSigners.slice()});
   await shareSigningFile(packObject({meta:meta}), fileName+"-לחתימה.html",
     fileName+" — לחתימה",
-    "שלום"+(next?" "+next:"")+", מצורף מסמך לחתימה: "+fileName+". פתחו את הקובץ בדפדפן בטלפון ומלאו רק את השדות שלכם. בסוף, אם נשאר עוד חותם, לחצו «העברה לחותם הבא».");
+    "שלום"+(next?" "+next:"")+", מצורף מסמך לחתימה: "+fileName+
+    ". הצד של "+sender+" כבר מלא ונראה בקובץ. פתחו את הקובץ בטלפון ומלאו רק את השדות שלכם. בסוף, אם נשאר עוד צד, לחצו «שמור ושלח לצד השני».");
 }
 /* parallel: the signer returns this file and the organizer merges it */
 async function sendReturnPack(){
@@ -3348,7 +3749,9 @@ $("#exportPackBtn").addEventListener("click",()=>{
 async function parsePackFile(file){
   const text=await file.text();
   if(/\.html?$/i.test(file.name)||file.type==="text/html"||text.trimStart().startsWith("<")){
-    const m=text.match(/\/\*VRK_PACK_START\*\/window\.__VRK_PACK__=([\s\S]*?);\/\*VRK_PACK_END\*\//);
+    /* the embedded pack starts with "{" — the template string inside
+       this very script does not, so it can never match first */
+    const m=text.match(/\/\*VRK_PACK_START\*\/window\.__VRK_PACK__=(\{[\s\S]*?\});\/\*VRK_PACK_END\*\//);
     if(!m) throw new Error("bad");
     return JSON.parse(m[1]);
   }
@@ -3474,7 +3877,7 @@ function twoSignersNote(signers){
 }
 function renderParallelTab(body,signers){
   let html=howSteps([
-    "שולחים לכל חותם את הקובץ שלו בוואטסאפ — אפשר לשני החותמים באותו זמן.",
+    "ממלאים קודם את הצד שלכם בתוך המסמך (✍️ למעלה), ואז שולחים לכל חותם את הקובץ שלו בוואטסאפ — אפשר לשני החותמים באותו זמן. הצד שלכם כבר מלא ונראה להם.",
     "כל חותם ממלא רק את השדות שלו, מאשר בשמו, ולוחץ «החזרת הקובץ למי ששלח לי».",
     "כשהקובץ חוזר אליכם, לוחצים כאן «קיבלתי קובץ חתום — מיזוג». המערכת מסדרת מי חתם ומי נשאר, ובסוף מורידים PDF סופי אחד."]);
   html+=twoSignersNote(signers);
@@ -3490,14 +3893,14 @@ function renderParallelTab(body,signers){
   body.innerHTML=html;
   body.querySelectorAll("[data-send-parallel]").forEach(b=>b.addEventListener("click",async()=>{
     const target=b.dataset.sendParallel;
-    const cleanFields=fields.map(f=>Object.assign({},f,
-      {value:f.signer===target?f.value:null}));
-    const pack=packObject({fields:cleanFields,
-      confirmed:confirmedSigners.filter(n=>n===target),
-      meta:{mode:"parallel",target:target,order:signers}});
+    /* already-filled sides travel filled and visible; the recipient
+       fills only their own fields, then returns the file for merging */
+    const pack=packObject({
+      meta:{mode:"parallel",target:target,order:signers,
+        fromSigner:currentSigner,nextSigner:target,filledBy:confirmedSigners.slice()}});
     await shareSigningFile(pack,fileName+"-לחתימה-"+target+".html",
       fileName+" — לחתימה",
-      "שלום "+target+", מצורף מסמך לחתימה: "+fileName+". פתחו את הקובץ בדפדפן בטלפון, מלאו את השדות שלכם, אשרו בשמכם, ולחצו «החזרת הקובץ למי ששלח לי».");
+      "שלום "+target+", מצורף מסמך לחתימה: "+fileName+". הצד שלי כבר מלא ונראה בקובץ. פתחו את הקובץ בטלפון, מלאו רק את השדות שלכם, אשרו בשמכם, ולחצו «החזרת הקובץ למי ששלח לי».");
   }));
   $("#mergeBtn").addEventListener("click",()=>$("#mergeInput").click());
   const fin=$("#sendFinalPdf");
@@ -3506,8 +3909,8 @@ function renderParallelTab(body,signers){
 function renderChainTab(body,signers){
   const order=orderedSigners();
   let html=howSteps([
-    "מסדרים את סדר החתימה עם החצים, ושולחים לחותם הראשון.",
-    "החותם ממלא את השדות שלו ומאשר. בסוף מופיע לו כפתור «העברה לחותם הבא» — הוא שולח את אותו קובץ, עם החתימה שלו בפנים, לחותם הבא בוואטסאפ.",
+    "ממלאים את הצד שלכם בתוך המסמך (✍️ «מלא את הצד שלי»), גוררים לדיוק על השורה, מסדרים את סדר החתימה עם החצים — ושולחים לצד הבא.",
+    "הצד הבא פותח את הקובץ, רואה את הצד שלכם מלא, ממלא רק את שלו ומאשר. בסוף הוא לוחץ «שמור ושלח לצד השני» — אותו קובץ, עם כל הצדדים שמולאו, עובר הלאה בוואטסאפ או במייל.",
     "האחרון בשרשרת שולח PDF סופי חתום. ככה כל החתימות מצטברות במסמך אחד, בלי למזג ידנית."]);
   html+=twoSignersNote(signers);
   order.forEach((n,i)=>{
