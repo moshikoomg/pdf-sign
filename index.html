@@ -320,7 +320,7 @@
   .field.selected{z-index:6}
   .field .inner svg{display:block}
   .field{overflow:visible}
-  .field .inner{font-weight:700;font-size:14px;pointer-events:none;text-align:center;padding:1px 4px;
+  .field .inner{font-weight:700;font-size:14px;pointer-events:none;text-align:center;padding:0 4px;line-height:1.05;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;line-height:1.1}
   .field img{max-width:100%;max-height:100%;pointer-events:none}
   .field.selected{border-style:solid;box-shadow:0 0 0 3px rgba(37,99,235,.35)}
@@ -361,12 +361,20 @@
     box-shadow:var(--shadow);padding:5px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     max-height:56dvh;overflow-y:auto;overscroll-behavior:contain}
   #fillSheet.on{display:block}
-  #fillSheetInner,.fillPanel{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  #fillSheetInner,.fillPanel{display:grid;grid-template-columns:minmax(0,1fr);
     gap:5px;align-items:stretch}
   .fillTop,.fillProg,.fillTools{grid-column:1/-1}
   #fillInput,#cardInput,.checkBig,.fillPadWrap,.padWrap{grid-column:1;min-width:0}
-  .fillPanel .nextBtn{grid-column:2;grid-row:1}
-  #fillSheetInner .nextBtn{grid-column:2;grid-row:3}
+  /* back / final / next: one clear row, always visible — never
+     hidden in the ⋯ menu. Back on the right (RTL start), Next last. */
+  .fillNav{grid-column:1/-1;display:grid;grid-template-columns:.85fr .85fr 1.2fr;gap:6px}
+  .fillNav .nextBtn{width:100%}
+  .backBtn{min-height:52px;border-radius:13px;font-size:17px;font-weight:800;
+    background:var(--panel2);border:1.5px solid var(--muted);color:var(--ink);padding:6px 8px}
+  .backBtn:disabled{opacity:.38}
+  .finalBtn{min-height:52px;border-radius:13px;font-size:16.5px;font-weight:800;
+    background:#e8f7ee;border:1.5px solid #22c55e;color:#14532d;padding:6px 8px}
+  .finalBtn[aria-pressed="true"]{background:#14532d;border-color:#14532d;color:#fff}
   .fillTop{display:flex;align-items:center;gap:5px}
   .fillTop .ttl{flex:1;min-width:0;font-weight:800;font-size:15.5px;overflow:hidden;
     text-overflow:ellipsis;white-space:nowrap}
@@ -389,11 +397,11 @@
   .sizeCtl{display:flex;gap:4px;align-items:stretch;flex:none}
   .sizeCtl button{min-width:44px;min-height:42px;font-size:27px;font-weight:800;border-radius:11px;
     padding:2px;background:var(--panel2);touch-action:manipulation}
-  .ctlSize{min-width:54px;display:flex;align-items:center;justify-content:center;text-align:center;
-    font-weight:800;font-size:14px;color:var(--ink);background:var(--panel2);
-    border:1px solid var(--line);border-radius:11px;padding:3px 2px}
-  .nextBtn{min-height:48px;border-radius:13px;font-size:17px;margin:0;padding:6px 18px;
-    max-width:48vw;white-space:normal;line-height:1.2}
+  .ctlSize{min-width:72px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-weight:800;font-size:15.5px;color:#14532d;background:#e8f7ee;
+    border:1.5px solid #22c55e;border-radius:11px;padding:3px 4px;white-space:nowrap}
+  .nextBtn{min-height:52px;border-radius:13px;font-size:17px;margin:0;padding:6px 14px;
+    white-space:normal;line-height:1.2}
   /* the ⋯ menu: prev / skip / full page / clear / send — off the main screen */
   .moreWrap{position:relative;flex:none}
   .moreBtn{min-width:38px;min-height:38px;border-radius:11px;font-size:20px;font-weight:800;padding:3px}
@@ -411,7 +419,7 @@
     box-shadow:0 3px 12px rgba(37,99,235,.55)}
   body.fillMode #dock{display:none}
   body.fillMode .fieldX,body.fillMode .fieldDup,body.fillMode .field .tag{display:none}
-  body.fillMode #workspace{padding-bottom:calc(220px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.fillMode #workspace{padding-bottom:calc(280px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   @media (max-width:640px){
     #fillMineBtn,#saveSendBtn,#finalPreviewBtn{min-height:48px;font-size:14.5px;padding:6px 12px}
     #renameSignerBtn{display:none}
@@ -456,7 +464,7 @@
   .stageField.cur{border-style:solid;border-width:2.5px;cursor:grab;touch-action:none;z-index:5;
     box-shadow:0 0 0 3px rgba(37,99,235,.35)}
   .stageField.cur:active{cursor:grabbing}
-  .stageField .inner{font-weight:700;pointer-events:none;text-align:center;padding:1px 4px;
+  .stageField .inner{font-weight:700;pointer-events:none;text-align:center;padding:0 4px;line-height:1.05;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;line-height:1.15}
   .stageField img.sig{max-width:100%;max-height:100%;pointer-events:none}
   .stageField .sHandle{position:absolute;right:-22px;bottom:-22px;width:48px;height:48px;border-radius:50%;
@@ -608,6 +616,29 @@
     .drop .row button{width:100%}
   }
 
+  /* signer-card final view: frames/handles gone, values only,
+     exactly as the finished PDF will look */
+  body.cardFinal .stageField{border-color:transparent!important;background:transparent!important;
+    box-shadow:none!important;pointer-events:none}
+  body.cardFinal .stageField .sHandle{display:none!important}
+  /* full final-approval screen before send / finish */
+  #finalApproval{position:fixed;inset:0;z-index:85;background:var(--bg);overflow-y:auto;display:none}
+  #finalApproval.on{display:block}
+  .finalInner{max-width:860px;margin:0 auto;padding:16px 12px
+    calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .finalInner h2{font-size:24px;font-weight:800;margin:4px 0 4px}
+  .finalInner .sub{color:var(--muted);font-size:15px;margin:0 0 14px;line-height:1.5}
+  .finalPage{position:relative;background:#fff;box-shadow:var(--shadow);border-radius:4px;
+    margin:0 auto 18px;container-type:inline-size;direction:ltr}
+  .finalPage img.pageImg{display:block;width:100%;height:auto}
+  .finalVal{position:absolute;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;pointer-events:none}
+  .finalVal .inner{width:100%;box-sizing:border-box;padding:0 4px;white-space:nowrap;
+    overflow:hidden;line-height:1.05}
+  .finalVal img.sig{max-width:100%;max-height:100%}
+  .finalActions{position:sticky;bottom:0;display:grid;grid-template-columns:.85fr 1.2fr;gap:8px;
+    background:var(--bg);padding:10px 0 calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .finalActions button{min-height:58px;border-radius:15px;font-size:17px;font-weight:800}
   /* ============ APP SHELL: bright green / white / grey ============ */
   :root{--bg:#f2f5f3;--panel:#ffffff;--panel2:#eef3f0;--ink:#1c2b24;--muted:#57685e;
     --line:#dde6df;--navy:#14532d;--accent:#15803d;--accent2:#22c55e;--accent-ink:#fff;
@@ -750,7 +781,7 @@
     <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · אפליקציה 📱</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · אחורה + 👁 סופי</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחתימה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
@@ -945,7 +976,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">הקובץ מעובד במכשיר ולא נשלח לשרת</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · אפליקציה 📱</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · אחורה + 👁 סופי</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1028,6 +1059,17 @@
   </div>
 </div></div>
 
+<section id="finalApproval" role="dialog" aria-label="תצוגה סופית לאישור">
+  <div class="finalInner">
+    <h2>👁 ככה זה ייראה בסופי</h2>
+    <p class="sub">בלי מסגרות ובלי תגיות — בדיוק כמו ב־PDF הסופי. אם משהו לא במקום, חוזרים לעריכה ומתקנים.</p>
+    <div id="finalPages"></div>
+    <div class="finalActions">
+      <button type="button" id="finalBackEdit">✎ חזרה לעריכה</button>
+      <button type="button" id="finalConfirm" class="primary">אישור ✓</button>
+    </div>
+  </div>
+</section>
 <div id="toast"></div>
 <input type="file" id="pdfInput" accept="application/pdf,.pdf" class="hidden" />
 <input type="file" id="packInput" accept=".json,.html,.htm,application/json,text/html" class="hidden" />
@@ -1176,6 +1218,7 @@ let zoom = 1, uid = 1;
 let history = [], hIndex = -1;
 let pageImgCache = {};
 let signQueue = [], signIndex = 0, signFilter = null, showFullPage = false;
+let cardFinal=false, cardPrevFull=false;   /* 👁 סופי inside the signer card */
 let inkColor = "#16337a";
 let confirmedSigners = [];   /* names that filled their fields and approved in their name */
 let smartCache = null, smartBusy = false, smartDismissed = false, smartPromise = null;
@@ -1230,8 +1273,11 @@ const measureCtx=document.createElement("canvas").getContext("2d");
    shrunk only as much as needed so it never leaves the frame */
 function fitFontSize(f,text){
   ensureStyle(f);
-  /* never taller than the frame, never wider: sample/filled text
-     always stays inside its box */
+  /* a size the user chose with − / + is the size that shows, in the
+     live preview and in the final PDF alike — the frame follows it
+     (fitFrameToFont), it never silently shrinks the datum back */
+  if(f.sizeSet) return f.fontSize;
+  /* untouched datum: never taller than the frame, never wider */
   let size=Math.min(f.fontSize, Math.max(6,f.h*0.82));
   const avail=Math.max(10,f.w-10);
   while(size>6){
@@ -1256,11 +1302,29 @@ function sizeReadout(f){
 /* the datum starts sized to its line: a 34pt-high blank gets ~21pt
    digits, never tiny 12pt digits lost inside a wide frame. Applied
    once per field; a size the user chose by hand is never overridden. */
-function autoFontTarget(f){ return clamp(Math.round(f.h*0.62),14,30); }
+function autoFontTarget(f){ return clamp(Math.round(f.h*0.75),14,34); }
+/* largest size at which this text still fits the frame width */
+function widthFitSize(f,text){
+  const avail=Math.max(10,f.w-10);
+  measureCtx.font=(f.bold?800:600)+" 100px "+FONT_STACK[f.font];
+  const w100=measureCtx.measureText(text||"").width;
+  return w100>0?Math.floor(100*avail/w100):72;
+}
 function autoFitFont(f){
   ensureStyle(f);
-  if((f.type==="text"||f.type==="date")&&!f.sizeSet)
-    f.fontSize=Math.max(f.fontSize,autoFontTarget(f));
+  if((f.type!=="text"&&f.type!=="date")||f.sizeSet) return f;
+  /* the datum fills its frame: sized to the frame height, capped
+     only by the real text width — so the digits sit big on the
+     line, centred in the frame, and the size readout is exactly
+     the size on screen (never tiny digits in a huge frame) */
+  const txt=f.value?fieldValueText(f):displaySample(f);
+  f.fontSize=clamp(Math.min(autoFontTarget(f),widthFitSize(f,txt)),10,34);
+  /* frame hugs the datum, bottom staying on the printed line */
+  const wantH=clamp(Math.round(f.fontSize*1.45),20,60);
+  if(f.h>wantH+4||f.h<f.fontSize*1.25){
+    const bottom=f.y+f.h;
+    f.h=wantH; f.y=Math.max(0,bottom-f.h);
+  }
   return f;
 }
 /* grow the frame only as much as the bigger datum needs, keeping
@@ -1292,10 +1356,16 @@ function growField(f,dir){
      size, so one tap fixes tiny digits. The frame only follows
      when the bigger datum needs the room; shrinking leaves the
      frame (the printed blank) exactly where it was. */
-  const base=dir>0?Math.max(f.fontSize,autoFontTarget(f)):f.fontSize;
-  const step=Math.max(2,Math.round(base*0.14));
+  const base=f.fontSize;
+  const step=Math.max(3,Math.round(base*0.18));
   f.fontSize=clamp(base+(dir>0?step:-step),6,72);
   if(dir>0) fitFrameToFont(f);
+  else{
+    /* shrinking: the frame hugs the smaller datum again (bottom on
+       the line), so it never stays huge around small digits */
+    const wantH=clamp(Math.round(f.fontSize*1.45),18,90);
+    if(f.h>wantH){ const bottom=f.y+f.h; f.h=wantH; f.y=Math.max(0,bottom-f.h); }
+  }
 }
 /* ---- data kind: text / number / date / V / signature ----
    One icon row in the fill panel switches what kind of datum this
@@ -1614,7 +1684,16 @@ async function loadTextItems(){
       const tc=await p.pageObj.getTextContent();
       p.textItems=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{
         let x=it.transform[4]; const w=it.width||0, h=it.height||Math.abs(it.transform[3])||12;
-        if(x+w>p.wPt+2&&x-w>=0) x=x-w;
+        /* pdf.js gives an RTL item's origin at its RIGHT edge (the
+           reading start), so the true left edge is x-width. This
+           must apply to every Hebrew label, not only ones spilling
+           past the page edge — otherwise inline labels on a crowded
+           row (שם הילד/ה ___ ת״ז ___ תאריך לידה ___) sit shifted
+           right by their own width and their fields land on the
+           label instead of exactly on the blank line beside it. */
+        const rtlItem=it.dir==="rtl"||/[\u0590-\u05FF\u0600-\u06FF]/.test(it.str);
+        if(rtlItem&&w>0&&x-w>=-2) x=x-w;
+        else if(x+w>p.wPt+2&&x-w>=0) x=x-w;
         return {str:it.str.replace(/\u0000/g,"_"),dir:it.dir||"ltr",x:x,y:p.hPt-it.transform[5]-h,w:w,h:h};
       });
     }catch(e){ p.textItems=[]; }
@@ -1668,9 +1747,13 @@ function trimAgainstText(p,f){
     if(it.x+it.w/2>=f.x+f.w/2){
       const nw=it.x-10-f.x;
       if(nw>=30) f.w=nw;
+      else if(it.x-10-f.w>=8) f.x=it.x-10-f.w;   /* shift left off the label, keep width */
+      else if(nw>=18) f.w=nw;
     }else{
       const nx=it.x+it.w+10;
       if(f.x+f.w-nx>=30){ f.w-=nx-f.x; f.x=nx; }
+      else if(nx+f.w<=p.wPt-8) f.x=nx;           /* shift right off the label */
+      else if(f.x+f.w-nx>=18){ f.w-=nx-f.x; f.x=nx; }
     }
   }
   return f;
@@ -3011,7 +3094,7 @@ function onFieldPointerDown(ev,f,el){
       /* the corner handle sizes the datum itself, not only its
          frame: taller frame = bigger digits, immediately */
       if(f.type==="text"||f.type==="date"){
-        f.fontSize=clamp(Math.round(f.h*0.62),6,72); f.sizeSet=true;
+        f.fontSize=clamp(Math.round(f.h*0.75),6,72); f.sizeSet=true;
         const ro=$("#fillSize"); if(ro) ro.textContent=sizeReadout(f);
       }
     }else{
@@ -3244,7 +3327,7 @@ document.querySelectorAll("[data-resize]").forEach(b=>b.addEventListener("click"
   else f.h=clamp(f.h+ +d[1],18,p.hPt-f.y);
   if(f.type==="check") f.h=f.w;
   if(d[0]==="h"&&(f.type==="text"||f.type==="date")){
-    f.fontSize=clamp(Math.round(f.h*0.62),6,72); f.sizeSet=true;
+    f.fontSize=clamp(Math.round(f.h*0.75),6,72); f.sizeSet=true;
   }
   commitHistory(); renderFields();
 }));
@@ -3381,7 +3464,7 @@ function renderFillSheet(){
   const f=q[fillIndex];
   selectedId=f.id;
   autoFitFont(f);
-  setZoom(fillWide?1:fillZoomFor(f));
+  setZoom(finalPreview||fillWide?1:fillZoomFor(f));   /* 👁 סופי = whole page, as in the final PDF */
   const done=q.filter(x=>x.value).length;
   const allDone=done===q.length;
   let inputHtml="";
@@ -3401,14 +3484,12 @@ function renderFillSheet(){
   }
   const others=orderedSigners().filter(n=>n!==fillSigner&&!(signerStatus(n).filled&&signerStatus(n).confirmed));
   const menuItems=[];
-  if(fillIndex>0) menuItems.push(["prev","הקודם"]);
   signersList().filter(n=>n!==fillSigner&&myQueue(n).length)
     .forEach(n=>menuItems.push(["signer","✍️ מלא את הצד של "+esc(n),n]));
   if(kindOf(f)==="date") menuItems.push(["today","היום ("+formatDate(todayIso())+")"]);
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature") menuItems.push(["upload","העלאת תמונת חתימה"]);
   menuItems.push(["zoom",fillWide?"🔍 קרוב לשדה":"🔍 עמוד מלא"]);
-  menuItems.push(["preview",finalPreview?"✎ חזרה לעריכה":"👁 איך ייראה סופי"]);
   menuItems.push(["send","שמור ושלח לצד השני 📤"+(others.length?" ("+esc(others[0])+")":"")]);
   menuItems.push(["backup","שמור קובץ גיבוי"]);
   sheet.classList.add("on");
@@ -3422,14 +3503,27 @@ function renderFillSheet(){
     '<div class="fillProg"><div id="fillProgBar" style="width:'+(done/q.length*100)+'%"></div></div>'+
     inputHtml+
     ctlHtml("fill",f)+
+    '<div class="fillNav">'+
+    '<button type="button" id="fillBack" class="backBtn" '+(fillIndex===0?"disabled ":"")+
+      'aria-label="אחורה — חזרה לשדה הקודם">→ אחורה</button>'+
+    '<button type="button" id="fillFinalBtn" class="finalBtn" aria-pressed="'+finalPreview+'" '+
+      'aria-label="תצוגה סופית — בלי מסגרות, בדיוק כמו ב־PDF הסופי">'+
+      (finalPreview?"✎ עריכה":"👁 סופי")+'</button>'+
     '<button id="fillNext" class="primary nextBtn">'+
-      (allDone&&others.length?"שמור ושלח לצד השני 📤":fillIndex<q.length-1&&!allDone?"הבא ←":"סיום ✓")+'</button>';
+      (allDone&&others.length?"שמור ושלח לצד השני 📤":fillIndex<q.length-1&&!allDone?"הבא ←":"סיום ✓")+'</button>'+
+    '</div>';
   renderFields();
   ensureFieldVisible(f);
   $("#fillClose").addEventListener("click",closeFillSheet);
+  $("#fillBack").addEventListener("click",()=>{
+    if(fillIndex<=0) return;
+    /* the current value already lives on the field (typed live),
+       so going back and forward again loses nothing */
+    fillIndex--; fillFocus=true; renderFillSheet();
+  });
+  $("#fillFinalBtn").addEventListener("click",()=>toggleFinalPreview());
   wireMore("fill",(act,arg)=>{
-    if(act==="prev"){ fillIndex--; fillFocus=true; renderFillSheet(); }
-    else if(act==="signer") openFillSheet(arg);
+    if(act==="signer") openFillSheet(arg);
     else if(act==="today"){
       f.value={text:formatDate(todayIso()),iso:todayIso()};
       clearConfirmed(f.signer); commitHistory();
@@ -3444,18 +3538,18 @@ function renderFillSheet(){
       fillWide=!fillWide;
       renderFillSheet();
     }
-    else if(act==="preview") toggleFinalPreview();
     else if(act==="send") saveAndSendOther();
     else if(act==="backup") exportPackage();
   });
   wireCtl("fill",fillCurrent,
-    cur=>{ renderFields(); ensureFieldVisible(cur); },
+    cur=>{ renderFields(); },
     ()=>{ fillFocus=true; renderFillSheet(); refreshSignerUI(); updateHint(); });
   $("#fillNext").addEventListener("click",()=>{
     const qq=myQueue(fillSigner);
     if(qq.every(x=>x.value)){
       const rest=orderedSigners().filter(n=>n!==fillSigner&&!(signerStatus(n).filled&&signerStatus(n).confirmed));
-      if(rest.length) saveAndSendOther(); else closeFillSheet();
+      if(rest.length) saveAndSendOther();
+      else showFinalApproval("סיום ✓",()=>closeFillSheet());
       return;
     }
     if(fillIndex<qq.length-1) fillIndex++;
@@ -3565,6 +3659,56 @@ function initFillPad(f){
   };
   c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
 }
+/* ---- full final-approval screen: the page(s) exactly as the
+   finished PDF will look (same size, position, font, alignment),
+   shown before every send / finish. Confirm runs the action;
+   back-to-editing returns with every value untouched. ---- */
+let finalApprovalCb=null;
+async function showFinalApproval(confirmLabel,cb){
+  finalApprovalCb=cb;
+  $("#finalConfirm").textContent=confirmLabel;
+  const wrap=$("#finalPages"); wrap.innerHTML="";
+  const scr=$("#finalApproval"); scr.classList.add("on"); scr.scrollTop=0;
+  const nums=[...new Set(fields.map(f=>f.page))].sort((a,b)=>a-b);
+  for(const num of (nums.length?nums:[1])){
+    const pg=pages[num-1]; if(!pg) continue;
+    const img=await pageImage(num);
+    if(!scr.classList.contains("on")) return;   /* closed meanwhile */
+    const div=document.createElement("div");
+    div.className="finalPage";
+    let html='<img class="pageImg" src="'+img.url+'" alt="עמוד '+num+' — תצוגה סופית" />';
+    for(const f of fields){
+      if(f.page!==num||!f.value) continue;
+      ensureStyle(f);
+      const pos='left:'+(f.x/pg.wPt*100)+'%;top:'+(f.y/pg.hPt*100)+'%;'+
+        'width:'+(f.w/pg.wPt*100)+'%;height:'+(f.h/pg.hPt*100)+'%';
+      const sigUrl=f.type==="signature"?safeDataUrl(f.value.dataUrl):null;
+      if(sigUrl) html+='<div class="finalVal" style="'+pos+'"><img class="sig" src="'+sigUrl+'" alt="" /></div>';
+      else if(f.type==="check"&&f.value.checked)
+        html+='<div class="finalVal" style="'+pos+'"><span class="inner" style="text-align:center;color:'+
+          f.color+';font-weight:800;font-size:'+(f.h*0.8/pg.wPt*100)+'cqw">✓</span></div>';
+      else if(f.type==="text"||f.type==="date"){
+        const txt=fieldValueText(f);
+        html+='<div class="finalVal" style="'+pos+'"><span class="inner" dir="'+
+          (f.format==="number"?"ltr":"auto")+'" style="text-align:'+f.align+';color:'+f.color+
+          ';font-family:'+FONT_STACK[f.font]+';font-weight:'+(f.bold?800:600)+
+          ';font-size:'+(fitFontSize(f,txt)/pg.wPt*100)+'cqw">'+esc(txt)+'</span></div>';
+      }
+    }
+    div.innerHTML=html;
+    wrap.appendChild(div);
+  }
+}
+function hideFinalApproval(){
+  $("#finalApproval").classList.remove("on");
+  finalApprovalCb=null;
+}
+$("#finalBackEdit").addEventListener("click",hideFinalApproval);
+$("#finalConfirm").addEventListener("click",()=>{
+  const cb=finalApprovalCb;
+  hideFinalApproval();
+  if(cb) cb();
+});
 /* final look: values only on the document, no frames — one tap back
    to editing, nothing is locked or flattened */
 function toggleFinalPreview(force){
@@ -3573,6 +3717,9 @@ function toggleFinalPreview(force){
   const btn=$("#finalPreviewBtn");
   if(btn){ btn.textContent=finalPreview?"✎ חזרה לעריכה":t("finalPreview");
            btn.setAttribute("aria-pressed",finalPreview?"true":"false"); }
+  const fb=$("#fillFinalBtn");
+  if(fb){ fb.textContent=finalPreview?"✎ עריכה":"👁 סופי";
+          fb.setAttribute("aria-pressed",finalPreview?"true":"false"); }
   if(finalPreview){ setTool("select"); toast("ככה זה ייראה בטופס הסופי 👁 «חזרה לעריכה» למעלה כדי להמשיך לגרור ולדייק."); }
   if(fillOpen){
     const cur=fillCurrent();
@@ -3586,14 +3733,18 @@ function toggleFinalPreview(force){
 /* save my filled side and hand the file to the other side: no server,
    so no personal link — one self-contained file, shared in one tap
    via WhatsApp / mail, with my side already filled and visible */
-async function saveAndSendOther(){
+function saveAndSendOther(){
+  if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר למלא ולשלוח."); return; }
+  showFinalApproval("שמור ושלח לצד השני 📤",()=>doSaveAndSendOther());
+}
+async function doSaveAndSendOther(){
   if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר למלא ולשלוח."); return; }
   let sender=(fillOpen&&fillSigner)||currentSigner;
   if(!myQueue(sender).length){
     const done=orderedSigners().find(n=>signerStatus(n).done>0);
     sender=done||orderedSigners()[0]||sender;
   }
-  if(allSignersDone()){ toast("כולם כבר חתמו ואישרו ✓ שולחים PDF סופי חתום."); shareSignedPdf(); return; }
+  if(allSignersDone()){ toast("כולם כבר חתמו ואישרו ✓ שולחים PDF סופי חתום."); shareSignedPdf(true); return; }
   const others=orderedSigners().filter(n=>n!==sender&&!(signerStatus(n).filled&&signerStatus(n).confirmed));
   if(!others.length){
     toast("בטופס יש כרגע רק צד אחד ("+sender+"). הוסיפו חותם שני עם «＋ חותם» ומקמו את השדות שלו, ואז אפשר לשלוח אליו.");
@@ -3819,11 +3970,12 @@ function openSignStart(){
   const vdb=$("#viewDocBtn");
   if(vdb) vdb.addEventListener("click",()=>{ closeSign(); toggleFinalPreview(true); });
   $("#openSendCenter").addEventListener("click",()=>openSendCenter());
-  $("#shareSigned").addEventListener("click",shareSignedPdf);
+  $("#shareSigned").addEventListener("click",()=>shareSignedPdf());
   $("#dlSigned").addEventListener("click",downloadSignedPdf);
   $("#exportPack2").addEventListener("click",exportPackage);
 }
 function closeSign(){
+  cardFinal=false; document.body.classList.remove("cardFinal");
   $("#signMode").classList.remove("on");
   refreshSignerUI(); renderFields(); updateHint();
 }
@@ -3951,7 +4103,7 @@ function wireStageField(f){
         f.h=clamp(orig.h+dy,18,p.hPt-f.y);
         if(f.type==="check") f.h=f.w;
         if(f.type==="text"||f.type==="date"){
-          f.fontSize=clamp(Math.round(f.h*0.62),6,72); f.sizeSet=true;
+          f.fontSize=clamp(Math.round(f.h*0.75),6,72); f.sizeSet=true;
           const ro=$("#cardSize"); if(ro) ro.textContent=sizeReadout(f);
         }
       }else{
@@ -4017,6 +4169,7 @@ window.addEventListener("resize",()=>{
 
 let padState=null;
 async function renderCard(){
+  cardFinal=false; document.body.classList.remove("cardFinal");
   const f=signQueue[signIndex];
   const total=signQueue.length;
   const filledCount=signQueue.filter(x=>x.value).length;
@@ -4042,7 +4195,6 @@ async function renderCard(){
   }
   const isLast=signIndex===total-1;
   const menuItems=[];
-  if(signIndex>0) menuItems.push(["prev","הקודם"]);
   menuItems.push(["skip","דלג על השדה"]);
   if(kindOf(f)==="date") menuItems.push(["today","היום ("+formatDate(todayIso())+")"]);
   if(f.value) menuItems.push(["clear","נקה"]);
@@ -4065,13 +4217,34 @@ async function renderCard(){
       '<div class="docStageInner" id="docStageInner"></div></div>'+
     '<div class="fillPanel">'+inputHtml+
     ctlHtml("card",f)+
+    '<div class="fillNav">'+
+    '<button type="button" id="cardBack" class="backBtn" '+(signIndex===0?"disabled ":"")+
+      'aria-label="אחורה — חזרה לשדה הקודם">→ אחורה</button>'+
+    '<button type="button" id="cardFinalBtn" class="finalBtn" aria-pressed="false" '+
+      'aria-label="תצוגה סופית — בלי מסגרות, בדיוק כמו ב־PDF הסופי">👁 סופי</button>'+
     '<button id="cardNext" class="primary nextBtn">'+(isLast?"סיום ✓":"הבא ←")+'</button>'+
-    '</div></div>';
+    '</div></div></div>';
   $("#signMode").scrollTop=0;
   buildStage(f);
+  $("#cardBack").addEventListener("click",()=>{
+    if(signIndex<=0) return;
+    saveCard(f,false);   /* keep what was typed/drawn, lose nothing */
+    signIndex--; renderCard();
+  });
+  $("#cardFinalBtn").addEventListener("click",ev=>{
+    cardFinal=!cardFinal;
+    document.body.classList.toggle("cardFinal",cardFinal);
+    if(cardFinal){ cardPrevFull=showFullPage; showFullPage=true; }
+    else showFullPage=cardPrevFull;
+    ev.currentTarget.textContent=cardFinal?"✎ עריכה":"👁 סופי";
+    ev.currentTarget.setAttribute("aria-pressed",cardFinal?"true":"false");
+    layoutStage(f,true);
+  });
   wireMore("card",act=>{
-    if(act==="prev"){ saveCard(f,false); signIndex--; renderCard(); }
-    else if(act==="skip"){ if(isLast) renderSummary(); else { signIndex++; renderCard(); } }
+    if(act==="skip"){
+      if(isLast){ saveCard(f,false); showFinalApproval("סיום ✓",()=>renderSummary()); }
+      else { signIndex++; renderCard(); }
+    }
     else if(act==="today"){
       f.value={text:formatDate(todayIso()),iso:todayIso()};
       clearConfirmed(f.signer); commitHistory(); renderCard();
@@ -4090,7 +4263,7 @@ async function renderCard(){
   $("#signBack").addEventListener("click",openSignStart);
   $("#cardNext").addEventListener("click",()=>{
     if(!saveCard(f,true)) return;
-    if(isLast) renderSummary();
+    if(isLast) showFinalApproval("סיום ✓",()=>renderSummary());
     else { signIndex++; renderCard(); }
   });
   if(f.type==="text"||f.type==="date"){
@@ -4300,7 +4473,7 @@ function renderSummary(){
     '</div></div>';
   $("#signMode").scrollTop=0;
   $("#signBack").addEventListener("click",openSignStart);
-  $("#shareSigned").addEventListener("click",shareSignedPdf);
+  $("#shareSigned").addEventListener("click",()=>shareSignedPdf());
   $("#dlSigned").addEventListener("click",downloadSignedPdf);
   const sendNext=$("#sendSigner");
   if(sendNext) sendNext.addEventListener("click",()=>sendChainNext());
@@ -4392,7 +4565,11 @@ async function downloadSignedPdf(){
   downloadBlob(blob, fileName+"-חתום.pdf");
   toast("הקובץ החתום ירד למכשיר ✓");
 }
-async function shareSignedPdf(){
+async function shareSignedPdf(approved){
+  if(!approved&&fields.some(f=>f.value)){
+    showFinalApproval("שליחת PDF חתום 📤",()=>shareSignedPdf(true));
+    return;
+  }
   const blob=await buildSignedPdfBlob();
   if(!blob) return;
   const res=await shareOrDownload(blob, fileName+"-חתום.pdf",
@@ -4467,6 +4644,7 @@ function buildStandaloneHtml(pack){
   const ms=q("#moreScreen"); if(ms) ms.className="";
   const rb=q("#resumeBtn"); if(rb) rb.hidden=true;
   q("#modal").className=""; q("#toast").className=""; q("#toast").textContent="";
+  const fa=q("#finalApproval"); if(fa){ fa.className=""; q("#finalPages").innerHTML=""; }
   q("#propsBar").className=""; q("#miniBar").className="";
   const fsh=q("#fillSheet"); if(fsh){ fsh.className=""; q("#fillSheetInner").innerHTML=""; }
   const fpb2=q("#finalPreviewBtn"); if(fpb2){ fpb2.textContent="👁 איך ייראה סופי"; fpb2.setAttribute("aria-pressed","false"); }
@@ -4683,7 +4861,7 @@ function renderParallelTab(body,signers){
   }));
   $("#mergeBtn").addEventListener("click",()=>$("#mergeInput").click());
   const fin=$("#sendFinalPdf");
-  if(fin) fin.addEventListener("click",shareSignedPdf);
+  if(fin) fin.addEventListener("click",()=>shareSignedPdf());
 }
 function renderChainTab(body,signers){
   const order=orderedSigners();
@@ -5054,7 +5232,7 @@ $("#sampleBtn").addEventListener("click",async()=>{
         try{ await deferredInstall.userChoice; }catch(err){}
         deferredInstall=null;
       }else{
-        /* no native prompt (iOS, or not yet offered): show the steps */
+        /* no native install offer on iOS: show the steps */
         more.classList.add("on"); chrome();
         const card=$a("#installCard");
         if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
