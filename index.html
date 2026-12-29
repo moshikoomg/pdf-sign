@@ -46,14 +46,19 @@
     border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:40px}
   input:focus,select:focus,textarea:focus{outline:2px solid #2563eb;outline-offset:1px}
 
-  /* sticky on BOTH axes (inset-inline-start = right in RTL): the
-     document pans sideways under a centred field, the toolbar must
-     stay pinned to the screen, never slide off with the page */
-  header{position:sticky;top:0;inset-inline-start:0;width:100vw;z-index:40;background:var(--panel);border-bottom:1px solid var(--line);
+  /* the toolbar is pinned to the screen (fixed), never part of the
+     panning document: the document pans sideways under a centred
+     field and the toolbar must not slide off with it */
+  header{position:fixed;top:0;inset-inline:0;z-index:40;background:var(--panel);border-bottom:1px solid var(--line);
     padding:5px 10px;display:none;flex-direction:column;gap:5px}
-  /* with a document open the body is as wide as the panning canvas
-     (page + room around it); on the home screen it is a normal page */
-  body.hasDoc:not(.appHome){width:max-content;min-width:100%}
+  /* with a document open the WINDOW never scrolls — only the
+     workspace scroller below does. Window scrolling on this RTL
+     page was the root bug: horizontal scroll clamps/shifts in RTL
+     (field centre landed at 785 instead of 960 on a wide desktop,
+     dragging right did not pan, dragging down hid the field behind
+     the fill panel until release). */
+  html,body{overflow-anchor:none}
+  body.hasDoc:not(.appHome){overflow:hidden}
   /* while filling, the document IS the screen: no toolbar at all,
      only the slim panel below the form (⋯ holds send / preview) */
   body.fillMode header{display:none!important}
@@ -269,17 +274,32 @@
      Without this room an RTL page wider than the screen cannot be
      scrolled to its right side at all — the field leaves the screen
      and the result is invisible. */
-  #workspace{padding:56vh 52vw calc(82vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  /* the workspace is its OWN full-screen scroller, forced LTR so
+     scrollLeft is plain positive arithmetic in both directions —
+     the document moves, the screen (toolbar / dock / fill panel,
+     all fixed) stays. overflow-anchor:none stops the browser from
+     counter-scrolling to keep an anchor node stable while a field
+     is dragged, which used to cancel the follow-cam pan. */
+  #workspace{display:none;direction:ltr;overflow-anchor:none}
+  #workspace.on{display:block;position:fixed;inset:0;z-index:1;
+    overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  /* the room around the page lives on an inner canvas sized by its
+     content (page + padding). Putting that padding on the fixed
+     scroller itself fails: border-box swallows it (52vw+52vw > the
+     scroller width), the page overflows both sides, the left part
+     is unreachable and a wide field clamps at scrollLeft=0,
+     off-centre — measured 753 vs 960 on a 1920 desktop. */
+  #workspaceInner{padding:56vh 52vw calc(82vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     padding:56dvh 52vw calc(82dvh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    display:none;flex-direction:column;align-items:center;gap:26px}
-  #workspace.on{display:flex}
+    display:flex;flex-direction:column;align-items:center;gap:26px;
+    width:max-content;min-width:100%;min-height:100%}
   .pageWrap{position:relative;background:#fff;box-shadow:var(--shadow);border-radius:3px;flex:none}
   /* PDF canvases must stay LTR even though the page is RTL: pdf.js draws
      glyph-by-glyph with fillText and never sets ctx.direction, so an RTL
      canvas makes textAlign:start resolve to "right" and every glyph is
      shifted left by its own width — Hebrew letters overlap and vanish. */
   .pageWrap canvas.page{display:block;width:100%;height:100%;border-radius:3px;direction:ltr}
-  .pageNum{position:absolute;top:-22px;inset-inline-start:2px;font-size:12.5px;color:var(--muted)}
+  .pageNum{position:absolute;top:-22px;right:2px;font-size:12.5px;color:var(--muted)}
   /* placing: tap adds, sideways drag draws the area, vertical drag still
      scrolls the document — the page must never be trapped */
   body.placing .pageWrap{cursor:crosshair;touch-action:pan-y pinch-zoom}
@@ -790,7 +810,7 @@
     <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · השדה תמיד במרכז</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ב · השדה תמיד במרכז</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחתימה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
@@ -985,7 +1005,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">הקובץ מעובד במכשיר ולא נשלח לשרת</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12 · השדה תמיד במרכז</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ב · השדה תמיד במרכז</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1629,7 +1649,7 @@ async function loadPdf(bytes, name, opts){
   selectedId = null; propsExpanded = false; pageImgCache = {}; zoom = 1;
   smartCache = null; smartPromise = null; smartDismissed = false; rtlCache = null;
   plannedSigners = chainOrder.slice(); quizAnswers = {}; reviewMode = false;
-  fillOpen=false; fillSigner=null; fillIndex=0; finalPreview=false;
+  fillOpen=false; fillSigner=null; fillIndex=0; finalPreview=false; fillOrder=null;
   document.body.classList.remove("finalPreview","fillMode");
   const fs=$("#fillSheet"); if(fs) fs.classList.remove("on");
   const fpb=$("#finalPreviewBtn"); if(fpb){ fpb.textContent=t("finalPreview"); fpb.setAttribute("aria-pressed","false"); }
@@ -1664,14 +1684,17 @@ async function loadPdf(bytes, name, opts){
 }
 
 async function buildPages(){
-  const ws=$("#workspace"); ws.innerHTML=""; pages=[];
+  const ws=$("#workspace");
+  ws.innerHTML='<div id="workspaceInner"></div>';
+  const inner=ws.firstChild;
+  pages=[];
   for(let n=1;n<=pdfDoc.numPages;n++){
     const page=await pdfDoc.getPage(n);
     const vp=page.getViewport({scale:1});
     const wrap=document.createElement("div");
     wrap.className="pageWrap"; wrap.dataset.page=n;
     wrap.innerHTML='<span class="pageNum">עמוד '+n+' מתוך '+pdfDoc.numPages+'</span><canvas class="page"></canvas>';
-    ws.appendChild(wrap);
+    inner.appendChild(wrap);
     pages.push({num:n,wPt:vp.width,hPt:vp.height,wrap,canvas:wrap.querySelector("canvas"),renderedAt:0,pageObj:page,textItems:null});
     wrap.addEventListener("pointerdown", onPagePointerDown);
   }
@@ -2683,24 +2706,43 @@ function selectField(id){
    keeps panning, so a field can be dragged to any corner. The
    workspace carries room around the page (see #workspace padding)
    so even a corner field can reach the centre. */
+/* the document scroller — the ONLY thing that pans. The window
+   itself never scrolls while a document is open (see CSS), so RTL
+   window-scroll clamping can no longer strand the field off-centre
+   or behind the fill panel. */
+function docScroller(){ return $("#workspace"); }
+function panDocBy(dx,dy){
+  const ws=docScroller();
+  if(ws&&ws.classList.contains("on"))
+    ws.scrollBy({left:dx,top:dy,behavior:"instant"});
+  else window.scrollBy(dx,dy);
+}
+/* free screen band: below the toolbar, above EVERY fixed bottom
+   overlay actually on screen (fill panel / editor sheet / quiz /
+   mini-bar / dock / banners), measured from their real rects so
+   offsets and safe-area padding are already included. The field
+   centre is pinned to the centre of this band — horizontally the
+   exact screen centre, vertically never behind the panel. */
 function visibleBand(){
+  const vh=window.innerHeight;
+  let top=0;
   const tb=$("#toolbar");
-  const top=tb?tb.offsetHeight:0;
-  let bottomObs=0;
-  const sheet=$("#fillSheet");
-  if(fillOpen&&sheet&&sheet.classList.contains("on")) bottomObs=Math.max(bottomObs,sheet.offsetHeight);
-  const props=$("#propsBar");
-  if(props&&props.classList.contains("on")) bottomObs=Math.max(bottomObs,props.offsetHeight);
-  const quiz=$("#quiz");
-  if(quiz&&quiz.classList.contains("on")) bottomObs=Math.max(bottomObs,quiz.offsetHeight);
-  const dock=$("#dock");
-  if(dock&&dock.offsetHeight){
-    let d=dock.offsetHeight;
-    const mini=$("#miniBar");
-    if(mini&&mini.classList.contains("on")) d+=mini.offsetHeight+14;
-    bottomObs=Math.max(bottomObs,d);
+  if(tb&&tb.classList.contains("on")&&!document.body.classList.contains("fillMode")){
+    const r=tb.getBoundingClientRect();
+    if(r.height>0) top=Math.max(top,r.bottom);
   }
-  const bottom=Math.max(top+80,window.innerHeight-bottomObs);
+  let bottom=vh;
+  const overlays=["#fillSheet","#propsBar","#quiz","#miniBar","#dock",
+                  "#smartBanner","#reviewBar","#placePill"];
+  for(const sel of overlays){
+    const el=$(sel);
+    if(!el) continue;
+    if(sel!=="#dock"&&!el.classList.contains("on")) continue;
+    const r=el.getBoundingClientRect();
+    if(r.height>0&&r.top<vh&&r.bottom>vh-4)
+      bottom=Math.min(bottom,r.top);
+  }
+  if(bottom<top+80) bottom=top+80;
   return {left:0,right:window.innerWidth,top:top,bottom:bottom,
           cx:window.innerWidth/2,cy:(top+bottom)/2};
 }
@@ -2708,15 +2750,26 @@ function centerFieldNow(f,el){
   if(!f||finalPreview) return;
   el=el||document.querySelector('.field[data-id="'+f.id+'"]');
   if(!el) return;
-  const r=el.getBoundingClientRect(), band=visibleBand();
-  const dx=(r.left+r.width/2)-band.cx, dy=(r.top+r.height/2)-band.cy;
-  if(Math.abs(dx)>0.5||Math.abs(dy)>0.5) window.scrollBy(dx,dy);
+  /* two passes: pan, re-measure, pan the residue — exact centre
+     even if the first pan was clamped or layout shifted under us.
+     Called on every pointermove, so the page moves DURING the
+     drag, never only after release. */
+  for(let i=0;i<2;i++){
+    const r=el.getBoundingClientRect(), band=visibleBand();
+    const dx=(r.left+r.width/2)-band.cx, dy=(r.top+r.height/2)-band.cy;
+    if(Math.abs(dx)<=0.5&&Math.abs(dy)<=0.5) break;
+    panDocBy(dx,dy);
+  }
 }
 function ensureFieldVisible(f){
   if(!f) return;
+  /* centre now, next frame, and once more after the fill panel /
+     input focus settle — the panel height is final only then */
+  centerFieldNow(f);
   requestAnimationFrame(()=>{
     if(finalPreview){ scrollPageTop(); return; }
     centerFieldNow(f);
+    requestAnimationFrame(()=>centerFieldNow(f));
   });
 }
 /* whole-page view (final look / fresh document): page top under the
@@ -2725,11 +2778,11 @@ function ensureFieldVisible(f){
 function scrollPageTop(){
   const p=pages[0]; if(!p||!p.wrap) return;
   const r=p.wrap.getBoundingClientRect();
-  const tb=$("#toolbar"), head=tb?tb.offsetHeight:0;
+  const head=visibleBand().top;
   const dx=r.width>=window.innerWidth ? r.right-window.innerWidth
                                       : r.left-(window.innerWidth-r.width)/2;
   const dy=r.top-(head+10);
-  if(Math.abs(dx)>0.5||Math.abs(dy)>0.5) window.scrollBy(dx,dy);
+  if(Math.abs(dx)>0.5||Math.abs(dy)>0.5) panDocBy(dx,dy);
 }
 /* edge auto-pan while dragging: pointer held near an edge of the
    free band keeps the page panning (px/sec, faster nearer the edge),
@@ -3086,7 +3139,7 @@ function onFieldDupPointerDown(ev,f){
     if(!moved) placeCopyBelow(c,f,p);
     commitHistory(); renderFields(); updateHint();
     if(reviewMode) showReviewBar();
-    if(!moved) ensureFieldVisible(c);
+    ensureFieldVisible(c);   /* centred during the drag AND on release */
     toast(moved
       ? "שוכפל ⧉ "+c.label+" · "+c.signer+" ✓"
       : "שוכפל ⧉ "+c.label+" · "+c.signer+" — גררו את העותק למקום הנכון");
@@ -3135,7 +3188,7 @@ function onPagePointerDown(ev){
   /* finger held at an edge: the page pans under it, the drawn area
      keeps growing past the screen instead of stopping at the edge */
   const stopPan=startEdgePan(()=>lastE,visibleBand,(px,py,e)=>{
-    if(!rectEl) return; window.scrollBy(px,py); move(e);
+    if(!rectEl) return; panDocBy(px,py); move(e);
   });
   function up(){
     stopPan();
@@ -3261,7 +3314,9 @@ function onFieldPointerDown(ev,f,el){
       /* second tap on the selected field opens the editor sheet */
       propsExpanded=true; renderFields();
     }
-    if(!moved&&!fillOpen) ensureFieldVisible(f);
+    /* centred during the drag and still centred on release, above
+       whichever panel is now open (fill / editor sheet / mini-bar) */
+    ensureFieldVisible(f);
   }
   window.addEventListener("pointermove",move);
   window.addEventListener("pointerup",up);
@@ -3543,18 +3598,37 @@ $("#propSample").addEventListener("change",()=>styleChanged(true));
    row (text/number/date/V/signature), − size +, and Next; the
    rest is in a small ⋯ menu. Drag the datum itself on the form
    to place it, drag its blue corner handle to resize. */
+let fillOrder=null;   /* snapshot of the fill queue order, taken on open */
 function myQueue(name){
   const rtl=docIsRtl();
-  return fields.filter(f=>f.signer===name)
+  const sorted=fields.filter(f=>f.signer===name)
                .sort((a,b)=>a.page-b.page||(Math.abs(a.y-b.y)>24?a.y-b.y:(rtl?b.x-a.x:a.x-b.x)));
+  /* while filling, the order is FROZEN: dragging the current field
+     past the next one must not re-sort the queue mid-drag and turn
+     "current field" into a different field under the finger */
+  if(fillOpen&&name===fillSigner&&fillOrder){
+    const byId=new Map(sorted.map(f=>[f.id,f]));
+    const frozen=fillOrder.map(id=>byId.get(id)).filter(Boolean);
+    for(const f of sorted) if(!fillOrder.includes(f.id)) frozen.push(f);
+    return frozen;
+  }
+  return sorted;
 }
 let fillFocus=false, fillWide=false;
 /* close auto-zoom around the current field: its line and datum
    fill the screen width, so what you type is what you see */
 function fillZoomFor(f){
   const p=pages[f.page-1]; if(!p) return 1;
-  const crop=clamp(f.w*1.35,p.wPt*0.34,p.wPt*0.66);
-  return clamp(p.wPt/crop,1,3.2);
+  /* a WIDE field must fit whole on screen, not just its centre:
+     the crop is never narrower than the field plus a margin */
+  const crop=Math.min(p.wPt,Math.max(clamp(f.w*1.35,p.wPt*0.34,p.wPt*0.66),f.w*1.1));
+  let z=clamp(p.wPt/crop,0.5,3.2);
+  /* a tall field must also fit the free band above the panel */
+  const avail=Math.min(document.documentElement.clientWidth,980);
+  const bandH=Math.max(160,window.innerHeight*0.5);
+  const zH=bandH*p.wPt/(avail*Math.max(1,f.h));
+  if(zH<z) z=clamp(zH,0.5,3.2);
+  return z;
 }
 function openFillSheet(signer,fieldId){
   if(!fields.length){ toast("קודם מקמו שדות על המסמך — למשל ✨ «הכול» או ◎ סימון חכם למטה."); return; }
@@ -3565,8 +3639,9 @@ function openFillSheet(signer,fieldId){
     if(!withFields.length){ toast("אין שדות למילוי."); return; }
     name=withFields[0];
   }
-  fillSigner=name; currentSigner=name;
+  fillSigner=name; currentSigner=name; fillOrder=null;
   const q=myQueue(name);
+  fillOrder=q.map(f=>f.id);
   const byId=fieldId!=null?q.findIndex(f=>f.id===fieldId):-1;
   const firstEmpty=q.findIndex(f=>!f.value);
   fillIndex=byId>=0?byId:(firstEmpty<0?0:firstEmpty);
@@ -3576,7 +3651,7 @@ function openFillSheet(signer,fieldId){
   refreshSignerUI(); updateHint();
 }
 function closeFillSheet(){
-  fillOpen=false; fillWide=false;
+  fillOpen=false; fillWide=false; fillOrder=null;
   document.body.classList.remove("fillMode");
   $("#fillSheet").classList.remove("on");
   setZoom(1);   /* back to the whole page, edge to edge */
@@ -3715,7 +3790,11 @@ function renderFillSheet(){
     });
     inp.addEventListener("change",()=>commitHistory());
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#fillNext").click(); } });
-    if(fillFocus&&f.type==="text"&&f.format!=="date") setTimeout(()=>inp.focus(),60);
+    /* preventScroll: a plain focus() makes the browser scroll the
+       document to reveal the input, throwing the field off-centre
+       (the 785-vs-960 bug). Re-centre after focus for good measure. */
+    if(fillFocus&&f.type==="text"&&f.format!=="date")
+      setTimeout(()=>{ inp.focus({preventScroll:true}); centerFieldNow(f); },60);
   }
   const checkBtn=$("#fillCheck");
   if(checkBtn) checkBtn.addEventListener("click",()=>{
@@ -4009,8 +4088,8 @@ function setZoom(z){
   if(cur) centerFieldNow(cur);
   else if(anchor){
     const r=anchor.p.wrap.getBoundingClientRect();
-    window.scrollBy((r.left+anchor.fx*r.width)-anchor.cx,
-                    (r.top+anchor.fy*r.height)-anchor.cy);
+    panDocBy((r.left+anchor.fx*r.width)-anchor.cx,
+             (r.top+anchor.fy*r.height)-anchor.cy);
   }
   clearTimeout(zoomTimer);
   zoomTimer=setTimeout(()=>{ pages.forEach(p=>{p.renderedAt=0;}); observePages(); },160);
@@ -4028,6 +4107,13 @@ window.addEventListener("resize",()=>{
   if(cur&&!finalPreview) centerFieldNow(cur);
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(()=>{ pages.forEach(p=>p.renderedAt=0); observePages(); },200);
+});
+/* phone keyboard opening/closing shrinks the visual viewport
+   without always firing window resize — re-centre above the panel */
+if(window.visualViewport) window.visualViewport.addEventListener("resize",()=>{
+  if(!pdfDoc||finalPreview) return;
+  const cur=fillOpen?fillCurrent():getField(selectedId);
+  if(cur) requestAnimationFrame(()=>centerFieldNow(cur));
 });
 document.addEventListener("keydown",e=>{
   const tag=(document.activeElement||{}).tagName;
@@ -4212,9 +4298,9 @@ function layoutStage(f,center){
     stageView.ry=-(sh/scale-p.hPt)/2;
   }else{
     /* close crop: the field's line and datum fill the screen width
-       (a wide frame still keeps a margin of context around it) */
-    const rw=clamp(f.w*1.35,p.wPt*0.34,p.wPt*0.66);
-    scale=sw/rw;
+       (a wide frame still fits whole, with a margin around it) */
+    const rw=Math.min(p.wPt,Math.max(clamp(f.w*1.35,p.wPt*0.34,p.wPt*0.66),f.w*1.1));
+    scale=Math.min(sw/rw,(sh*0.92)/Math.max(1,f.h));
     if(center||stageView.page!==f.page){
       /* exact centre, even for a corner field: rx/ry may go past the
          page edge — the grey stage shows where the page ends. The
@@ -4481,7 +4567,7 @@ async function renderCard(){
     inp.addEventListener("input",upd); upd();
     inp.addEventListener("change",()=>commitHistory());
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter") $("#cardNext").click(); });
-    if(f.type==="text"&&f.format!=="date") setTimeout(()=>inp.focus(),80);
+    if(f.type==="text"&&f.format!=="date") setTimeout(()=>inp.focus({preventScroll:true}),80);
   }
   if(f.type==="check"){
     $("#cardCheck").addEventListener("click",()=>{
