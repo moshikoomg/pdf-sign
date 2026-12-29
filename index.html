@@ -302,7 +302,7 @@
   .pageNum{position:absolute;top:-22px;right:2px;font-size:12.5px;color:var(--muted)}
   /* placing: tap adds, sideways drag draws the area, vertical drag still
      scrolls the document — the page must never be trapped */
-  body.placing .pageWrap{cursor:crosshair;touch-action:pan-y pinch-zoom}
+  body.placing .pageWrap{cursor:crosshair;touch-action:pan-y}
   .drawRect{position:absolute;border:2.5px solid var(--accent);background:rgba(217,45,32,.13);
     border-radius:8px;pointer-events:none;z-index:6}
   .guide{position:absolute;background:#2563eb;pointer-events:none;z-index:5;opacity:.75}
@@ -310,7 +310,7 @@
   .guide.h{left:0;right:0;height:1.5px}
   /* unselected field: a vertical swipe starting on it scrolls the page,
      a tap selects it; once selected, dragging moves it */
-  .field{position:absolute;border:2px dashed;border-radius:8px;cursor:grab;touch-action:pan-y pinch-zoom;
+  .field{position:absolute;border:2px dashed;border-radius:8px;cursor:grab;touch-action:pan-x pan-y;
     display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
   .field.selected{touch-action:none}
   /* generous invisible grab area so small fields are easy to catch with a finger */
@@ -485,7 +485,7 @@
      is dragged / resized by its corner handle right here. */
   .docStage{position:relative;overflow:hidden;
     background:var(--bg);flex:1;min-height:200px;
-    touch-action:pan-y pinch-zoom;cursor:grab}
+    touch-action:pan-y;cursor:grab}
   .docStageInner{position:absolute;left:0;top:0;transform-origin:0 0;direction:ltr}
   .docStageInner img.pageImg{display:block;direction:ltr;user-select:none;-webkit-user-drag:none}
   .stageField{position:absolute;border:2px dashed;border-radius:7px;display:flex;align-items:center;
@@ -986,6 +986,42 @@
   .linkBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .linkBtns .bigCopy{min-height:62px;font-size:18px}
   .deskLinkBox .lbRow{grid-template-columns:1fr 1fr!important}
+  /* ============ DOCUMENT ZOOM, like every PDF site ============
+     Pinching zooms ONLY the document — the toolbar, dock and
+     panels stay exactly the same size. That means the browser's
+     own pinch-zoom (which grows the whole screen together) is
+     switched off over the document and the controls, and our
+     pinch handler drives the page scale instead. The floating
+     − % + control is fixed to the screen edge, always the same
+     size, one thumb-tap away; tapping the % fits the page width. */
+  #workspace.on{touch-action:pan-x pan-y}
+  body.hasDoc:not(.appHome) header,body.hasDoc:not(.appHome) #dock,
+  body.hasDoc:not(.appHome) #miniBar,body.hasDoc:not(.appHome) #propsBar,
+  body.hasDoc:not(.appHome) #fillSheet,body.hasDoc:not(.appHome) #quickBar,
+  #signMode{touch-action:pan-x pan-y}
+  #zoomCtl{position:fixed;z-index:47;inset-inline-end:8px;top:50%;
+    transform:translateY(-50%);display:none;flex-direction:column;align-items:stretch;
+    gap:2px;padding:4px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
+    border:1.5px solid var(--line);border-radius:999px;
+    box-shadow:0 10px 28px rgba(20,60,35,.22);touch-action:pan-x pan-y}
+  body.hasDoc:not(.appHome) #zoomCtl{display:flex}
+  body.fillMode #zoomCtl{top:34%}
+  #zoomCtl button{border:none;background:transparent;border-radius:999px;
+    min-width:48px;min-height:48px;padding:2px;font-size:26px;font-weight:800;
+    color:var(--ink);line-height:1}
+  #zoomCtl button:active{background:#e8f7ee}
+  #zoomCtl button:disabled{opacity:.32}
+  #zoomCtl #zoomPct{font-size:13.5px;min-height:42px;color:#14532d;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    border-radius:0;direction:ltr}
+  @media (min-width:1024px){
+    /* beside the side panel, clear of the tools rail */
+    #zoomCtl{left:auto;right:344px}
+  }
+  @media (max-height:480px){
+    #zoomCtl button{min-height:42px;min-width:44px}
+    #zoomCtl #zoomPct{min-height:36px}
+  }
 </style>
 </head>
 <body>
@@ -994,10 +1030,8 @@
   <div class="bar">
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-    <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
-    <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ז · אייקונים ליד הסימון · קישור ישר למילוי</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ח · זום רק למסמך: צביטה או +/− בצד</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1083,6 +1117,12 @@
 </div>
 
 <div id="quickBar" role="toolbar" aria-label="אייקוני בחירה ליד הסימון"></div>
+
+<div id="zoomCtl" role="toolbar" aria-label="זום המסמך">
+  <button id="zoomIn" title="הגדל את המסמך" aria-label="הגדל את המסמך">+</button>
+  <button id="zoomPct" title="התאמה לרוחב העמוד" aria-label="התאמה לרוחב העמוד">100%</button>
+  <button id="zoomOut" title="הקטן את המסמך" aria-label="הקטן את המסמך">−</button>
+</div>
 
 <div id="propsBar">
   <div class="sheetHead">
@@ -1216,7 +1256,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — לשרת נשלח רק כששולחים קישור לצד השני</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ז · אייקונים ליד הסימון · קישור ישר למילוי</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ח · זום רק למסמך: צביטה או +/− בצד</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1468,6 +1508,7 @@ let fields = [];
 let selectedId = null, activeTool = "select", currentSigner = "חותם 1";
 let propsExpanded = false;   /* full editor sheet: only on explicit request */
 let zoom = 1, uid = 1;
+let pinchSuppressUntil = 0;   /* taps are ignored right after a pinch zoom */
 let history = [], hIndex = -1;
 let pageImgCache = {};
 let signQueue = [], signIndex = 0, signFilter = null, showFullPage = false;
@@ -1948,6 +1989,7 @@ function layoutPages(){
     p.wrap.style.height=(p.hPt*s)+"px";
   }
   renderFields();
+  if(typeof updateZoomUI==="function") updateZoomUI();
 }
 let observer=null;
 function observePages(){
@@ -3525,6 +3567,7 @@ function onPagePointerDown(ev){
     const sx=ev.clientX, sy=ev.clientY, t0=Date.now();
     const up=e=>{
       window.removeEventListener("pointerup",up);
+      if(Date.now()<pinchSuppressUntil) return;   /* finger lift after a pinch, not a tap */
       if(Math.hypot(e.clientX-sx,e.clientY-sy)<10&&Date.now()-t0<500){
         /* tap on an empty spot: the choice icons pop up beside the
            finger — ◎ smart or a type, and the field is born there */
@@ -3607,7 +3650,8 @@ function onFieldPointerDown(ev,f,el){
     const up=e=>{
       window.removeEventListener("pointerup",up);
       window.removeEventListener("pointercancel",up);
-      if(e.type==="pointerup"&&Math.hypot(e.clientX-sx,e.clientY-sy)<12&&Date.now()-t0<600){
+      if(e.type==="pointerup"&&Date.now()>=pinchSuppressUntil&&
+         Math.hypot(e.clientX-sx,e.clientY-sy)<12&&Date.now()-t0<600){
         selectField(f.id);
         syncFillToField(f);
       }
@@ -4509,35 +4553,123 @@ $("#signerChips").addEventListener("click",e=>{
   refreshSignerUI(); updateHint();
 });
 $("#undoBtn").addEventListener("click",undo);
+/* ===== document zoom — ONLY the document grows =====
+   Pinch (two fingers), the floating − % + control, Ctrl+wheel /
+   trackpad pinch and Ctrl +/−/0 all drive this one scale. The
+   toolbar, dock and panels are fixed to the screen and never
+   change size. anchorPt ({x,y} client coords) pins the document
+   point under the fingers / cursor in place while zooming, the
+   way every PDF viewer behaves; without it, the selected field
+   (or the screen centre) stays put. */
+const ZOOM_MIN=0.5, ZOOM_MAX=5;
 let zoomTimer;
-function setZoom(z){
-  const cur=finalPreview?null:(fillOpen?fillCurrent():getField(selectedId));
+function updateZoomUI(){
+  const pct=$("#zoomPct"); if(!pct) return;
+  pct.textContent=Math.round(zoom*100)+"%";
+  $("#zoomIn").disabled=zoom>=ZOOM_MAX-0.001;
+  $("#zoomOut").disabled=zoom<=ZOOM_MIN+0.001;
+}
+function setZoom(z,anchorPt){
+  const cur=anchorPt?null:(finalPreview?null:(fillOpen?fillCurrent():getField(selectedId)));
   let anchor=null;
-  if(!cur&&pages.length){
+  if(pages.length&&(anchorPt||!cur)){
     const band=visibleBand();
+    const cx=anchorPt?anchorPt.x:band.cx, cy=anchorPt?anchorPt.y:band.cy;
+    /* nearest page to the anchor point — the fractions may fall
+       outside 0..1 over the grey room around the page, and the
+       pan maths below still holds */
+    let best=null,bd=Infinity;
     for(const p of pages){
       const r=p.wrap.getBoundingClientRect();
-      if(band.cx>=r.left&&band.cx<=r.right&&band.cy>=r.top&&band.cy<=r.bottom){
-        anchor={p:p,fx:(band.cx-r.left)/r.width,fy:(band.cy-r.top)/r.height,
-                cx:band.cx,cy:band.cy};
-        break;
-      }
+      const dx=Math.max(r.left-cx,0,cx-r.right), dy=Math.max(r.top-cy,0,cy-r.bottom);
+      const d=dx*dx+dy*dy;
+      if(d<bd){ bd=d; best={p:p,fx:(cx-r.left)/r.width,fy:(cy-r.top)/r.height,cx:cx,cy:cy}; }
     }
+    anchor=best;
   }
-  zoom=clamp(z,0.5,3.4);
+  zoom=clamp(z,ZOOM_MIN,ZOOM_MAX);
   layoutPages();
-  if(cur&&isDesktop()) ensureFieldVisible(cur);
-  else if(cur) centerFieldNow(cur);
-  else if(anchor){
+  if(anchor){
     const r=anchor.p.wrap.getBoundingClientRect();
     panDocBy((r.left+anchor.fx*r.width)-anchor.cx,
              (r.top+anchor.fy*r.height)-anchor.cy);
   }
+  else if(cur&&isDesktop()) ensureFieldVisible(cur);
+  else if(cur) centerFieldNow(cur);
+  updateZoomUI();
+  /* the canvas stretches with the page instantly; the sharp
+     re-render waits until the gesture settles */
   clearTimeout(zoomTimer);
   zoomTimer=setTimeout(()=>{ pages.forEach(p=>{p.renderedAt=0;}); observePages(); },160);
 }
-$("#zoomIn").addEventListener("click",()=>setZoom(zoom*1.3));
-$("#zoomOut").addEventListener("click",()=>setZoom(zoom/1.3));
+$("#zoomIn").addEventListener("click",()=>setZoom(zoom*1.25));
+$("#zoomOut").addEventListener("click",()=>setZoom(zoom/1.25));
+/* tap the % = fit the page to the screen width, back to 100% */
+$("#zoomPct").addEventListener("click",()=>{
+  if(fillOpen){ fillWide=true; renderFillSheet(); }
+  else{ setZoom(1); scrollPageTop(); }
+});
+/* pinch: two fingers on the document zoom it around the point
+   between them. touch-action (CSS above) keeps the browser from
+   zooming the whole screen, so both fingers reach us as pointer
+   events; one finger still pans / drags / taps exactly as before. */
+let pinchState=null, pinchCancelling=false;
+const pinchPointers=new Map();
+function pinchMidDist(){
+  const pts=[...pinchPointers.values()];
+  return {mid:{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2},
+          dist:Math.max(10,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y))};
+}
+$("#workspace").addEventListener("pointerdown",e=>{
+  if(e.pointerType!=="touch") return;
+  pinchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinchPointers.size===2){
+    const md=pinchMidDist();
+    pinchState={startDist:md.dist,startZoom:zoom};
+    pinchSuppressUntil=Date.now()+800;
+    /* end the one-finger drag / draw / tap the first finger may
+       have started, so the field does not wander while zooming */
+    pinchCancelling=true;
+    window.dispatchEvent(new PointerEvent("pointercancel",
+      {pointerId:[...pinchPointers.keys()][0]}));
+    pinchCancelling=false;
+    e.preventDefault(); e.stopPropagation();
+  }
+},true);
+window.addEventListener("pointermove",e=>{
+  if(!pinchPointers.has(e.pointerId)) return;
+  pinchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinchState&&pinchPointers.size>=2){
+    const md=pinchMidDist();
+    pinchSuppressUntil=Date.now()+800;
+    setZoom(pinchState.startZoom*md.dist/pinchState.startDist,md.mid);
+    e.preventDefault();
+  }
+},{passive:false});
+function pinchPointerEnd(e){
+  if(pinchCancelling) return;
+  if(pinchPointers.delete(e.pointerId)&&pinchPointers.size<2){
+    if(pinchState) pinchSuppressUntil=Date.now()+800;
+    pinchState=null;
+  }
+}
+window.addEventListener("pointerup",pinchPointerEnd);
+window.addEventListener("pointercancel",pinchPointerEnd);
+/* iOS Safari: block its whole-screen pinch while a document is
+   open (our handler above zooms the document instead); the home
+   screen keeps normal browser zoom */
+["gesturestart","gesturechange"].forEach(ev=>
+  document.addEventListener(ev,e=>{
+    if(document.body.classList.contains("hasDoc")&&
+       !document.body.classList.contains("appHome")) e.preventDefault();
+  },{passive:false}));
+/* computer: Ctrl+wheel and trackpad pinch zoom the document
+   around the cursor, like every PDF site */
+$("#workspace").addEventListener("wheel",e=>{
+  if(!(e.ctrlKey||e.metaKey)||!pdfDoc) return;
+  e.preventDefault();
+  setZoom(zoom*Math.exp(-e.deltaY*0.002),{x:e.clientX,y:e.clientY});
+},{passive:false});
 let resizeTimer, wasDesktop=isDesktop();
 window.addEventListener("resize",()=>{
   const deskNow=isDesktop();
@@ -4571,6 +4703,12 @@ document.addEventListener("keydown",e=>{
   }
   if(e.key==="Escape"&&quickPlace) hideQuickBar();
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); undo(); }
+  /* Ctrl +/−/0 zoom the document only, never the whole screen */
+  if((e.ctrlKey||e.metaKey)&&pdfDoc&&!$("#signMode").classList.contains("on")){
+    if(e.key==="+"||e.key==="="){ e.preventDefault(); setZoom(zoom*1.25); }
+    else if(e.key==="-"||e.key==="_"){ e.preventDefault(); setZoom(zoom/1.25); }
+    else if(e.key==="0"){ e.preventDefault(); setZoom(1); scrollPageTop(); }
+  }
 });
 
 /* modal */
@@ -4725,6 +4863,7 @@ function startCards(filter){
    only the input, the kind row, − size + and Next (⋯ for the rest).
    Dragging the document background pans the view. */
 let stageView=null;   /* {page,rx,ry,scale} — crop origin in pt */
+let stageZoom=1;      /* signer's own pinch zoom over the auto crop */
 function stageValueHtml(f,scale){
   ensureStyle(f);
   const sigUrl=f.type==="signature"&&f.value?safeDataUrl(f.value.dataUrl):null;
@@ -4755,6 +4894,7 @@ async function buildStage(f){
   if(!document.body.contains(stage)) return;   /* card changed meanwhile */
   inner.innerHTML='<img class="pageImg" src="'+img.url+'" alt="" draggable="false" />';
   stageView={page:f.page,rx:0,ry:0,scale:1};
+  stageZoom=1;   /* each field starts at its auto crop */
   layoutStage(f,true);
   wireStage(f);
 }
@@ -4765,20 +4905,20 @@ function layoutStage(f,center){
   const sw=stage.clientWidth||320, sh=stage.clientHeight||320;
   let scale;
   if(showFullPage){
-    scale=Math.min(sw/p.wPt,sh/p.hPt);
+    scale=Math.min(sw/p.wPt,sh/p.hPt)*stageZoom;
     stageView.rx=-(sw/scale-p.wPt)/2;
     stageView.ry=-(sh/scale-p.hPt)/2;
   }else{
     /* close crop: the field's line and datum fill the screen width
        (a wide frame still fits whole, with a margin around it) */
     const rw=Math.min(p.wPt,Math.max(clamp(f.w*1.35,p.wPt*0.34,p.wPt*0.66),f.w*1.1));
-    scale=Math.min(sw/rw,(sh*0.92)/Math.max(1,f.h));
+    scale=Math.min(sw/rw,(sh*0.92)/Math.max(1,f.h))*stageZoom;
     if(center||stageView.page!==f.page){
       /* exact centre, even for a corner field: rx/ry may go past the
          page edge — the grey stage shows where the page ends. The
          old clamp to page bounds pushed corner fields off-centre
          and let a drag carry the field out of the crop entirely. */
-      stageView.rx=f.x+f.w/2-rw/2;
+      stageView.rx=f.x+f.w/2-(sw/scale)/2;
       stageView.ry=f.y+f.h/2-(sh/scale)/2;
     }
   }
@@ -4887,7 +5027,7 @@ function wireStage(f){
   /* drag the document background to pan the crop (touch: sideways,
      so a vertical swipe still scrolls the card) */
   stage.addEventListener("pointerdown",ev=>{
-    if(!ev.isPrimary||!stageView||showFullPage) return;
+    if(!ev.isPrimary||!stageView||(showFullPage&&stageZoom<=1.02)) return;
     if(ev.target.closest(".stageField.cur")) return;
     const p=pages[f.page-1], s=stageView.scale;
     const startX=ev.clientX, startY=ev.clientY;
@@ -4915,6 +5055,62 @@ window.addEventListener("resize",()=>{
   const f=signQueue[signIndex];
   if(f&&$("#docStage")&&$("#signMode").classList.contains("on")) layoutStage(f,true);
 });
+/* pinch on the signer stage: zooms ONLY the form around the point
+   between the fingers — the panel below never grows. Delegated,
+   because the stage element is rebuilt for every field. */
+let stagePinch=null, stagePinchCancelling=false;
+const stagePointers=new Map();
+function applyStageZoom(newZoom,mid){
+  const stage=$("#docStage"), f=signQueue[signIndex];
+  if(!stage||!f||!stageView) return;
+  const r=stage.getBoundingClientRect(), s0=stageView.scale;
+  /* document point currently under the fingers stays under them */
+  const ax=stageView.rx+(mid.x-r.left)/s0, ay=stageView.ry+(mid.y-r.top)/s0;
+  stageZoom=clamp(newZoom,0.5,4);
+  layoutStage(f,false);
+  const s=stageView.scale;
+  stageView.rx=ax-(mid.x-r.left)/s;
+  stageView.ry=ay-(mid.y-r.top)/s;
+  const inner=$("#docStageInner");
+  if(inner) inner.style.transform=
+    "translate("+(-stageView.rx*s)+"px,"+(-stageView.ry*s)+"px)";
+}
+document.addEventListener("pointerdown",e=>{
+  if(e.pointerType!=="touch"||!e.target.closest||!e.target.closest("#docStage")) return;
+  stagePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(stagePointers.size===2){
+    const pts=[...stagePointers.values()];
+    stagePinch={startDist:Math.max(10,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),
+                startZoom:stageZoom};
+    stagePinchCancelling=true;
+    window.dispatchEvent(new PointerEvent("pointercancel",
+      {pointerId:[...stagePointers.keys()][0]}));
+    stagePinchCancelling=false;
+    e.preventDefault(); e.stopPropagation();
+  }
+},true);
+window.addEventListener("pointermove",e=>{
+  if(!stagePointers.has(e.pointerId)) return;
+  stagePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(stagePinch&&stagePointers.size>=2){
+    const pts=[...stagePointers.values()];
+    const dist=Math.max(10,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y));
+    applyStageZoom(stagePinch.startZoom*dist/stagePinch.startDist,
+      {x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2});
+    e.preventDefault();
+  }
+},{passive:false});
+function stagePointerEnd(e){
+  if(stagePinchCancelling) return;
+  if(stagePointers.delete(e.pointerId)&&stagePointers.size<2) stagePinch=null;
+}
+window.addEventListener("pointerup",stagePointerEnd);
+window.addEventListener("pointercancel",stagePointerEnd);
+document.addEventListener("wheel",e=>{
+  if(!(e.ctrlKey||e.metaKey)||!e.target.closest||!e.target.closest("#docStage")) return;
+  e.preventDefault();
+  applyStageZoom(stageZoom*Math.exp(-e.deltaY*0.002),{x:e.clientX,y:e.clientY});
+},{passive:false});
 
 let padState=null;
 async function renderCard(){
@@ -4985,6 +5181,7 @@ async function renderCard(){
     document.body.classList.toggle("cardFinal",cardFinal);
     if(cardFinal){ cardPrevFull=showFullPage; showFullPage=true; }
     else showFullPage=cardPrevFull;
+    stageZoom=1;
     ev.currentTarget.textContent=cardFinal?"✎ עריכה":"👁 סופי";
     ev.currentTarget.setAttribute("aria-pressed",cardFinal?"true":"false");
     layoutStage(f,true);
@@ -5003,8 +5200,8 @@ async function renderCard(){
     }
     else if(act==="upload"){ pendingSigField=f; $("#sigImgInput").click(); }
     else if(act==="ink"){ inkColor=inkColor==="#16337a"?"#111111":"#16337a"; renderCard(); }
-    else if(act==="center"){ showFullPage=false; layoutStage(f,true); }
-    else if(act==="full"){ showFullPage=!showFullPage; layoutStage(f,true); }
+    else if(act==="center"){ showFullPage=false; stageZoom=1; layoutStage(f,true); }
+    else if(act==="full"){ showFullPage=!showFullPage; stageZoom=1; layoutStage(f,true); }
   });
   wireCtl("card",()=>signQueue[signIndex],
     cur=>updateStageCur(cur),
