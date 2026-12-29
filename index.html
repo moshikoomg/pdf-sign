@@ -54,11 +54,18 @@
     padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(23,35,59,.14)}
   body.hasDoc #dock{display:block}
-  .dockInner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-  /* icon-only dock: agreed symbols instead of words, names stay in
-     aria-label/title for screen readers */
-  .tool{flex-direction:column;gap:3px;padding:8px 2px;font-size:13.5px;font-weight:700;min-height:58px;border-radius:14px}
-  .tool svg{width:27px;height:27px}
+  .dockInner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1.55fr 1.25fr .72fr .72fr .72fr .72fr;gap:6px}
+  /* the two smart buttons lead the dock, big and labelled — ◎ point
+     marking first (rightmost in RTL), ✨ mark-everything second.
+     The rest stay symbol-only. */
+  .tool{flex-direction:column;gap:2px;padding:7px 2px;font-size:13.5px;font-weight:700;min-height:60px;border-radius:14px}
+  .tool svg{width:26px;height:26px}
+  .tool .toolLbl{font-size:13px;font-weight:800;line-height:1.1;white-space:nowrap}
+  .tool.pointSmart{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tool.pointSmart svg{width:30px;height:30px}
+  .tool.pointSmart .toolLbl{font-size:14px}
+  .tool.pointSmart.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  @media (prefers-color-scheme:dark){ .tool.pointSmart.active{color:#14213d} }
   .tool.active{background:var(--navy);color:#fff;border-color:var(--navy)}
   @media (prefers-color-scheme: dark){ .tool.active{color:#14213d} }
   .tool.smart{border-color:var(--accent);color:var(--accent)}
@@ -251,21 +258,20 @@
   .field.selected{z-index:4}
   /* field tag is symbols only: signer number + type icon. Tapping it
      cycles the field to the next signer. */
-  .field .tag{position:absolute;top:-14px;inset-inline-start:5px;color:#fff;z-index:6;
-    padding:2px 7px;border-radius:999px;display:flex;align-items:center;gap:4px;cursor:pointer}
-  .field .tag svg{width:14px;height:14px}
+  .field .tag{position:absolute;top:-13px;inset-inline-start:4px;color:#fff;z-index:6;
+    padding:1px 6px;border-radius:999px;display:flex;align-items:center;gap:3px;cursor:pointer}
+  .field .tag svg{width:13px;height:13px}
   .field .tag::before{content:"";position:absolute;inset:-11px;border-radius:999px}
-  /* big ✕ on every field while reviewing smart results (and on the
-     selected field): one tap removes it */
-  .fieldX{position:absolute;top:-19px;inset-inline-end:-19px;width:38px;height:38px;min-height:38px;
+  /* big ✕ ALWAYS visible on every field: one tap removes it, no
+     need to select first */
+  .fieldX{position:absolute;top:-17px;inset-inline-end:-17px;width:36px;height:36px;min-height:36px;
     border-radius:50%;background:#fff;color:var(--accent);border:2.5px solid var(--accent);
-    font-size:18px;font-weight:800;padding:0;z-index:7;display:none;
+    font-size:17px;font-weight:800;padding:0;z-index:7;display:inline-flex;
     box-shadow:0 3px 10px rgba(23,35,59,.3)}
-  .field.review .fieldX,.field.selected .fieldX{display:inline-flex}
-  @media (hover:hover){ .field:hover .fieldX{display:inline-flex} }
   .field .inner svg{display:block}
-  .field .inner{font-weight:700;font-size:14px;pointer-events:none;text-align:center;padding:2px 6px;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .field{overflow:visible}
+  .field .inner{font-weight:700;font-size:14px;pointer-events:none;text-align:center;padding:1px 4px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;line-height:1.1}
   .field img{max-width:100%;max-height:100%;pointer-events:none}
   .field.selected{border-style:solid;box-shadow:0 0 0 3px rgba(37,99,235,.35)}
   .field .handle{position:absolute;right:-20px;bottom:-20px;width:42px;height:42px;border-radius:50%;
@@ -466,10 +472,12 @@
 </header>
 
 <div id="dock"><div class="dockInner" id="tools">
-  <button class="tool smart" id="smartBtn" title="זיהוי חכם — סימון כל מקומות המילוי" aria-label="זיהוי חכם — סימון כל מקומות המילוי">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
-  <button class="tool smart" data-tool="smart" title="סימון חכם נקודתי — הקישו על מקום, נבין לבד מה צריך שם" aria-label="סימון חכם נקודתי — הקישו על מקום במסמך">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></button>
+  <button class="tool smart pointSmart" data-tool="smart" title="סימון חכם נקודתי ◎ — הקישו ליד מקום במסמך, נקפוץ לשדה הנכון" aria-label="סימון חכם נקודתי — הקישו ליד מקום במסמך">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
+    <span class="toolLbl">סימון חכם</span></button>
+  <button class="tool smart" id="smartBtn" title="זיהוי חכם — סימון כל מקומות המילוי בטופס" aria-label="זיהוי חכם — סימון כל מקומות המילוי בטופס">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+    <span class="toolLbl">✨ הכול</span></button>
   <button class="tool" data-tool="signature" title="חתימה" aria-label="הוספת שדה חתימה">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg></button>
   <button class="tool" data-tool="text" title="טקסט" aria-label="הוספת שדה טקסט">
@@ -797,7 +805,7 @@ function applyLang(l){
   if(activeTool!=="select") setTool(activeTool);
   updateHint();
 }
-const TYPE_SIZE  = {signature:{w:200,h:70}, text:{w:200,h:34}, date:{w:130,h:34}, check:{w:32,h:32}};
+const TYPE_SIZE  = {signature:{w:200,h:50}, text:{w:200,h:30}, date:{w:130,h:30}, check:{w:32,h:32}};
 
 let pdfBytes = null, pdfDoc = null, fileName = "מסמך";
 let pages = [];
@@ -858,8 +866,10 @@ const measureCtx=document.createElement("canvas").getContext("2d");
    shrunk only as much as needed so it never leaves the frame */
 function fitFontSize(f,text){
   ensureStyle(f);
-  let size=Math.min(f.fontSize, Math.max(6,f.h-4));
-  const avail=Math.max(10,f.w-6);
+  /* never taller than the frame, never wider: sample/filled text
+     always stays inside its box */
+  let size=Math.min(f.fontSize, Math.max(6,f.h*0.78));
+  const avail=Math.max(10,f.w-14);
   while(size>6){
     measureCtx.font=(f.bold?800:600)+" "+size+"px "+FONT_STACK[f.font];
     if(measureCtx.measureText(text||"").width<=avail) break;
@@ -1047,7 +1057,7 @@ async function loadTextItems(){
       p.textItems=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{
         let x=it.transform[4]; const w=it.width||0, h=it.height||Math.abs(it.transform[3])||12;
         if(x+w>p.wPt+2&&x-w>=0) x=x-w;
-        return {str:it.str,dir:it.dir||"ltr",x:x,y:p.hPt-it.transform[5]-h,w:w,h:h};
+        return {str:it.str.replace(/\u0000/g,"_"),dir:it.dir||"ltr",x:x,y:p.hPt-it.transform[5]-h,w:w,h:h};
       });
     }catch(e){ p.textItems=[]; }
   }
@@ -1061,6 +1071,67 @@ function textNear(p,cx,cy,dx,dy){
     const oy=Math.abs((it.y+it.h/2)-cy);
     if(ox>dx||oy>dy) continue;
     const d=ox+oy*2.6-(ruleForText(t)?16:0);
+    if(d<bd){ bd=d; best=t; }
+  }
+  return best;
+}
+/* fixed print that must never become a field: letterhead, logo
+   captions, privacy footer, long sentences */
+function isFixedText(t){
+  return /מדינת ישראל|משרד החינוך|state of israel|ministry of|חוק הגנת הפרטיות|privacy (law|policy)/i.test(t||"");
+}
+function labelLike(t){
+  t=(t||"").trim();
+  return t.length>=2&&t.length<=38&&t.split(/\s+/).length<=6&&!/[.!?]\s/.test(t)&&!isFixedText(t);
+}
+/* shrink a candidate so it never covers a printed label: cut the
+   side where the label sits, keep the blank/line part only */
+function trimAgainstText(p,f){
+  if(f.type==="check") return f;
+  for(const it of (p.textItems||[])){
+    const t=it.str.trim();
+    if(t.length<2||/_{3,}|\.{6,}/.test(t)) continue;
+    const oy=Math.min(f.y+f.h,it.y+it.h)-Math.max(f.y,it.y);
+    if(oy<Math.min(f.h,it.h)*0.45) continue;
+    const ox=Math.min(f.x+f.w,it.x+it.w)-Math.max(f.x,it.x);
+    if(ox<=5) continue;
+    if(it.x+it.w/2>=f.x+f.w/2){
+      const nw=it.x-7-f.x;
+      if(nw>=42) f.w=nw;
+    }else{
+      const nx=it.x+it.w+7;
+      if(f.x+f.w-nx>=42){ f.w-=nx-f.x; f.x=nx; }
+    }
+  }
+  return f;
+}
+/* label for a printed fill line: the short printed words whose edge
+   touches the line (beside it, or caption under/over it) — scored by
+   the gap to the line itself, not by distance to its centre, so the
+   neighbouring field's label on the same row never wins */
+function labelForLine(p,ln){
+  let best=null,bd=1e9;
+  for(const it of (p.textItems||[])){
+    const t=it.str.trim();
+    if(t.length<2||t.length>70||/^[_.\-·\s]+$/.test(t)||/_{3,}/.test(t)) continue;
+    if(isFixedText(t)) continue;
+    const cy=it.y+it.h/2;
+    const dy=Math.abs(cy-(ln.y-6));
+    if(dy>34) continue;
+    const gapX=Math.max(it.x-(ln.x+ln.w),0,ln.x-(it.x+it.w));
+    if(gapX>150) continue;
+    const rule=ruleForText(t);
+    /* in Hebrew the label sits to the RIGHT of its blank; the label
+       touching the blank's left edge belongs to the next field.
+       A caption centred under/over the line is exempt. */
+    const caption=it.y>ln.y+2||it.y+it.h<ln.y-20;
+    let side=0;
+    if(!caption){
+      const onRight=it.x>=ln.x+ln.w-14, onLeft=it.x+it.w<=ln.x+14;
+      if(docIsRtl()) side=onRight?-70:(onLeft?70:0);
+      else side=onLeft?-70:(onRight?70:0);
+    }
+    const d=gapX+dy*2.4-(rule?46:0)-(/[:：]\s*$/.test(t)?22:0)+(labelLike(t)?0:60)+side;
     if(d<bd){ bd=d; best=t; }
   }
   return best;
@@ -1114,6 +1185,9 @@ function assignSigners(list){
       const row=sigs.filter(o=>o.page===s.page&&Math.abs(o.y-s.y)<46);
       if(row.length>1) count=Math.max(count,Math.min(row.length,4));
     }
+    /* two signature lines stacked down the page (parent 1, parent 2)
+       mean two signers even if the questionnaire was skipped */
+    if(sigs.length>=2) count=Math.max(count,Math.min(sigs.length,4));
     if(count>1) plannedSigners=SIGNER_NAMES.slice(0,count);
   }
   count=clamp(count,1,4);
@@ -1135,16 +1209,37 @@ function assignSigners(list){
     row.push(s);
   }
   flushRow();
+  /* repeated blocks down the page: name+ID+date+signature of parent 1,
+     then the same unit for parent 2. Everything above the first
+     signature line is signer 1's unit; everything between signature
+     line 1 and signature line 2 is signer 2's, and so on. */
+  const blockIndex=new Map();
+  if(count>=2&&sigs.length>=2){
+    const stacked=sigs.some((sg,i)=>i>0&&(sg.page!==sigs[i-1].page||Math.abs(sg.y-sigs[i-1].y)>=46));
+    if(stacked){
+      sigs.forEach((sg,i)=>blockIndex.set(sg,Math.min(i,count-1)));
+      for(const c of list){
+        if(blockIndex.has(c)) continue;
+        let b=0;
+        for(const sg of sigs)
+          if(sg.page<c.page||(sg.page===c.page&&sg.y+sg.h<c.y+4)) b++;
+        blockIndex.set(c,Math.min(b,count-1));
+      }
+    }
+  }
   for(const c of list){
     let idx=partyHint((c._near||"")+" "+c.label);
     if(idx==null) idx=sectionHint(c);
     if(idx==null&&rowIndex.has(c)) idx=rowIndex.get(c);
-    if(idx==null&&count>=2){
-      const p=pages[c.page-1];
-      if(p&&c.w<p.wPt*0.55){
-        const cx=(c.x+c.w/2)/p.wPt;
-        if(cx>0.60) idx=rtl?0:1;
-        else if(cx<0.40) idx=rtl?1:0;
+    if(idx==null&&blockIndex.has(c)) idx=blockIndex.get(c);
+    if(idx==null&&count>=2&&rowIndex.size>=2){
+      /* side-by-side layout: a field belongs to the signature column
+         it sits above */
+      let bd=1e9;
+      for(const [sg,i] of rowIndex){
+        if(sg.page!==c.page) continue;
+        const d=Math.abs((sg.x+sg.w/2)-(c.x+c.w/2));
+        if(d<bd){ bd=d; idx=i; }
       }
     }
     if(idx==null) idx=0;
@@ -1160,7 +1255,7 @@ function candidateField(type,p,x,y,w,h,label,rule,nearTxt){
     label:(partyHint(nearTxt||label)===1&&type==="signature")?"חתימת צד שני":(label||TYPE_LABEL[type]),
     signer:currentSigner,value:null,_near:nearTxt||label||"",
     format:type==="date"?"date":(rule&&rule.format?rule.format:"text"),
-    fontSize:14,font:rule&&rule.format==="number"?"mono":"heebo",
+    fontSize:13,font:rule&&rule.format==="number"?"mono":"heebo",
     align:rule&&rule.format==="number"?"center":"right",
     color:"#16337a",maxLength:rule&&rule.maxLength?rule.maxLength:0,sample:"",bold:false};
   return f;
@@ -1169,7 +1264,9 @@ function overlaps(a,b){
   const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
   const oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
   if(ox<=0||oy<=0) return false;
-  return ox*oy>0.32*Math.min(a.w*a.h,b.w*b.h);
+  if(ox*oy>0.16*Math.min(a.w*a.h,b.w*b.h)) return true;
+  const cx=a.x+a.w/2, cy=a.y+a.h/2;
+  return cx>b.x&&cx<b.x+b.w&&cy>b.y&&cy<b.y+b.h;
 }
 async function vectorShapes(p){
   const lines=[],boxes=[];
@@ -1203,7 +1300,7 @@ async function vectorShapes(p){
             const nxt=pt(coords[ci],coords[ci+1]); ci+=2; grow(nxt);
             if(cur&&Math.abs(nxt[1]-cur[1])<1.6){
               const len=Math.abs(nxt[0]-cur[0]);
-              if(len>=55&&len<=p.wPt*0.84)
+              if(len>=38&&len<=p.wPt*0.88)
                 lines.push({x:Math.min(cur[0],nxt[0]),y:p.hPt-cur[1],w:len});
             }
             cur=nxt;
@@ -1213,7 +1310,7 @@ async function vectorShapes(p){
             ci+=4;
             const x=Math.min(a[0],b[0]),w=Math.abs(b[0]-a[0]),h=Math.abs(b[1]-a[1]);
             const yTop=p.hPt-Math.max(a[1],b[1]);
-            if(h<2.6&&w>=55&&w<=p.wPt*0.84) lines.push({x:x,y:yTop+h,w:w});
+            if(h<2.6&&w>=38&&w<=p.wPt*0.88) lines.push({x:x,y:yTop+h,w:w});
             else if(w>=8&&w<=34&&h>=8&&h<=34&&w/h>0.55&&w/h<1.8)
               boxes.push({x:x,y:yTop,w:w,h:h});
           }
@@ -1265,87 +1362,148 @@ function detectFields(){
 async function detectFieldsInner(){
   await loadTextItems();
   const cands=[];
-  const push=f=>{ if(f&&!cands.some(c=>c.page===f.page&&overlaps(c,f))) cands.push(f); };
+  const push=(p,f)=>{
+    if(!f) return;
+    trimAgainstText(p,f);
+    if(f.type!=="check"&&f.w<40) return;
+    if(!cands.some(c=>c.page===f.page&&overlaps(c,f))) cands.push(f);
+  };
+  /* character-width weights, to map a blank inside a text item to
+     its real x span (underscores are wide, spaces narrow) */
+  const charW=ch=>ch==="_"?0.5:ch===" "?0.28:/[\u0590-\u05FF]/.test(ch)?0.52:/[0-9]/.test(ch)?0.55:/[:\/\-.]/.test(ch)?0.3:0.5;
   for(const p of pages.slice(0,20)){
     const shapes=await vectorShapes(p);
-    /* checkbox squares and glyphs */
+    /* checkbox squares: only a real empty box with its label beside
+       it on the same row — never a piece of a logo or letterhead */
     for(const b of shapes.boxes){
-      const near=textNear(p,b.x+b.w/2,b.y+b.h/2,230,20);
-      /* a lone square with no words beside it is usually a table cell */
-      if(!near&&Math.max(b.w,b.h)>22) continue;
-      const rule=near?ruleForText(near):null;
-      push(candidateField("check",p,b.x-2,b.y-2,Math.max(26,b.w+4),Math.max(26,b.h+4),
-        near?near.replace(/[:：]\s*$/,"").slice(0,40):"סימון V",rule,near));
+      if(b.y<54) continue;                       /* letterhead zone */
+      const coversText=(p.textItems||[]).some(it=>{
+        const ox=Math.min(b.x+b.w,it.x+it.w)-Math.max(b.x,it.x);
+        const oy=Math.min(b.y+b.h,it.y+it.h)-Math.max(b.y,it.y);
+        return ox>3&&oy>3;
+      });
+      if(coversText) continue;
+      let near=null,bd=1e9;
+      for(const it of (p.textItems||[])){
+        const t=it.str.trim();
+        if(t.length<2||t.length>70||isFixedText(t)) continue;
+        const dy=Math.abs((it.y+it.h/2)-(b.y+b.h/2));
+        const gapX=Math.max(it.x-(b.x+b.w),0,b.x-(it.x+it.w));
+        if(dy>15||gapX>70) continue;
+        const d=gapX+dy*2.4;
+        if(d<bd){ bd=d; near=t; }
+      }
+      if(!near) continue;
+      const rule=ruleForText(near);
+      push(p,candidateField("check",p,b.x-2,b.y-2,Math.max(26,b.w+4),Math.max(26,b.h+4),
+        near.replace(/[:：]\s*$/,"").slice(0,40),rule,near));
     }
-    /* underscore / dotted blanks in the text itself */
+    /* underscore / dotted blanks in the text itself — EVERY blank in
+       the item, each with the label printed just before it in the
+       same string («תאריך ______ חתימה ______» = date + signature) */
     for(const it of (p.textItems||[])){
-      const m=it.str.match(/_{3,}|\.{6,}/);
-      if(m){
-        const frac=it.str.length?m[0].length/it.str.length:1;
-        const startFrac=it.str.length?m.index/it.str.length:0;
-        const w=Math.max(70,it.w*Math.min(1,frac+0.04));
-        const fx=it.dir==="rtl" ? it.x+it.w*(1-startFrac-frac) : it.x+it.w*startFrac;
-        const near=textNear(p,it.x+it.w/2,it.y+it.h/2,260,36)||it.str;
-        const rule=ruleForText(near);
-        const type=rule?rule.type:"text";
-        const fh=type==="signature"?58:30;
-        push(candidateField(type,p,fx,it.y+it.h-fh,w,fh,
-          rule?rule.label:TYPE_LABEL[type],rule,near));
+      const str=it.str;
+      const matches=[...str.matchAll(/_{3,}|\.{6,}/g)];
+      if(matches.length){
+        const weights=[...str].map(charW);
+        const total=weights.reduce((a,b)=>a+b,0)||1;
+        const cum=[0];
+        for(const wgt of weights) cum.push(cum[cum.length-1]+wgt);
+        const rtlItem=it.dir==="rtl"||/[\u0590-\u05FF]/.test(str);
+        let prevEnd=0;
+        for(const m of matches){
+          const i0=m.index, i1=m.index+m[0].length;
+          const segW=it.w*(cum[i1]-cum[i0])/total;
+          /* logical order: in RTL the first label+blank sits at the
+             right, so map from the item's right edge */
+          const fx=rtlItem ? it.x+it.w-it.w*cum[i1]/total
+                           : it.x+it.w*cum[i0]/total;
+          const before=str.slice(prevEnd,i0).replace(/[_.\s]+$/,"").trim();
+          prevEnd=i1;
+          const near=(before&&labelLike(before.replace(/[:：]\s*$/,""))?before:null)||
+                     textNear(p,fx+segW/2,it.y+it.h/2,170,26);
+          if(near&&isFixedText(near)) continue;
+          const rule=near?ruleForText(near):null;
+          const type=rule?rule.type:"text";
+          const fh=type==="signature"?40:25;
+          const baseline=it.y+it.h;
+          push(p,candidateField(type,p,fx-2,baseline+2-fh,Math.max(56,segW+4),fh,
+            rule?rule.label:(near?near.replace(/[:：]\s*$/,"").slice(0,40):TYPE_LABEL[type]),rule,near));
+        }
         continue;
       }
-      if(/[☐□▢]/.test(it.str)){
+      if(/[☐□▢]/.test(str)){
         const near=textNear(p,it.x,it.y+it.h/2,260,22);
-        push(candidateField("check",p,it.x-3,it.y-4,28,28,
+        if(near&&isFixedText(near)) continue;
+        push(p,candidateField("check",p,it.x-3,it.y-4,28,28,
           near?near.replace(/[☐□▢]/g,"").replace(/[:：]\s*$/,"").trim().slice(0,40)||"סימון V":"סימון V",
           null,near));
       }
     }
-    /* printed fill lines */
+    /* printed fill lines (vector), collinear segments merged */
     let lines=shapes.lines;
     if(!lines.length&&!(p.textItems||[]).length) lines=await scannedLines(p);
+    lines=lines.slice().sort((a,b)=>a.y-b.y||a.x-b.x);
+    const merged=[];
     for(const ln of lines){
-      const near=textNear(p,ln.x+ln.w/2,ln.y-8,ln.w/2+170,20)||
-                 textNear(p,ln.x+ln.w/2,ln.y-26,ln.w/2+150,34)||
-                 textNear(p,ln.x+ln.w/2,ln.y+16,ln.w/2+150,30);
-      /* a long line with no label near it is a separator, not a blank */
-      if(!near&&ln.w>p.wPt*0.60) continue;
-      const rule=near?ruleForText(near):null;
-      const type=rule?rule.type:"text";
-      const fh=type==="signature"?60:30;
-      push(candidateField(type,p,ln.x,ln.y-fh,ln.w,fh,
-        rule?rule.label:(near?near.replace(/[:：]\s*$/,"").slice(0,40):"טקסט"),rule,near));
+      const m=merged.find(o=>Math.abs(o.y-ln.y)<3&&ln.x<=o.x+o.w+20&&ln.x+ln.w>=o.x-20);
+      if(m){ const x1=Math.min(m.x,ln.x),x2=Math.max(m.x+m.w,ln.x+ln.w); m.x=x1; m.w=x2-x1; }
+      else merged.push({x:ln.x,y:ln.y,w:ln.w});
     }
-    /* short labels ending in a colon, with empty space beside them */
+    for(const ln of merged){
+      if(ln.y<54) continue;                      /* letterhead rule */
+      const near=labelForLine(p,ln);
+      const rule=near?ruleForText(near):null;
+      /* a line with no label, or only a long sentence near it, is a
+         separator / footer rule — not a fill-in blank */
+      if(!rule&&!(near&&labelLike(near.replace(/[:：]\s*$/,"")))) continue;
+      if(!rule&&ln.w>p.wPt*0.62) continue;
+      const type=rule?rule.type:"text";
+      const fh=type==="signature"?40:25;
+      push(p,candidateField(type,p,ln.x,ln.y+1-fh,ln.w,fh,
+        rule?rule.label:near.replace(/[:：]\s*$/,"").slice(0,40),rule,near));
+    }
+    /* short labels ending in a colon, with truly empty space beside
+       them and no blank/line already serving that label */
     for(const it of (p.textItems||[])){
       const t=it.str.trim();
       if(t.length<2||t.length>42||! /[:：]\s*$/.test(t)) continue;
+      if(isFixedText(t)||/_{3,}/.test(t)) continue;
       const rule=ruleForText(t);
       if(!rule&&t.length>24) continue;
+      const served=cands.some(c=>c.page===p.num&&
+        Math.abs((c.y+c.h/2)-(it.y+it.h/2))<34&&
+        Math.max(it.x-(c.x+c.w),0,c.x-(it.x+it.w))<190);
+      if(served) continue;
       const type=rule?rule.type:"text";
-      const fw=type==="signature"?210:(type==="date"?140:200), fh=type==="signature"?62:32;
-      const sides=[
-        {x:it.x-fw-10,y:it.y+it.h-fh+4},
-        {x:it.x+it.w+10,y:it.y+it.h-fh+4},
-        {x:clamp(it.x,30,p.wPt-fw-30),y:it.y+it.h+6}
-      ];
+      const fh=type==="signature"?40:27;
+      let fw=type==="signature"?200:(type==="date"?132:190);
+      const rtlSide=it.dir==="rtl"||docIsRtl();
+      const sides=rtlSide
+        ? [{x:it.x-fw-9,y:it.y+it.h-fh+3},{x:it.x+it.w+9,y:it.y+it.h-fh+3}]
+        : [{x:it.x+it.w+9,y:it.y+it.h-fh+3},{x:it.x-fw-9,y:it.y+it.h-fh+3}];
       for(const sd of sides){
-        if(sd.x<24||sd.x+fw>p.wPt-20||sd.y<10||sd.y+fh>p.hPt-16) continue;
+        if(sd.x<22||sd.x+fw>p.wPt-18||sd.y<10||sd.y+fh>p.hPt-14) continue;
         const rect={x:sd.x,y:sd.y,w:fw,h:fh};
-        const busy=(p.textItems||[]).some(o=>o!==it&&overlaps(rect,{x:o.x,y:o.y,w:o.w,h:o.h}));
+        const busy=(p.textItems||[]).some(o=>{
+          if(o===it) return false;
+          const ox=Math.min(rect.x+rect.w,o.x+o.w)-Math.max(rect.x,o.x);
+          const oy=Math.min(rect.y+rect.h,o.y+o.h)-Math.max(rect.y,o.y);
+          return ox>4&&oy>4;
+        });
         if(busy) continue;
-        push(candidateField(type,p,sd.x,sd.y,fw,fh,
+        push(p,candidateField(type,p,sd.x,sd.y,fw,fh,
           rule?rule.label:t.replace(/[:：]\s*$/,""),rule,t));
         break;
       }
     }
   }
   const rtl=docIsRtl();
+  /* cache the raw candidates: filtering against placed fields happens
+     at use time, so deleting a field and re-detecting brings it back */
   smartCache=cands
-    .filter(c=>!fields.some(f=>f.page===c.page&&overlaps(f,c)))
-    /* reading order: top to bottom, right to left in Hebrew —
-       this is also the order of the signing cards */
     .sort((a,b)=>a.page-b.page||(Math.abs(a.y-b.y)>24?a.y-b.y:(rtl?b.x-a.x:a.x-b.x)))
-    .slice(0,40);
+    .slice(0,48);
   return smartCache;
 }
 function hideSmartBanner(){ const b=$("#smartBanner"); if(b) b.classList.remove("on"); }
@@ -1364,15 +1522,21 @@ async function applySmartDetection(){
   try{
     const found=await detectFields();
     hideSmartBanner();
-    if(!found.length){
-      toast("לא מצאנו מקומות מוכנים בטופס הזה. הקישו על ◎ למטה ואז על מקום במסמך — נבין לבד מה צריך שם.");
-      setTool("smart");
+    const fresh=found.filter(c=>!fields.some(f=>f.page===c.page&&overlaps(f,c)));
+    if(!fresh.length){
+      if(fields.length) toast("כל מקומות המילוי כבר מסומנים במסמך ✓");
+      else{
+        toast("לא מצאנו קווי מילוי מוכנים. הקישו ◎ למטה ואז ליד מקום במסמך — לא צריך לדייק.");
+        setTool("smart");
+      }
       return;
     }
-    const fresh=found.filter(c=>!fields.some(f=>f.page===c.page&&overlaps(f,c)));
-    if(!fresh.length){ toast("כל המקומות שמצאנו כבר מסומנים במסמך ✓"); return; }
     assignSigners(found);
-    for(const c of fresh){ c.id=uid++; delete c._near; fields.push(c); }
+    for(const c of fresh){
+      const nf=Object.assign({},c,{id:uid++,value:null});
+      delete nf._near;
+      fields.push(nf);
+    }
     selectedId=null; propsExpanded=false;
     reviewMode=true;
     commitHistory(); refreshSignerUI(); renderFields(); updateHint();
@@ -1394,7 +1558,7 @@ function showReviewBar(){
   if(!reviewMode) return;
   $("#reviewTxt").textContent=
     "סומנו "+fields.length+" שדות ("+signerSummary()+"). "+
-    "הקישו ✕ להסרת שדה מיותר, או על מספר החותם כדי להעביר שדה לחותם הבא.";
+    "הקישו ✕ להסרת שדה מיותר, על מספר החותם להעברה לחותם הבא, או ◎ והקשה ליד מקום נוסף.";
   $("#reviewBar").classList.add("on");
 }
 function hideReviewBar(){ const b=$("#reviewBar"); if(b) b.classList.remove("on"); }
@@ -1486,8 +1650,8 @@ $("#quizBack").addEventListener("click",()=>{
 });
 $("#quizSkip").addEventListener("click",()=>{
   hideQuiz();
-  setTool("smart");
-  toast("◎ הקישו על מקום במסמך — נבין לבד מה צריך שם. ✨ מסמן את הכול.");
+  /* skipping still means: understand the whole form for me */
+  applySmartDetection();
 });
 function finishQuiz(){
   hideQuiz();
@@ -1636,15 +1800,16 @@ function labelNear(p,cx,cy){
     if(t.length<2||t.length>60||/^[_\-.·\s]+$/.test(t)) continue;
     const dx=Math.max(it.x-cx,0,cx-(it.x+it.w));
     const dy=Math.abs((it.y+it.h/2)-cy);
-    if(dx>250||dy>66) continue;
+    if(dx>300||dy>80) continue;
+    if(isFixedText(t)) continue;
     const rule=ruleForText(t);
-    const score=dx+dy*2.2-(rule?70:0)-(/[:：]\s*$/.test(t)?30:0);
+    const score=dx+dy*2.2-(rule?70:0)-(/[:：]\s*$/.test(t)?30:0)+(labelLike(t)?0:55);
     if(score<bestScore){ bestScore=score; best={text:t,rule:rule,item:it}; }
   }
   return best;
 }
 function smartSize(type,rule){
-  if(type==="signature") return {w:210,h:64};
+  if(type==="signature") return {w:210,h:48};
   if(type==="date") return {w:140,h:34};
   if(type==="check") return {w:30,h:30};
   if(rule&&rule.format==="number") return {w:rule.maxLength>=10?180:165,h:34};
@@ -1685,16 +1850,23 @@ async function placeSmart(p,tap,drag){
   try{ found=await detectFields(); }catch(e){}
   if(found.length) assignSigners(found);
   const cx=drag?drag.x+drag.w/2:tap.x, cy=drag?drag.y+drag.h/2:tap.y;
+  /* forgiving snap: a tap anywhere near a blank/line/label jumps to
+     that field — no need to hit the exact box. Same row counts most,
+     then plain distance. */
   let cand=null,cd=1e9;
   for(const c of found){
     if(c.page!==p.num) continue;
-    const inside=cx>=c.x-26&&cx<=c.x+c.w+26&&cy>=c.y-26&&cy<=c.y+c.h+26;
-    const d=Math.hypot(c.x+c.w/2-cx,c.y+c.h/2-cy);
-    if((inside||d<72)&&d<cd){ cd=d; cand=c; }
+    const gapX=Math.max(c.x-cx,0,cx-(c.x+c.w));
+    const gapY=Math.max(c.y-cy,0,cy-(c.y+c.h));
+    const rowDy=Math.abs((c.y+c.h/2)-cy);
+    const d=Math.hypot(gapX,gapY);
+    const score=d+rowDy*0.9;
+    const nearEnough=(gapX<280&&rowDy<64)||d<175;
+    if(nearEnough&&score<cd){ cd=score; cand=c; }
   }
   if(cand){
     const existing=fields.find(f=>f.page===cand.page&&overlaps(f,cand));
-    if(existing){ selectField(existing.id); toast("כבר מסומן כאן ✓"); return; }
+    if(existing){ selectField(existing.id); toast("כבר מסומן כאן ✓ "+existing.label); return; }
     const f=Object.assign({},cand,{id:uid++,value:null});
     delete f._near;
     if(drag&&drag.w>=40&&drag.h>=20){ f.x=drag.x; f.y=drag.y; f.w=drag.w; f.h=f.type==="check"?drag.w:drag.h; }
@@ -1738,7 +1910,9 @@ async function placeSmart(p,tap,drag){
   f.signer=inferSignerName(p,f.x,f.y,f.w,f.h,(near?near.text:"")+" "+f.label);
   if(f.type==="signature"&&signerNumber(f.signer)===2&&f.label==="חתימה")
     f.label="חתימת צד שני";
+  trimAgainstText(p,f);
   addField(f);
+  toast("נוצר שדה: "+f.label+" · "+f.signer);
 }
 function makeField(type,pageNum,x,y,w,h){
   const p=pages[pageNum-1];
@@ -2176,7 +2350,7 @@ function setTool(tool){
   document.body.classList.toggle("placing",tool!=="select");
   const pill=$("#placePill");
   if(tool==="smart"){
-    pill.textContent="◎ הקישו על מקום במסמך — נבין לבד מה צריך שם";
+    pill.textContent="◎ הקישו ליד מקום במסמך — נקפוץ לשדה הנכון, לא צריך לדייק";
     pill.classList.add("on");
     hideSmartBanner();
   }else if(tool!=="select"){
@@ -2218,7 +2392,7 @@ function updateHint(){
   if(!pdfDoc){ h.textContent=""; return; }
   const n=fields.length, filled=fields.filter(f=>f.value).length;
   if(activeTool==="smart")
-    h.textContent="◎ סימון חכם נקודתי: הקישו על מקום במסמך, הסוג והגודל ייקבעו לבד.";
+    h.textContent="◎ סימון חכם נקודתי: הקישו ליד קו/תווית — נקפוץ לשדה הנכון.";
   else if(activeTool!=="select")
     h.textContent=t("tapToPlace")+" "+typeLabel(activeTool)+" · "+currentSigner;
   else if(n===0) h.textContent=t("hintEmpty");
@@ -3304,7 +3478,7 @@ $("#sampleBtn").addEventListener("click",async()=>{
   const T=(txt,x,yTop,size,f,col)=>page.drawText(txt,{x:x,y:842-yTop,size:size,font:f||font,color:col||ink});
   const lineAt=(yTop,x1,x2)=>page.drawLine({start:{x:x1||70,y:842-yTop},end:{x:x2||525,y:842-yTop},thickness:1,color:line});
   T("Service Agreement",70,80,24,bold);
-  T("Sample form - place fields, then sign card by card.",70,108,12,font,gray);
+  T("Sample form - smart detection marks every field for you.",70,108,12,font,gray);
   for(let i=0;i<3;i++)
     page.drawRectangle({x:70,y:842-(140+i*16),width:455-(i===2?150:0),height:6,color:rgb(0.88,0.9,0.93)});
   T("Full name",70,215,12,bold,gray);        lineAt(248,70,390);
@@ -3312,25 +3486,11 @@ $("#sampleBtn").addEventListener("click",async()=>{
   T("Date",70,355,12,bold,gray);             lineAt(388,70,230);
   page.drawRectangle({x:70,y:842-448,width:26,height:26,borderColor:line,borderWidth:1.4});
   T("I agree to the terms of this agreement.",108,442,13);
-  T("Signature",70,510,12,bold,gray);        lineAt(582,70,320);
-  T("Second signer (optional)",340,510,12,bold,gray); lineAt(582,340,525);
+  T("Signature",70,548,12,bold,gray);        lineAt(582,70,320);
+  T("Second signer signature",340,548,12,bold,gray); lineAt(582,340,525);
   const bytes=await doc.save();
-  const F=(type,x,y,w,h,label,signer,style)=>Object.assign(
-    {id:uid++,page:1,type:type,x:x,y:y,w:w,h:h,label:label,signer:signer,value:null},style||{});
   uid=1;
-  const sampleFields=[
-    F("text",70,220,320,26,"שם מלא","חותם 1",
-      {format:"text",fontSize:16,font:"heebo",align:"right",color:"#16337a",maxLength:30,sample:"ישראל ישראלי"}),
-    F("text",70,290,320,26,"תעודת זהות","חותם 1",
-      {format:"number",fontSize:16,font:"mono",align:"center",color:"#111111",maxLength:9,sample:"123456789"}),
-    F("date",70,360,160,26,"תאריך","חותם 1",
-      {format:"date",fontSize:15,font:"heebo",align:"center",color:"#16337a"}),
-    F("check",70,422,26,26,"אישור תנאים","חותם 1"),
-    F("signature",70,516,250,64,"חתימה","חותם 1"),
-    F("signature",340,516,185,64,"חתימת צד שני","צד שני")
-  ];
-  const ok=await loadPdf(bytes,"טופס-לדוגמה",{fields:sampleFields});
-  if(ok) toast("טופס לדוגמה עם שדות מוכנים. לחצו «מעבר לחתימה» כדי לראות את הכרטיסים.");
+  await loadPdf(bytes,"טופס-לדוגמה",{fields:[]});
 });
 </script>
 </body>
