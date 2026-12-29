@@ -838,6 +838,99 @@
   @keyframes appIn{from{transform:translateY(10px)}to{transform:none}}
   @media (prefers-reduced-motion:reduce){#empty,#moreScreen.on,#signMode.on,#sendMode.on{animation:none}
     .actionCard:active{transform:none}}
+
+  /* ============ DESKTOP: one screen ============
+     PDF large in the centre, field tools as a labelled rail,
+     send + who-filled list in a side panel. Phones keep the
+     simple stacked layout untouched (everything below is
+     min-width only). */
+  #deskSide{display:none}
+  .tool .deskLbl{display:none}
+  @media (min-width:1024px){
+    /* home uses the wide screen too */
+    #empty{max-width:1120px;padding:28px 36px 64px}
+    .appHello{font-size:40px;margin-top:34px}
+    .appHelloSub{font-size:18px}
+    .drop{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch}
+    .drop .actionCard{height:100%;margin-bottom:0;flex-direction:column;
+      align-items:flex-start;justify-content:center;min-height:156px}
+    .drop .actionCard .chev{display:none}
+    .dropHint{grid-column:1/-1}
+    #trackHomeBtn,#resumeBtn{max-width:620px}
+    /* editor: side panel (right, RTL start) + document centre */
+    body.hasDoc:not(.appHome) #deskSide{display:flex}
+    #deskSide{position:fixed;top:0;right:0;bottom:0;width:332px;z-index:44;
+      background:#fff;border-left:1px solid var(--line);
+      box-shadow:-10px 0 30px rgba(20,60,35,.08);
+      padding:18px 18px 24px;overflow-y:auto;flex-direction:column;gap:12px}
+    .deskHead{display:flex;align-items:flex-start;gap:10px}
+    .deskTitle{font-size:21px;font-weight:800;line-height:1.2}
+    .deskFile{color:var(--muted);font-size:13.5px;margin-top:2px;word-break:break-word}
+    .deskLive{margin-inline-start:auto;background:#e8f7ee;color:#14532d;border:1px solid #c9ecd6;
+      border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;white-space:nowrap}
+    .deskWa{width:100%;min-height:62px;border-radius:18px;font-size:19px;font-weight:800;
+      background:linear-gradient(135deg,#22c55e,#15803d);border-color:#15803d;color:#fff;
+      box-shadow:0 10px 24px rgba(22,163,74,.32)}
+    .deskNote{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+    #deskSide h2{font-size:16.5px;font-weight:800;margin:10px 0 2px}
+    .deskWhoRow{display:flex;align-items:center;gap:9px;background:var(--panel2);
+      border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+    .deskWhoRow .dot{width:12px;height:12px;border-radius:50%;flex:none}
+    .deskWhoRow .nm{flex:1;min-width:0;font-weight:800;font-size:15px;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .deskWhoRow .st{font-size:12.5px;font-weight:800;border-radius:999px;
+      padding:3px 10px;background:#fff;color:var(--muted);white-space:nowrap}
+    .deskWhoRow .st.done{background:#dcfce7;color:#14532d}
+    .deskWhoRow .st.wait{background:#fef0c7;color:#93370d}
+    .deskProg{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:-3px 2px 10px}
+    .deskProg>div{height:100%;background:#22c55e;transition:width .3s}
+    .deskEmpty{color:var(--muted);font-size:14px;line-height:1.6;background:var(--panel2);
+      border:1px dashed var(--line);border-radius:14px;padding:12px}
+    .deskSentBtn{width:100%;justify-content:flex-start;text-align:start;margin-bottom:8px;
+      min-height:52px;border-radius:14px;flex-wrap:wrap}
+    .deskSentBtn .ttl{flex:1;min-width:120px;font-weight:700;font-size:14.5px}
+    .deskSentBtn .st{font-size:12.5px;font-weight:800;border-radius:999px;
+      padding:3px 10px;background:#fff7e6;color:#92400e;white-space:nowrap}
+    .deskSentBtn .st.done{background:#dcfce7;color:#14532d}
+    .deskLinkBox{background:#e8f7ee;border:1.5px solid #22c55e;border-radius:18px;padding:14px}
+    .deskLinkBox .lbTtl{font-weight:800;font-size:15.5px;margin-bottom:8px}
+    .deskLinkBox input{width:100%;min-height:46px;font-size:13.5px;margin-bottom:8px}
+    .deskLinkBox .lbRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .deskLinkBox .lbRow button{min-height:50px;border-radius:13px;font-size:15px}
+    .deskActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .deskActions button{min-height:52px;border-radius:14px;font-size:14.5px;padding:6px 8px}
+    .deskActions .wide{grid-column:1/-1}
+    .deskHelp{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.65;
+      border-top:1px solid var(--line);padding-top:12px}
+    /* top bar: only document controls + signer chips; sending,
+       tracking and download live in the side panel */
+    header{right:332px;left:0;padding:8px 14px}
+    header .verTag,#hintRow,#exportPackBtn,#toSignBtn,#saveSendBtn,
+    #trackBtn,#downloadBtn,#fillMineBtn{display:none!important}
+    .fileinfo{max-width:360px;font-size:14px}
+    /* document centre: everything left of the side panel */
+    #workspace.on{right:332px;left:0;top:0;bottom:0}
+    #workspaceInner{padding:112px 24px 96px 122px}
+    /* field tools: labelled vertical rail on the far side */
+    #dock{left:14px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);
+      width:98px;border-radius:24px;padding:10px 8px;border:1px solid var(--line)}
+    .dockInner{grid-template-columns:1fr;gap:8px;max-width:none}
+    .tool{min-height:62px}
+    .tool .deskLbl{display:block;font-size:12.5px;font-weight:800;line-height:1.15}
+    body.fillMode #dock{display:none}
+    /* bottom sheets stay over the document, never under the panel */
+    #miniBar{right:356px;left:126px;bottom:18px}
+    #propsBar{right:332px;left:0}
+    #fillSheet{right:332px;left:0}
+    #quiz{right:356px;left:126px}
+    #smartBanner,#reviewBar{right:356px;left:126px}
+    #placePill{right:332px;left:0;bottom:26px}
+    #toast{right:332px;left:0}
+    .field{cursor:grab}
+    .field:hover{box-shadow:0 0 0 3px rgba(34,197,94,.35)}
+    .sendInner,.signInner{max-width:880px}
+    .finalInner{max-width:1000px}
+  }
 </style>
 </head>
 <body>
@@ -849,7 +942,7 @@
     <button id="zoomOut" class="iconBtn" title="הקטן" aria-label="הקטן">−</button>
     <button id="zoomIn" class="iconBtn" title="הגדל" aria-label="הגדל">+</button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ד · מחובר לשרת · שלח לצד השני + מעקב</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ה · במחשב: מסך אחד — PDF באמצע, שליחה ומי־מילא בצד</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner">שליחה לחתימה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign">לחתימה ←</button>
@@ -868,6 +961,27 @@
   <div class="bar" id="hintRow"><span class="hint" id="hint"></span></div>
 </header>
 
+<aside id="deskSide" aria-label="שליחה ומעקב — מי מילא">
+  <div class="deskHead">
+    <div><div class="deskTitle">שליחה ומעקב</div>
+    <div class="deskFile" id="deskFile"></div></div>
+    <span class="deskLive">מסך אחד</span>
+  </div>
+  <button type="button" id="deskWaBtn" class="deskWa">💬 שלח קישור בוואטסאפ</button>
+  <p class="deskNote">לחיצה אחת: אישור סופי, יצירת קישור אישי ופתיחת שליחה בוואטסאפ. כאן בצד רואים מי מילא ומי עדיין בטיפול.</p>
+  <div id="deskLinkBox"></div>
+  <h2>מי מילא</h2>
+  <div id="deskWho"></div>
+  <h2>שליחות</h2>
+  <div id="deskSent"></div>
+  <div class="deskActions">
+    <button type="button" id="deskFillBtn">✍️ מלא את הצד שלי</button>
+    <button type="button" id="deskDlBtn">⬇ הורדת PDF</button>
+    <button type="button" id="deskSendCenterBtn" class="wide">אפשרויות שליחה נוספות — שני חותמים · שרשרת · זוגות</button>
+  </div>
+  <p class="deskHelp"><b>ריבועים בגרירה:</b> בוחרים כלי בצד שמאל וגוררים על המסמך לציור ריבוע, או גוררים ריבוע קיים למקום הנכון. המסמך נשאר במקום — רק הריבוע זז.</p>
+</aside>
+
 <div id="dock"><div class="dockInner" id="tools">
   <button class="tool smart pointSmart" data-tool="smart" title="סימון חכם נקודתי ◎ — הקישו ליד מקום במסמך, נקפוץ לשדה הנכון" aria-label="סימון חכם נקודתי — הקישו ליד מקום במסמך">
     <span class="toolGlyph" aria-hidden="true">◎</span>
@@ -876,13 +990,17 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
     <span class="toolLbl">✨ הכול</span></button>
   <button class="tool" data-tool="signature" title="חתימה" aria-label="הוספת שדה חתימה">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg></button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg>
+    <span class="deskLbl">חתימה</span></button>
   <button class="tool" data-tool="text" title="טקסט" aria-label="הוספת שדה טקסט">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14M12 5v14M9 19h6"/></svg></button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14M12 5v14M9 19h6"/></svg>
+    <span class="deskLbl">טקסט</span></button>
   <button class="tool" data-tool="date" title="תאריך" aria-label="הוספת שדה תאריך">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    <span class="deskLbl">תאריך</span></button>
   <button class="tool" data-tool="check" title="סימון V" aria-label="הוספת תיבת סימון">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>
+    <span class="deskLbl">סימון V</span></button>
 </div></div>
 <div id="placePill"></div>
 <div id="smartBanner">
@@ -1051,7 +1169,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — לשרת נשלח רק כששולחים קישור לצד השני</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ד · מחובר לשרת · שלח לצד השני + מעקב</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12ה · במחשב: מסך אחד — PDF באמצע, שליחה ומי־מילא בצד</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1166,6 +1284,9 @@ if(window.pdfjsLib)
   pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "build/pdf.worker.min.js";
 
 const $ = s => document.querySelector(s);
+/* desktop = one screen (PDF centre, tools rail, send/who-filled
+   side panel); below this width the simple phone layout rules */
+const isDesktop = () => window.matchMedia("(min-width:1024px)").matches;
 const PALETTE = ["#2563eb","#d92d20","#059669","#9333ea","#ea580c","#0891b2","#be185d","#4d7c0f"];
 const TYPE_LABEL = {signature:"חתימה", text:"טקסט", date:"תאריך", check:"סימון V"};
 /* agreed symbols for field types — used wherever words are not needed */
@@ -1725,7 +1846,11 @@ async function loadPdf(bytes, name, opts){
   $("#fileInfo").textContent = fileName + " · " + pdfDoc.numPages + " עמודים";
   refreshSignerUI(); renderFields(); updateHint();
   scrollPageTop();
-  if(!fields.length && !opts.goSign){
+  if(!fields.length && !opts.goSign && isDesktop()){
+    /* desktop one screen: no questionnaire sheet over the document —
+       the smart-detection offer appears over the centre instead */
+    loadTextItems().then(()=>offerSmartDetection().catch(()=>{}));
+  }else if(!fields.length && !opts.goSign){
     /* fresh document to prepare: 2–3 quick questions that save editing,
        while detection already runs in the background */
     showQuiz();
@@ -1754,6 +1879,13 @@ async function buildPages(){
   observePages();
 }
 function pageScale(p){
+  if(isDesktop()){
+    const ws=$("#workspace");
+    const wsW=(ws&&ws.clientWidth)||(window.innerWidth-332);
+    /* large page in the centre: side panel + tools rail excluded */
+    const avail=Math.min(Math.max(420,wsW-150), 980);
+    return (avail*zoom)/p.wPt;
+  }
   const avail=Math.min(document.documentElement.clientWidth, 980);
   return (avail*zoom)/p.wPt;
 }
@@ -2777,7 +2909,15 @@ function panDocBy(dx,dy){
    exact screen centre, vertically never behind the panel. */
 function visibleBand(){
   const vh=window.innerHeight;
-  let top=0;
+  let left=0, right=window.innerWidth, top=0;
+  if(isDesktop()){
+    const ws=$("#workspace");
+    if(ws&&ws.classList.contains("on")){
+      const wr=ws.getBoundingClientRect();
+      left=wr.left+112;            /* tools rail */
+      right=wr.right-14;           /* side panel edge */
+    }
+  }
   const tb=$("#toolbar");
   if(tb&&tb.classList.contains("on")&&!document.body.classList.contains("fillMode")){
     const r=tb.getBoundingClientRect();
@@ -2789,17 +2929,21 @@ function visibleBand(){
   for(const sel of overlays){
     const el=$(sel);
     if(!el) continue;
+    if(sel==="#dock"&&isDesktop()) continue;   /* vertical rail, not a bottom bar */
     if(sel!=="#dock"&&!el.classList.contains("on")) continue;
     const r=el.getBoundingClientRect();
     if(r.height>0&&r.top<vh&&r.bottom>vh-4)
       bottom=Math.min(bottom,r.top);
   }
   if(bottom<top+80) bottom=top+80;
-  return {left:0,right:window.innerWidth,top:top,bottom:bottom,
-          cx:window.innerWidth/2,cy:(top+bottom)/2};
+  return {left:left,right:right,top:top,bottom:bottom,
+          cx:(left+right)/2,cy:(top+bottom)/2};
 }
 function centerFieldNow(f,el){
   if(!f||finalPreview) return;
+  /* desktop: the big page stays exactly where it is and only the
+     rectangle moves under the mouse — no follow-cam panning */
+  if(isDesktop()) return;
   el=el||document.querySelector('.field[data-id="'+f.id+'"]');
   if(!el) return;
   /* two passes: pan, re-measure, pan the residue — exact centre
@@ -2813,8 +2957,23 @@ function centerFieldNow(f,el){
     panDocBy(dx,dy);
   }
 }
+function ensureDeskVisible(f){
+  const el=document.querySelector('.field[data-id="'+f.id+'"]');
+  if(!el) return;
+  const r=el.getBoundingClientRect(), band=visibleBand();
+  let dx=0, dy=0;
+  if(r.left<band.left) dx=r.left-band.left;
+  else if(r.right>band.right) dx=r.right-band.right;
+  if(r.top<band.top) dy=r.top-band.top;
+  else if(r.bottom>band.bottom) dy=r.bottom-band.bottom;
+  if(dx||dy) panDocBy(dx,dy);
+}
 function ensureFieldVisible(f){
   if(!f) return;
+  if(isDesktop()){
+    requestAnimationFrame(()=>ensureDeskVisible(f));
+    return;
+  }
   /* centre now, next frame, and once more after the fill panel /
      input focus settle — the panel height is final only then */
   centerFieldNow(f);
@@ -2830,10 +2989,11 @@ function ensureFieldVisible(f){
 function scrollPageTop(){
   const p=pages[0]; if(!p||!p.wrap) return;
   const r=p.wrap.getBoundingClientRect();
-  const head=visibleBand().top;
-  const dx=r.width>=window.innerWidth ? r.right-window.innerWidth
-                                      : r.left-(window.innerWidth-r.width)/2;
-  const dy=r.top-(head+10);
+  const band=visibleBand();
+  const head=band.top, bandW=band.right-band.left;
+  const dx=r.width>=bandW ? r.left-band.left
+                          : r.left-(band.left+(bandW-r.width)/2);
+  const dy=r.top-(head+12);
   if(Math.abs(dx)>0.5||Math.abs(dy)>0.5) panDocBy(dx,dy);
 }
 /* edge auto-pan while dragging: pointer held near an edge of the
@@ -4117,6 +4277,7 @@ function refreshSignerUI(){
       '<span class="num" style="color:'+signerColor(n)+'">'+signerNumber(n)+'</span>'+
       '<span class="dot" style="background:'+signerColor(n)+'"></span>'+esc(n)+esc(mark)+'</button>';
   }).join("");
+  renderDeskSide();
 }
 $("#signerChips").addEventListener("click",e=>{
   const b=e.target.closest("[data-signerchip]"); if(!b) return;
@@ -4141,7 +4302,8 @@ function setZoom(z){
   }
   zoom=clamp(z,0.5,3.4);
   layoutPages();
-  if(cur) centerFieldNow(cur);
+  if(cur&&isDesktop()) ensureFieldVisible(cur);
+  else if(cur) centerFieldNow(cur);
   else if(anchor){
     const r=anchor.p.wrap.getBoundingClientRect();
     panDocBy((r.left+anchor.fx*r.width)-anchor.cx,
@@ -4152,15 +4314,21 @@ function setZoom(z){
 }
 $("#zoomIn").addEventListener("click",()=>setZoom(zoom*1.3));
 $("#zoomOut").addEventListener("click",()=>setZoom(zoom/1.3));
-let resizeTimer;
+let resizeTimer, wasDesktop=isDesktop();
 window.addEventListener("resize",()=>{
+  const deskNow=isDesktop();
+  if(deskNow!==wasDesktop){
+    wasDesktop=deskNow;
+    if(pdfDoc){ layoutPages(); renderDeskSide(); scrollPageTop(); }
+  }
   if(!pdfDoc) return;
   /* frames and text re-scale together immediately (layoutPages
      re-renders every field at the new page scale); only the sharp
      canvas re-render waits for the resize to settle */
   layoutPages();
   const cur=fillOpen?fillCurrent():getField(selectedId);
-  if(cur&&!finalPreview) centerFieldNow(cur);
+  if(cur&&!finalPreview&&isDesktop()) ensureFieldVisible(cur);
+  else if(cur&&!finalPreview) centerFieldNow(cur);
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(()=>{ pages.forEach(p=>p.renderedAt=0); observePages(); },200);
 });
@@ -5148,6 +5316,7 @@ function loadTracked(){
 function saveTracked(){
   try{ localStorage.setItem(TRACK_KEY,JSON.stringify(trackedForms.slice(0,20))); }catch(e){}
   updateTrackHome();
+  renderDeskSide();
 }
 function trackStatusText(st){
   return st==="completed"?"הצד השני מילא וחתם ✓ ירוק"
@@ -5189,7 +5358,17 @@ async function sendViaServer(pack,sender,next){
     saveTracked();
     pendingFallback=null;
     toast("נשלח ✓ עכשיו מעבירים את הקישור האישי ל"+next+" בוואטסאפ");
-    openTrackScreen({id:rec.id,justSent:true});
+    if(isDesktop()&&document.body.classList.contains("hasDoc")){
+      /* one screen: stay on the document — the link, the WhatsApp
+         button and the who-filled list are all in the side panel */
+      renderDeskSide();
+      const lb=$("#deskLinkBox");
+      if(lb) lb.scrollIntoView({behavior:"smooth",block:"nearest"});
+      /* the same click that created the link opens the WhatsApp
+         share; if the browser blocks it, the link box above stays
+         with its own send button */
+      deskSendWhatsApp(rec);
+    }else openTrackScreen({id:rec.id,justSent:true});
   }catch(e){
     openTrackScreen({notice:"send-error",detail:e&&e.message?e.message:""});
   }
@@ -5545,7 +5724,7 @@ function openSendCenter(tab){
   $("#sendMode").scrollTop=0;
   renderSendCenter();
 }
-function closeSendCenter(){ stopTrackPoll(); $("#sendMode").classList.remove("on"); }
+function closeSendCenter(){ stopTrackPoll(); $("#sendMode").classList.remove("on"); renderDeskSide(); }
 function howSteps(list){
   return '<div class="howSteps">'+list.map((x,i)=>
     '<div class="howStep"><span class="n">'+(i+1)+'</span><span>'+x+'</span></div>').join("")+'</div>';
@@ -5850,6 +6029,128 @@ window.addEventListener("drop",e=>{
   e.preventDefault();
   if(pdfDoc && e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
 });
+
+
+/* ================= desktop side panel: send + who filled =================
+   One screen on a computer: the document stays in the centre while
+   this panel holds the WhatsApp-link button, the fresh link, who
+   filled / who is still in progress, and every send from this
+   device. On phones the panel is display:none and nothing changes. */
+let deskPollTimer=null;
+function deskStatusPill(st){
+  return st==="completed" ? '<span class="st done">מילא ✓</span>'
+       : st==="opened"    ? '<span class="st">נפתח · בטיפול</span>'
+       :                    '<span class="st">ממתין שיפתח</span>';
+}
+function renderDeskSide(){
+  const side=$("#deskSide"); if(!side) return;
+  try{
+    const fileEl=$("#deskFile");
+    if(fileEl) fileEl.textContent=pdfDoc
+      ? (fileName+" · "+pdfDoc.numPages+" עמודים · "+fields.length+" שדות")
+      : "";
+    /* who filled — the signers of the open document */
+    const who=$("#deskWho");
+    if(who){
+      const names=fields.length?orderedSigners():[];
+      if(!names.length)
+        who.innerHTML='<div class="deskEmpty">עדיין אין שדות על המסמך. לחצו ✨ «הכול» בצד שמאל, או בחרו כלי וגררו ריבוע על המסמך.</div>';
+      else who.innerHTML=names.map(n=>{
+        const st=signerStatus(n);
+        const pill=(st.filled&&st.confirmed)?'<span class="st done">מילא ✓</span>'
+          :st.filled?'<span class="st wait">מילא · ממתין לאישור</span>'
+          :st.done?'<span class="st wait">באמצע · '+st.done+'/'+st.total+'</span>'
+          :'<span class="st">ממתין</span>';
+        const pct=st.total?Math.round(st.done/st.total*100):0;
+        return '<div class="deskWhoRow"><span class="dot" style="background:'+
+          signerColor(n)+'"></span><span class="nm">'+esc(n)+'</span>'+pill+'</div>'+
+          '<div class="deskProg"><div style="width:'+pct+'%"></div></div>';
+      }).join("");
+    }
+    /* fresh link for the open document: send it on WhatsApp from here */
+    const lb=$("#deskLinkBox");
+    const rec=trackedForms.find(r=>r.title===fileName)||null;
+    const phoneFocused=document.activeElement&&document.activeElement.id==="deskPhone";
+    if(lb&&!phoneFocused){
+      if(rec&&rec.link){
+        lb.innerHTML='<div class="deskLinkBox"><div class="lbTtl">הקישור האישי ל'+
+          esc(rec.next||"צד שני")+' מוכן ✓</div>'+
+          '<input id="deskLink" readonly value="'+esc(rec.link)+'" aria-label="הקישור האישי" />'+
+          '<input id="deskPhone" inputmode="tel" placeholder="מספר טלפון בוואטסאפ (לא חובה)" value="'+
+          esc(rec.toPhone||"")+'" aria-label="מספר טלפון בוואטסאפ" />'+
+          '<div class="lbRow"><button type="button" id="deskSendWa" class="primary">💬 שלח בוואטסאפ</button>'+
+          '<button type="button" id="deskCopyLink">העתק קישור</button></div></div>';
+        const phoneInp=$("#deskPhone");
+        phoneInp.addEventListener("input",()=>{
+          rec.toPhone=phoneInp.value.trim();
+          try{ localStorage.setItem(TRACK_KEY,JSON.stringify(trackedForms.slice(0,20))); }catch(e){}
+        });
+        $("#deskSendWa").addEventListener("click",()=>deskSendWhatsApp(rec));
+        $("#deskCopyLink").addEventListener("click",async()=>{
+          try{ await navigator.clipboard.writeText(rec.link); toast("הקישור הועתק ✓"); }
+          catch(e){ const i=$("#deskLink"); i.focus(); i.select();
+            toast("הקישור מסומן — העתיקו אותו ידנית."); }
+        });
+      }else lb.innerHTML="";
+    }
+    /* every send from this device + bulk pairs, newest first */
+    const sent=$("#deskSent");
+    if(sent){
+      let html="";
+      if(trackedForms.length)
+        html+=trackedForms.map(r=>
+          '<button type="button" class="deskSentBtn" data-desk-track="'+esc(r.id)+'">'+
+          '<span class="ttl">'+esc(r.title)+' · ל'+esc(r.next||"צד שני")+'</span>'+
+          deskStatusPill(r.status)+'</button>').join("");
+      if(bulkPairs.length){
+        const done=bulkPairs.filter(x=>x.status==="done").length;
+        html+='<div class="deskEmpty" style="margin-bottom:8px">זוגות: '+bulkPairs.length+
+          ' · '+done+' הושלמו</div>'+bulkPairs.map(pair=>
+          '<div class="deskWhoRow"><span class="nm">'+esc(pairLabel(pair))+'</span>'+
+          '<span class="st'+(pair.status==="done"?" done":"")+'">'+
+          esc(PAIR_STATUS[pair.status]||pair.status)+'</span></div>').join("");
+      }
+      if(!html)
+        html='<div class="deskEmpty">עדיין לא נשלח קישור מהמכשיר הזה. אחרי «שלח קישור בוואטסאפ» כל שליחה תופיע כאן עם הסטטוס שלה.</div>';
+      sent.innerHTML=html;
+      sent.querySelectorAll("[data-desk-track]").forEach(b=>
+        b.addEventListener("click",()=>openTrackScreen({id:b.dataset.deskTrack})));
+    }
+    /* keep the list live while the panel is on screen */
+    const pending=trackedForms.some(r=>r.status!=="completed");
+    if(isDesktop()&&pending&&!deskPollTimer){
+      deskPollTimer=setInterval(()=>{
+        if(!isDesktop()||!document.body.classList.contains("hasDoc")){
+          clearInterval(deskPollTimer); deskPollTimer=null; return;
+        }
+        trackedForms.filter(r=>r.status!=="completed")
+          .forEach(r=>refreshTrackStatus(r,true));
+      },15000);
+    }else if(!pending&&deskPollTimer){
+      clearInterval(deskPollTimer); deskPollTimer=null;
+    }
+  }catch(e){ /* panel is an overlay on the editor; never break editing */ }
+}
+async function deskSendWhatsApp(rec){
+  const text="שלום"+(rec.next?" "+rec.next:"")+", מילאתי את הצד שלי במסמך: "+rec.title+
+    ". זה הקישור האישי שלך למילוי הצד שלך: "+rec.link+
+    " — פותחים בטלפון, ממלאים רק את השדות שלך, ובסוף מאשרים. תודה!";
+  const phone=waPhone(rec.toPhone);
+  if(phone){ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank"); return; }
+  try{
+    if(navigator.share){ await navigator.share({title:rec.title+" — לחתימה",text:text,url:rec.link}); return; }
+    throw new Error("no-share");
+  }catch(e){
+    if(e&&e.name==="AbortError") return;
+    try{ await navigator.clipboard.writeText(text); toast("ההודעה עם הקישור הועתקה ✓ הדביקו בוואטסאפ."); }
+    catch(e2){ toast("רשמו מספר טלפון למעלה, או העתיקו את הקישור."); }
+  }
+}
+$("#deskWaBtn").addEventListener("click",saveAndSendOther);
+$("#deskFillBtn").addEventListener("click",()=>openFillSheet(currentSigner,
+  selectedId!=null&&getField(selectedId)&&getField(selectedId).signer===currentSigner?selectedId:null));
+$("#deskDlBtn").addEventListener("click",downloadCurrentPdf);
+$("#deskSendCenterBtn").addEventListener("click",()=>openSendCenter());
 
 /* ================= sample form ================= */
 $("#sampleBtn").addEventListener("click",async()=>{
