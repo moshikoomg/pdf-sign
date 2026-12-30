@@ -1173,6 +1173,58 @@
     .finalInner{max-width:1120px}
     .finishBox{max-width:520px}
   }
+  /* ---- v30.12ב: live owner counters, control download, toast
+     clear of the recipient title/counter, focus zoom with real
+     margins, wide desktop home + recipient, bigger colour icons ---- */
+  #toast{max-width:min(92vw,560px);line-height:1.45}
+  /* «צבע:» never cut: it keeps its full width, chips wrap after it */
+  #signerForLabel{flex:none;white-space:nowrap;font-size:15.5px;font-weight:800;color:var(--ink)}
+  .signerChips{min-width:0}
+  .signerChip{font-size:15px;padding:8px 14px;gap:8px}
+  .signerChip .swatchSq{width:20px;height:20px;border-radius:6px}
+  .signerPick .swatch{width:22px;height:22px;border-radius:7px}
+  /* colour / type icons beside the marking: big and unmistakable */
+  #quickBar{gap:3px;padding:6px;border-radius:20px}
+  #quickBar button{min-width:54px;min-height:60px;font-size:12px;gap:3px;border-radius:15px}
+  #quickBar button svg{width:28px;height:28px}
+  #quickBar .qSwatch{width:32px;height:32px;border-radius:9px}
+  #quickBar button.qSmart .qGlyph{font-size:28px;line-height:28px}
+  @media (max-width:430px){
+    #quickBar button{min-width:47px;min-height:56px;font-size:11px}
+    #quickBar button svg{width:25px;height:25px}
+    #quickBar .qSwatch{width:28px;height:28px}
+  }
+  .typeChip{min-height:62px;font-size:14.5px}
+  .typeChip svg{width:26px;height:26px}
+  .field .tag svg{width:14px;height:14px}
+  .kindBtn svg{width:22px;height:22px}
+  /* owner side panel: who filled, live counts per colour */
+  #deskWho{display:flex;flex-direction:column;gap:8px}
+  #deskWho:empty{display:none}
+  .deskWhoTitle{font-size:16.5px;font-weight:800;margin:6px 0 0}
+  @media (min-width:1024px){
+    /* home: two real columns on a wide screen, not a phone column */
+    #empty{max-width:1180px;padding:34px 44px 72px;display:grid;
+      grid-template-columns:minmax(0,1.05fr) minmax(380px,.95fr);
+      column-gap:60px;align-items:start}
+    #empty .appTop{grid-column:1/-1}
+    #empty .appHello{grid-column:1;font-size:54px;margin:44px 0 12px}
+    #empty .appHelloSub{grid-column:1;font-size:20px;max-width:560px}
+    #empty #resumeBtn{grid-column:2;grid-row:2;margin-top:44px}
+    #empty .drop{grid-column:2;grid-row:3}
+    #empty #trackHomeBtn{grid-column:2;grid-row:4;justify-content:flex-start}
+    #empty .homeVer{grid-column:1/-1;margin-top:34px}
+    .drop .actionCard.primaryCard{min-height:132px;font-size:23px}
+    /* recipient / control / summary use the wide screen too */
+    .sendInner,.signInner{max-width:1120px}
+    .signInner.fillInner{max-width:1480px;width:100%}
+    .fillScreen .fillTop{padding-inline:max(18px,calc((100% - 1040px)/2))}
+    .fillPanel{padding-inline:max(18px,calc((100% - 1040px)/2))}
+    .ctlCard{max-width:780px}
+    .simpleCard{max-width:660px}
+    .finalInner{max-width:1240px}
+    #tabBar{max-width:760px}
+  }
 </style>
 </head>
 <body>
@@ -1182,7 +1234,7 @@
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12א · תוקנו תאריך, מילוי כחול, שליטה ומונים</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ב · מוני בעלים חיים, הורדה מהשליטה, טוסט וזום מקבל</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1209,6 +1261,7 @@
   <button type="button" id="deskWaBtn" class="deskWa">סיום ✓</button>
   <button type="button" id="deskFillBtn" class="deskGhost">✍️ מלא את החלק שלי</button>
   <div id="deskLinkBox"></div>
+  <div id="deskWho" aria-live="polite"></div>
   <button type="button" id="deskControlBtn" class="deskGhost">שליטה</button>
   <button type="button" id="deskNewBtn" class="deskGhost">＋ טופס חדש</button>
 </aside>
@@ -1398,7 +1451,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12א · תוקנו תאריך, מילוי כחול, שליטה ומונים</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ב · מוני בעלים חיים, הורדה מהשליטה, טוסט וזום מקבל</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1460,7 +1513,7 @@
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 30.12.2026 · צד אחד כחול כברירת מחדל</p>
+  <p class="privacy">גרסה 30.12.2026ב · צד אחד כחול כברירת מחדל</p>
  </div>
 </section>
 
@@ -2095,8 +2148,25 @@ function sanitizeFields(list){
 }
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let toastTimer;
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on");
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),3400); }
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg;
+  /* never over a title / counter / buttons: sit just below the
+     top bar that is actually on screen (recipient fillTop, editor
+     toolbar), and clear of the finish popup's own card */
+  let top=16;
+  const fillTop=document.querySelector("#signMode.on .fillTop");
+  const signTop=document.querySelector("#signMode.on .signTop");
+  const toolbar=$("#toolbar");
+  if($("#finishPop").classList.contains("on")) top=16;
+  else if(fillTop) top=fillTop.getBoundingClientRect().bottom+10;
+  else if(signTop) top=signTop.getBoundingClientRect().bottom+10;
+  else if(toolbar&&toolbar.classList.contains("on")&&
+          !document.body.classList.contains("appHome"))
+    top=toolbar.getBoundingClientRect().bottom+10;
+  t.style.top=top+"px"; t.style.bottom="auto";
+  t.classList.add("on");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),3400);
+}
 
 /* ONE side by default: blue. Another user exists only when the
    creator picks another colour beside a field marking — the number
@@ -2967,10 +3037,14 @@ async function applySmartDetection(){
    every renderFields(), so it can never lag behind the document */
 function updateFieldCount(force){
   if(!pdfDoc) return;
-  const filled=fields.filter(f=>f.value).length;
+  /* counts go through signerStatus, so a side the server confirmed
+     finished counts full here too — header, desk panel and chips
+     can never disagree (5/5, not 4/5) */
+  const filled=usedSigners()
+    .reduce((sum,n)=>sum+signerStatus(n).done,0);
   const sig=fields.length+"/"+filled+"/"+usedSigners()
-    .map(n=>n+":"+fields.filter(f=>f.signer===n&&f.value).length+
-      "/"+fields.filter(f=>f.signer===n).length).join(",");
+    .map(n=>{ const st=signerStatus(n);
+      return n+":"+st.done+"/"+st.total; }).join(",");
   const label=fileName+" · "+pdfDoc.numPages+" עמודים · מולאו "+filled+" מתוך "+fields.length;
   const fi=$("#fileInfo"); if(fi&&fi.textContent!==label) fi.textContent=label;
   const df=$("#deskFile");
@@ -4211,10 +4285,14 @@ function fillZoomFor(f){
   const p=pages[f.page-1]; if(!p) return 1;
   /* a WIDE field must fit whole on screen, not just its centre:
      the crop is never narrower than the field plus a margin */
-  const crop=Math.min(p.wPt,Math.max(clamp(f.w*1.45,p.wPt*0.34,p.wPt*0.66),f.w*1.3));
+  const crop=Math.min(p.wPt,Math.max(clamp(f.w*1.7,p.wPt*0.38,p.wPt*0.72),f.w*1.65));
   let z=clamp(p.wPt/crop,0.5,3.2);
   /* a tall field must also fit the free band above the panel */
   const avail=Math.min(document.documentElement.clientWidth,980);
+  /* the whole field, with a real margin on both sides — a date or
+     text datum is never cut at the screen edge */
+  const zW=(Math.max(120,avail-96)*p.wPt)/(avail*Math.max(1,f.w));
+  if(zW<z) z=clamp(zW,0.5,3.2);
   const bandH=Math.max(160,window.innerHeight*0.5);
   const zH=bandH*p.wPt/(avail*Math.max(1,f.h));
   if(zH<z) z=clamp(zH,0.5,3.2);
@@ -4778,12 +4856,28 @@ $("#tools").addEventListener("click",e=>{
   const b=e.target.closest(".tool[data-tool]");
   if(b) setTool(activeTool===b.dataset.tool?"select":b.dataset.tool);
 });
+/* the link created for THIS document session (never a previous
+   form's link) — owner counters/status follow it live */
+function currentOwnerRec(){
+  try{
+    return (deskLinkId&&Array.isArray(trackedForms))
+      ? trackedForms.find(r=>r.id===deskLinkId)||null : null;
+  }catch(e){ return null; }
+}
 function signerStatus(name){
   const mine=fields.filter(f=>f.signer===name);
-  const done=mine.filter(f=>f.value).length;
+  let done=mine.filter(f=>f.value).length;
+  /* the server confirmed this side finished (chain link completed)
+     but its values have not merged into this copy yet: the counter
+     must still read full (5/5, red 1/1), never «ממתין» */
+  const rec=currentOwnerRec();
+  const serverDone=!!(rec&&rec.mode!=="many"&&rec.status==="completed"&&
+    Array.isArray(rec.doneSigners)&&rec.doneSigners.includes(name));
+  if(serverDone) done=mine.length;
   return {total:mine.length,done:done,
     filled:mine.length>0&&done===mine.length,
-    confirmed:confirmedSigners.includes(name)};
+    confirmed:confirmedSigners.includes(name)||serverDone,
+    serverDone:serverDone};
 }
 function orderedSigners(){
   const list=signersList().filter(n=>fields.some(f=>f.signer===n));
@@ -4833,7 +4927,8 @@ function updateHint(){
   updateFieldCount();
   refreshFinishButtons();
   if(!pdfDoc){ h.textContent=""; return; }
-  const n=fields.length, filled=fields.filter(f=>f.value).length;
+  const n=fields.length, filled=usedSigners()
+    .reduce((sum,name)=>sum+signerStatus(name).done,0);
   if(activeTool==="smart")
     h.textContent="◎ סימון חכם נקודתי: הקישו ליד קו/תווית — נקפוץ לשדה הנכון.";
   else if(activeTool!=="select")
@@ -5101,6 +5196,29 @@ function openSignStart(){
   if(ready&&remoteFormId&&remoteCompleteState==="") completeRemoteForm();
 }
 /* ===== שליטה: every other setting, in its own screen ===== */
+let lastCtlSig="";
+function ctlLiveSig(rec){
+  const counts=signersList().filter(n=>fields.some(f=>f.signer===n))
+    .map(n=>{ const st=signerStatus(n);
+      return n+":"+st.done+"/"+st.total+":"+(st.confirmed?1:0); }).join(",");
+  const kids=rec&&Array.isArray(rec.children)
+    ? rec.children.map(c=>c.id+":"+(c.status||"")).join(",") : "";
+  return counts+"|"+(rec?rec.id+":"+rec.status+":"+kids:"")+
+    "|"+(allSignersDone()?1:0);
+}
+/* owner counters/status update LIVE in שליטה: when the server
+   state (or a merged side) changes the numbers, re-render the
+   control screen in place, keeping the scroll position — the
+   owner never has to leave and come back to see 5/5 */
+function updateControlLive(rec){
+  if(!$("#signMode").classList.contains("on")||!$("#ctlStatus")) return;
+  const sig=ctlLiveSig(rec||currentOwnerRec());
+  if(sig===lastCtlSig) return;
+  lastCtlSig=sig;
+  const scroll=$("#signMode").scrollTop;
+  openControlScreen();
+  $("#signMode").scrollTop=scroll;
+}
 function openControlScreen(){
   $("#signInner").classList.remove("fillInner");
   $("#signMode").classList.add("on");
@@ -5146,6 +5264,7 @@ function openControlScreen(){
     '<button id="ctlBackup">גיבוי (.json)</button>'+
     '</div>'+remoteBannerHtml()+'</div>';
   $("#signInner").innerHTML=html;
+  lastCtlSig=ctlLiveSig(curRec);
   $("#ctlClose").addEventListener("click",closeSign);
   document.querySelectorAll("[data-signer]").forEach(b=>b.addEventListener("click",()=>{
     startCards(b.dataset.signer);
@@ -5155,7 +5274,14 @@ function openControlScreen(){
     closeSign(); openFillMine(); });
   $("#ctlView").addEventListener("click",()=>{
     closeSign(); toggleFinalPreview(true); });
-  $("#ctlDl").addEventListener("click",downloadCurrentPdf);
+  $("#ctlDl").addEventListener("click",e=>{
+    /* server-confirmed final whose values are not in this copy:
+       download the real signed PDF from the server, with feedback */
+    if(curRec&&curRec.mode!=="many"&&curRec.status==="completed"&&
+       fields.some(f=>!f.value))
+      downloadFormPdf(curRec.id,curRec.ownerToken,curRec.title,e.currentTarget);
+    else downloadCurrentPdf();
+  });
   $("#ctlTrack").addEventListener("click",()=>openTrackScreen(
     curRec?{id:curRec.id}:undefined));
   $("#ctlBackup").addEventListener("click",exportPackage);
@@ -5170,15 +5296,13 @@ function openControlScreen(){
       refreshTrackStatus(latestRec,true).then(()=>{
         const st=$("#ctlStatus");
         if(st) st.textContent=ctlStatusText(latestRec);
-        if(manyRec){
-          const box=$("#ctlChildren");
-          if(box){ box.innerHTML=childrenHtml(manyRec);
-                   wireChildDownloads(box,manyRec); }
-        }
+        /* counters, signer rows and the many-children list all
+           refresh live when anything actually changed */
+        updateControlLive(latestRec);
       }).catch(()=>{});
     };
     tick();
-    ctlPollTimer=setInterval(tick,12000);
+    ctlPollTimer=setInterval(tick,8000);
   }
   wireRemoteRetry();
 }
@@ -5265,10 +5389,10 @@ function layoutStage(f,center){
   }else{
     /* close crop: the field's line and datum fill the screen width
        (a wide frame still fits whole, with a margin around it) */
-    const rw=Math.min(p.wPt,Math.max(clamp(f.w*1.45,p.wPt*0.34,p.wPt*0.66),f.w*1.3));
-    scale=Math.min(sw/rw,(sh*0.92)/Math.max(1,f.h),
-      Math.max(40,sw-72)/Math.max(1,f.w),
-      Math.max(40,sh-72)/Math.max(1,f.h))*stageZoom;
+    const rw=Math.min(p.wPt,Math.max(clamp(f.w*1.7,p.wPt*0.38,p.wPt*0.72),f.w*1.65));
+    scale=Math.min(sw/rw,(sh*0.9)/Math.max(1,f.h),
+      Math.max(40,sw-104)/Math.max(1,f.w),
+      Math.max(40,sh-104)/Math.max(1,f.h))*stageZoom;
     if(center||stageView.page!==f.page){
       /* exact centre, even for a corner field: rx/ry may go past the
          page edge — the grey stage shows where the page ends. The
@@ -5305,6 +5429,16 @@ function centerStageOn(f){
 /* repaint only the current datum (value / position / size changed) */
 function updateStageCur(f){
   if(!stageView) return;
+  /* the datum grew (size + / longer value / keyboard shrank the
+     stage): re-crop so the whole field stays inside with margin,
+     instead of centring a field wider than the crop and cutting
+     its edges */
+  const stage=$("#docStage");
+  if(stage&&!showFullPage&&
+     (f.w*stageView.scale>stage.clientWidth-72||
+      f.h*stageView.scale>stage.clientHeight-72)){
+    layoutStage(f,true); return;
+  }
   const el=document.querySelector('.stageField[data-stageid="'+f.id+'"]');
   if(!el){ layoutStage(f,false); return; }
   const s=stageView.scale;
@@ -5410,6 +5544,14 @@ function wireStage(f){
 window.addEventListener("resize",()=>{
   const f=signQueue[signIndex];
   if(f&&$("#docStage")&&$("#signMode").classList.contains("on")) layoutStage(f,true);
+});
+/* phone keyboard shrinks the visual viewport (and the stage with
+   it) without a window resize — re-crop around the field so its
+   date/text edges stay on screen */
+if(window.visualViewport) window.visualViewport.addEventListener("resize",()=>{
+  const f=signQueue[signIndex];
+  if(f&&$("#docStage")&&$("#signMode").classList.contains("on"))
+    requestAnimationFrame(()=>layoutStage(f,true));
 });
 /* pinch on the signer stage: zooms ONLY the form around the point
    between the fingers — the panel below never grows. Delegated,
@@ -5872,12 +6014,24 @@ async function buildSignedPdfBlob(optFields,optBytes){
   }
 }
 async function downloadSignedPdf(){
+  const rec=currentOwnerRec();
+  if(rec&&rec.mode!=="many"&&rec.status==="completed"&&
+     fields.some(f=>!f.value)){
+    /* final is on the server; this copy is missing a side's values */
+    return downloadFormPdf(rec.id,rec.ownerToken,rec.title,null);
+  }
   const blob=await buildSignedPdfBlob();
   if(!blob) return;
   downloadBlob(blob, fileName+"-חתום.pdf");
   toast("הקובץ החתום ירד למכשיר ✓");
 }
 async function shareSignedPdf(approved){
+  const rec=currentOwnerRec();
+  if(rec&&rec.mode!=="many"&&rec.status==="completed"&&
+     fields.some(f=>!f.value)){
+    toast("ה־PDF הסופי יורד מהשרת — שלחו אותו בוואטסאפ או במייל.");
+    return downloadFormPdf(rec.id,rec.ownerToken,rec.title,null);
+  }
   if(!approved&&fields.some(f=>f.value)){
     showFinalApproval("שליחת PDF חתום 📤",()=>shareSignedPdf(true));
     return;
@@ -5904,10 +6058,14 @@ async function shareOrDownload(blob,name,title,text){
   return "downloaded";
 }
 function downloadBlob(blob,name){
+  if(!blob||!blob.size) throw new Error("empty_download");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob); a.download=name;
+  a.rel="noopener";
   document.body.appendChild(a); a.click();
-  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
+  /* keep the object URL alive long enough for slow phones to
+     actually start the download before it is revoked */
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },60000);
 }
 
 /* ================= package export / import ================= */
@@ -6149,6 +6307,7 @@ function fmtWhen(ts){
 function childName(c,i){
   return c.name||c.signerName||c.fillerName||("ממלא "+(i+1));
 }
+const downloadingIds=new Set(), downloadedIds=new Set();
 function childrenHtml(rec){
   const kids=Array.isArray(rec.children)?rec.children:[];
   if(!kids.length)
@@ -6163,14 +6322,19 @@ function childrenHtml(rec){
       '<span class="st'+(done?" done":"")+'">'+
       (done?"מילא ✓":opened?"נפתח · בטיפול":"ממתין")+'</span>'+
       (done?'<button class="primary childDl" data-child-dl="'+esc(c.id)+
-        '">⬇ PDF</button>':"")+'</div>';
+        '" data-child-name="'+esc(childName(c,i))+'"'+
+        (downloadingIds.has(c.id)?' disabled aria-busy="true"':"")+'>'+
+        (downloadingIds.has(c.id)?"מוריד…"
+          :downloadedIds.has(c.id)?"ירד ✓ הורד שוב":"⬇ הורד PDF")+
+        '</button>':"")+'</div>';
   }).join("")+'</div>';
 }
 function wireChildDownloads(root,rec){
   if(!root) return;
   root.querySelectorAll("[data-child-dl]").forEach(b=>
     b.addEventListener("click",()=>
-      downloadFormPdf(b.dataset.childDl,rec.ownerToken,rec.title,b)));
+      downloadFormPdf(b.dataset.childDl,rec.ownerToken,rec.title,b,
+        b.dataset.childName||"")));
 }
 function apiUrl(path){ return API_BASE.replace(/\/+$/,"")+path; }
 async function apiJson(path,opts){
@@ -6203,6 +6367,7 @@ async function sendViaServer(pack,sender,next,mode){
     trackedForms=[rec].concat(trackedForms.filter(r=>r.id!==rec.id)).slice(0,20);
     deskLinkId=rec.id;
     saveTracked();
+    startOwnerPoll();
     pendingFallback=null;
     openLinkScreen({rec:rec});
   }catch(e){
@@ -6437,6 +6602,82 @@ function updateTrackDom(rec){
     ?"הכול ירוק ✓ אפשר להוריד את ה־PDF החתום או לשלוח אותו למייל."
     :"ההורדה והמייל ייפתחו כשהמשתמש הבא יסיים. המסך מתעדכן לבד.";
 }
+/* owner live sync: pull the chain copy back from the server and
+   merge the other side's filled values into THIS document, so the
+   header counter, signer chips, desk panel and שליטה all move to
+   5/5 (red 1/1) by themselves. Never for a many-template: opening
+   that id would create a new child copy. */
+const ownerSyncBusy=new Set();
+async function syncOwnerFields(rec){
+  if(!rec||rec.mode==="many"||!API_BASE||!pdfDoc) return false;
+  if(rec.id!==deskLinkId||ownerSyncBusy.has(rec.id)) return false;
+  ownerSyncBusy.add(rec.id);
+  try{
+    const data=await apiJson("/api/forms/"+encodeURIComponent(rec.id));
+    const pack=data&&data.pack;
+    if(!pack||!Array.isArray(pack.fields)) return false;
+    if(pack.docId&&pdfBytes&&pack.docId!==docIdFor(pdfBytes)) return false;
+    if(data.status) rec.status=data.status;
+    let changed=false;
+    for(const inc of sanitizeFields(pack.fields)){
+      if(!inc.value) continue;
+      const local=fields.find(f=>f.id===inc.id&&f.signer===inc.signer)||
+        fields.find(f=>f.page===inc.page&&f.signer===inc.signer&&
+          Math.abs(f.x-inc.x)<3&&Math.abs(f.y-inc.y)<3);
+      if(!local) continue;
+      if(JSON.stringify(local.value)!==JSON.stringify(inc.value)){
+        local.value=inc.value; changed=true;
+      }
+      /* the recipient may have dragged/resized the datum to its
+         line — the owner's preview follows the final look */
+      for(const k of ["x","y","w","h","fontSize","sizeSet"])
+        if(local[k]!==inc[k]){ local[k]=inc[k]; changed=true; }
+    }
+    for(const n of (Array.isArray(pack.confirmed)?pack.confirmed:[]))
+      if(!confirmedSigners.includes(n)){
+        confirmedSigners.push(n); changed=true;
+      }
+    if(rec.status==="completed"){
+      const done=usedSigners();
+      if(JSON.stringify(rec.doneSigners||[])!==JSON.stringify(done)){
+        rec.doneSigners=done; changed=true;
+      }
+      for(const n of done)
+        if(!confirmedSigners.includes(n)){
+          confirmedSigners.push(n); changed=true;
+        }
+    }
+    if(changed){
+      saveTracked();
+      renderFields(); refreshSignerUI(); updateHint();
+      updateFieldCount(true);
+    }
+    return changed;
+  }catch(e){ return false; }
+  finally{ ownerSyncBusy.delete(rec.id); }
+}
+/* one live poll for the current document's link, on phone and
+   desktop alike, wherever the owner is (editor / שליטה / בית) */
+let ownerPollTimer=null;
+function startOwnerPoll(){
+  if(ownerPollTimer||!API_BASE) return;
+  ownerPollTimer=setInterval(()=>{
+    const rec=currentOwnerRec();
+    if(!rec){
+      clearInterval(ownerPollTimer); ownerPollTimer=null; return;
+    }
+    refreshTrackStatus(rec,true);
+  },8000);
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState!=="visible") return;
+  const rec=currentOwnerRec();
+  if(rec) refreshTrackStatus(rec,true);
+});
+window.addEventListener("focus",()=>{
+  const rec=currentOwnerRec();
+  if(rec) refreshTrackStatus(rec,true);
+});
 async function refreshTrackStatus(rec,silent){
   if(!API_BASE){ if(!silent) toast("השרת עדיין לא חובר — אין מעקב."); return; }
   const prev=rec.status;
@@ -6447,17 +6688,32 @@ async function refreshTrackStatus(rec,silent){
     if(data&&data.status) rec.status=data.status;
     if(data&&data.mode) rec.mode=data.mode;
     if(data&&Array.isArray(data.children)) rec.children=data.children;
+    if(rec.mode!=="many"&&rec.status==="completed"&&rec.id===deskLinkId)
+      rec.doneSigners=usedSigners();
     saveTracked();
     if(rec.mode==="many"){
       if(rec.id===currentTrackId&&$("#manyTrack")&&
-         JSON.stringify(rec.children||[])!==prevKids)
+         JSON.stringify(rec.children||[])!==prevKids&&
+         !downloadingIds.size)
         renderManyTrackScreen(rec,{});
+      updateControlLive(rec);
+      renderDeskSide();
       if(!silent)
         toast("מילאו "+manyDoneCount(rec)+
           ((rec.children||[]).length?" מתוך "+rec.children.length+" שפתחו את הקישור":" עד עכשיו"));
       return;
     }
+    /* merge the other side's values, then every counter surface —
+       only when something actually changed, so the 8s poll never
+       rebuilds the field DOM under the owner's finger mid-drag */
+    let merged=false;
+    if(rec.id===deskLinkId&&(rec.status==="opened"||rec.status==="completed"))
+      merged=await syncOwnerFields(rec);
     if(rec.id===currentTrackId) updateTrackDom(rec);
+    if(merged||prev!==rec.status){
+      renderFields(); refreshSignerUI(); updateHint(); updateFieldCount(true);
+    }
+    updateControlLive(rec);
     if(rec.status==="completed"){
       stopTrackPoll();
       if(prev!=="completed") toast("המשתמש הבא מילא וחתם ✓ אפשר להוריד את ה־PDF.");
@@ -6474,34 +6730,65 @@ async function downloadTrackedPdf(rec){
 }
 /* one completed copy -> its own signed PDF. For קישור לרבים this is
    called per child, with the template owner's token. */
-async function downloadFormPdf(id,ownerToken,title,btn){
-  if(!API_BASE){ toast("השרת עדיין לא חובר."); return; }
+async function downloadFormPdf(id,ownerToken,title,btn,suffix){
+  if(!API_BASE){ toast("השרת עדיין לא חובר."); return false; }
+  if(downloadingIds.has(id)) return false;
+  downloadingIds.add(id);
   const btnTxt=btn?btn.textContent:"";
-  if(btn){ btn.disabled=true; btn.textContent="מוריד…"; }
+  if(btn){ btn.disabled=true; btn.setAttribute("aria-busy","true");
+           btn.textContent="מוריד…"; }
   toast("מוריד את ה־PDF החתום…");
-  try{
-    const res=await fetch(apiUrl("/api/forms/"+encodeURIComponent(id)+"/download"),
-      {headers:{"X-Owner-Token":ownerToken}});
-    if(!res.ok) throw new Error("HTTP "+res.status);
-    const type=res.headers.get("Content-Type")||"";
-    if(type.includes("application/pdf")){
-      downloadBlob(await res.blob(),title+"-חתום.pdf");
-    }else{
-      const data=await res.json();
-      const pack=data&&data.pack;
-      if(!pack||!pack.pdfBase64) throw new Error("bad_pack");
-      const blob=await buildSignedPdfBlob(sanitizeFields(pack.fields||[]),b64ToBytes(pack.pdfBase64));
-      if(!blob) return;
-      downloadBlob(blob,title+"-חתום.pdf");
+  const base=String(title||"טופס").replace(/\.pdf$/i,"");
+  const name=base+"-חתום"+(suffix?"-"+suffix:"")+".pdf";
+  /* a pack (however the server wraps it) -> the signed PDF blob */
+  const blobFromPack=async data=>{
+    const pack=(data&&data.pack)||data;
+    if(!pack) return null;
+    if(pack.signedPdfBase64)
+      return new Blob([b64ToBytes(pack.signedPdfBase64)],
+        {type:"application/pdf"});
+    if(pack.pdfBase64&&Array.isArray(pack.fields)){
+      const filled=sanitizeFields(pack.fields).filter(f=>f.value);
+      if(!filled.length) return null;
+      return buildSignedPdfBlob(sanitizeFields(pack.fields),
+        b64ToBytes(pack.pdfBase64));
     }
-    toast("ה־PDF החתום ירד ✓");
-    if(btn) btn.textContent="ירד ✓";
+    return null;
+  };
+  try{
+    let blob=null;
+    try{
+      const res=await fetch(apiUrl("/api/forms/"+encodeURIComponent(id)+"/download"),
+        {headers:{"X-Owner-Token":ownerToken}});
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      const buf=new Uint8Array(await res.arrayBuffer());
+      const head=String.fromCharCode.apply(null,buf.subarray(0,5));
+      if(head.indexOf("%PDF")===0)
+        blob=new Blob([buf],{type:"application/pdf"});
+      else blob=await blobFromPack(
+        JSON.parse(new TextDecoder().decode(buf)));
+    }catch(e){ blob=null; }
+    if(!blob){
+      /* fallback: the completed copy itself from the server, built
+         into the signed PDF here — the download still lands */
+      const data=await apiJson("/api/forms/"+encodeURIComponent(id));
+      blob=await blobFromPack(data);
+    }
+    if(!blob||!blob.size) throw new Error("no_pdf");
+    downloadBlob(blob,name);
+    downloadedIds.add(id);
+    toast("ה־PDF החתום ירד ✓ "+name);
+    if(btn) btn.textContent="ירד ✓ הורד שוב";
+    return true;
   }catch(e){
-    toast("ההורדה נכשלה. נסו שוב.");
-    if(btn) btn.textContent=btnTxt;
+    toast("ההורדה נכשלה — בודקים חיבור ולוחצים שוב על «הורד PDF».");
+    if(btn) btn.textContent="נכשל — נסה שוב";
+    return false;
   }finally{
+    downloadingIds.delete(id);
     if(btn) setTimeout(()=>{ btn.disabled=false;
-      if(btn.textContent==="ירד ✓") btn.textContent=btnTxt; },2500);
+      btn.removeAttribute("aria-busy");
+      if(btn.textContent==="מוריד…") btn.textContent=btnTxt; },600);
   }
 }
 async function emailTrackedPdf(rec){
@@ -6977,36 +7264,75 @@ function deskStatusPill(st){
 function renderDeskSide(){
   const side=$("#deskSide"); if(!side) return;
   try{
-    const lb=$("#deskLinkBox");
+    const lb=$("#deskLinkBox"), who=$("#deskWho");
     /* only a link created for THIS document session — an old link
        for a previous form (even with the same title, e.g. another
        sample form) never reappears in a new form */
     const rec=deskLinkId?trackedForms.find(r=>r.id===deskLinkId)||null:null;
+    if(rec) startOwnerPoll();
     if(lb){
-      if(rec&&rec.link){
-        lb.innerHTML='<div class="deskLinkBox">'+
-          '<div class="lbTtl">'+(rec.mode==="many"
-            ? "קישור לרבים — כל פותח בעותק נפרד · מילאו "+manyDoneCount(rec)+
-              ((rec.children||[]).length?" מתוך "+rec.children.length+" שפתחו":"")
-            : "הקישור למשתמש הבא")+'</div>'+
-          '<textarea id="deskLink" readonly rows="2" aria-label="הקישור">'+esc(rec.link)+'</textarea>'+
-          '<div class="lbRow"><button type="button" id="deskShareLink" class="primary">שלח בוואטסאפ</button>'+
-          '<button type="button" id="deskCopyLink">העתק קישור</button></div></div>';
-        $("#deskCopyLink").addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
-        $("#deskShareLink").addEventListener("click",()=>shareLink(rec));
-      }else lb.innerHTML="";
+      const sig=rec?rec.id+"|"+rec.mode+"|"+rec.status+"|"+
+        manyDoneCount(rec)+"/"+((rec.children||[]).length)+"|"+rec.link:"";
+      if(lb.dataset.sig!==sig){
+        lb.dataset.sig=sig;
+        if(rec&&rec.link){
+          lb.innerHTML='<div class="deskLinkBox">'+
+            '<div class="lbTtl">'+(rec.mode==="many"
+              ? "קישור לרבים — כל פותח בעותק נפרד · מילאו "+manyDoneCount(rec)+
+                ((rec.children||[]).length?" מתוך "+rec.children.length+" שפתחו":"")
+              : rec.status==="completed"
+                ? "המשתמש הבא מילא וחתם ✓"
+                : "הקישור למשתמש הבא")+'</div>'+
+            '<textarea id="deskLink" readonly rows="2" aria-label="הקישור">'+esc(rec.link)+'</textarea>'+
+            '<div class="lbRow"><button type="button" id="deskShareLink" class="primary">שלח בוואטסאפ</button>'+
+            '<button type="button" id="deskCopyLink">העתק קישור</button></div>'+
+            (rec.mode!=="many"&&rec.status==="completed"
+              ? '<button type="button" id="deskDlFinal" class="primary" '+
+                'style="width:100%;min-height:54px;margin-top:8px;border-radius:13px">'+
+                '⬇ הורד PDF חתום</button>' : "")+
+            '</div>';
+          $("#deskCopyLink").addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
+          $("#deskShareLink").addEventListener("click",()=>shareLink(rec));
+          const dl=$("#deskDlFinal");
+          if(dl) dl.addEventListener("click",e=>
+            downloadFormPdf(rec.id,rec.ownerToken,rec.title,e.currentTarget));
+        }else lb.innerHTML="";
+      }
     }
-    const pending=trackedForms.some(r=>r.status!=="completed");
-    if(isDesktop()&&pending&&!deskPollTimer){
-      deskPollTimer=setInterval(()=>{
-        if(!isDesktop()||!document.body.classList.contains("hasDoc")){
-          clearInterval(deskPollTimer); deskPollTimer=null; return;
+    if(who){
+      /* who filled, per colour, live: blue 4/4, red 1/1, total 5/5 */
+      const list=usedSigners();
+      const counts=list.map(n=>{ const st=signerStatus(n);
+        return n+":"+st.done+"/"+st.total+":"+(st.confirmed?1:0); }).join(",");
+      const kids=rec&&rec.mode==="many"
+        ? (rec.children||[]).map(c=>c.id+":"+(c.status||"")).join(",") : "";
+      const sig=counts+"|"+kids+"|"+[...downloadingIds].join(",")+
+        "|"+[...downloadedIds].join(",");
+      if(who.dataset.sig!==sig){
+        who.dataset.sig=sig;
+        if(!list.length) who.innerHTML="";
+        else{
+          const total=list.reduce((a,n)=>a+signerStatus(n).total,0);
+          const done=list.reduce((a,n)=>a+signerStatus(n).done,0);
+          who.innerHTML='<div class="deskWhoTitle">מי מילא · מולאו '+
+            done+' מתוך '+total+'</div>'+
+            list.map(n=>{
+              const st=signerStatus(n);
+              const pill=st.filled
+                ? '<span class="st done">חתם ✓</span>'
+                : st.done? '<span class="st wait">באמצע</span>'
+                : '<span class="st">ממתין</span>';
+              return '<div class="deskWhoRow">'+
+                '<span class="dot" style="background:'+signerColor(n)+'"></span>'+
+                '<span class="nm">'+esc(displaySigner(n))+
+                ' · מולאו '+st.done+' מתוך '+st.total+'</span>'+pill+'</div>'+
+                '<div class="deskProg"><div style="width:'+
+                (st.total?st.done/st.total*100:0)+'%"></div></div>';
+            }).join("")+
+            (rec&&rec.mode==="many" ? childrenHtml(rec) : "");
+          if(rec&&rec.mode==="many") wireChildDownloads(who,rec);
         }
-        trackedForms.filter(r=>r.status!=="completed")
-          .forEach(r=>refreshTrackStatus(r,true));
-      },15000);
-    }else if(!pending&&deskPollTimer){
-      clearInterval(deskPollTimer); deskPollTimer=null;
+      }
     }
   }catch(e){ /* panel is an overlay on the editor; never break editing */ }
 }
