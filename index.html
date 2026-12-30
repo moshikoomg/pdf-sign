@@ -1540,7 +1540,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12י · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12יא · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1761,7 +1761,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12י · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12יא · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1823,7 +1823,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 30.12.2026י · קישור כללי לקבוצה, משבצת אישית לכל זוג, הושלם רק כשכל הצדדים מילאו</p>
+  <p class="privacy">גרסה 30.12.2026יא · קישור כללי לקבוצה, משבצת אישית לכל זוג, הושלם רק כשכל הצדדים מילאו</p>
  </div>
 </section>
 
@@ -5963,6 +5963,7 @@ async function ensureWorkspaceLink(){
       docMeta=Object.assign({},meta,
         {workspaceLinkIds:prevIds.concat(rec.id)});
       replaceFormUrl(rec.id);
+      noteLocalSlotProgress(false);   /* admin table here: side filled, partner waiting */
     }
     return rec;
   })();
@@ -7672,35 +7673,200 @@ let currentTrackId=null;
 let pendingFallback=null;       /* {pack,sender,next,mode} for the file route */
 let trackPollTimer=null;
 const TRACK_KEY="vrk-pdf-tracked-forms";
-function loadTracked(){
+/* ---- v30.12יא: the admin table never loses a form ----
+   A form that appeared in the table stays there after filling and
+   after refresh, with its slots. Three guards: (1) only slim
+   records are persisted — a server child carrying its whole pack
+   (PDF bytes included) used to blow the storage quota, the save
+   failed silently and the newest form vanished on refresh;
+   (2) saving MERGES with what is already stored (union by id), so
+   a recipient session in the same browser, or any stale in-memory
+   list, can never overwrite the admin's forms away; (3) sorting
+   uses a real numeric time (server ISO strings sorted as NaN and
+   could push the newest form past the old 20-form cap). */
+const TRACK_MAX=60;
+function recTime(r){
+  const v=r&&(r.createdAt!=null?r.createdAt:r.created_at);
+  if(typeof v==="number"&&isFinite(v)) return v<1e12?v*1000:v;
+  const t=Date.parse(v||"");
+  return isNaN(t)?0:t;
+}
+function slimChild(c){
+  if(!c||typeof c!=="object"||!c.id) return null;
+  const out={id:String(c.id),status:c.status||""};
+  for(const k of ["opened_at","completed_at","created_at","updated_at",
+                  "openedAt","completedAt","createdAt"])
+    if(c[k]!=null) out[k]=c[k];
+  const nm=cleanPersonName(c.fillerName||c.name||c.signerName||"");
+  if(nm) out.fillerName=nm;
+  const filled=Array.isArray(c.filledBy)?c.filledBy
+    :Array.isArray(c.doneSigners)?c.doneSigners:[];
+  if(filled.length)
+    out.filledBy=filled.filter(n=>typeof n==="string").map(n=>n.slice(0,60));
+  if(c.fillerNames&&typeof c.fillerNames==="object"){
+    out.fillerNames={};
+    for(const k of Object.keys(c.fillerNames)){
+      const n2=cleanPersonName(c.fillerNames[k]);
+      if(n2) out.fillerNames[k]=n2;
+    }
+    if(!Object.keys(out.fillerNames).length) delete out.fillerNames;
+  }
+  return out;
+}
+function slimRec(r){
+  if(!r||typeof r!=="object"||!r.id||!r.ownerToken) return null;
+  const out={id:String(r.id),ownerToken:r.ownerToken,link:r.link||"",
+    title:cleanFormTitle(r.title),sender:r.sender||"",next:r.next||"",
+    mode:r.mode||"chain",status:r.status||"sent",
+    children:(Array.isArray(r.children)?r.children:[])
+      .map(slimChild).filter(Boolean),
+    docId:r.docId||"",creatorSigner:r.creatorSigner||"",
+    requiredSigners:Array.isArray(r.requiredSigners)?r.requiredSigners:[],
+    optionalSigners:Array.isArray(r.optionalSigners)?r.optionalSigners:[],
+    doneSigners:Array.isArray(r.doneSigners)?r.doneSigners:[],
+    signerCounts:Array.isArray(r.signerCounts)?r.signerCounts:[],
+    workspace:!!r.workspace,toPhone:r.toPhone||"",toEmail:r.toEmail||"",
+    createdAt:recTime(r)||Date.now()};
+  if(r.fillerNames&&typeof r.fillerNames==="object"){
+    out.fillerNames={};
+    for(const k of Object.keys(r.fillerNames)){
+      const nm=cleanPersonName(r.fillerNames[k]);
+      if(nm) out.fillerNames[k]=nm;
+    }
+  }
+  for(const k of ["opened_at","completed_at","created_at","updated_at",
+                  "openedAt","completedAt"])
+    if(r[k]!=null) out[k]=r[k];
+  return out;
+}
+function readStoredTracked(){
   try{
     const raw=localStorage.getItem(TRACK_KEY);
     const arr=raw?JSON.parse(raw):[];
-    trackedForms=Array.isArray(arr)?arr.filter(r=>r&&r.id&&r.ownerToken).slice(0,20):[];
-    /* names saved damaged in earlier versions are repaired on load,
-       so no list ever shows a broken form name again */
-    let changed=false;
-    for(const r of trackedForms){
-      const clean=cleanFormTitle(r.title);
-      if(clean!==r.title){ r.title=clean; changed=true; }
-      for(const c of (Array.isArray(r.children)?r.children:[]))
-        for(const k of ["name","signerName","fillerName"])
-          if(c[k]&&cleanPersonName(c[k])!==c[k]){
-            c[k]=cleanPersonName(c[k]); changed=true; }
-      if(r.fillerNames&&typeof r.fillerNames==="object")
-        for(const k of Object.keys(r.fillerNames)){
-          const nm=cleanPersonName(r.fillerNames[k]);
-          if(nm!==r.fillerNames[k]){ r.fillerNames[k]=nm; changed=true; }
-        }
+    return Array.isArray(arr)?arr.map(slimRec).filter(Boolean):[];
+  }catch(e){ return []; }
+}
+function mergeTrackedLists(stored,memory){
+  const byId=new Map();
+  for(const r of stored) byId.set(r.id,r);
+  for(const r of memory){
+    if(!r||!r.id||!r.ownerToken) continue;
+    /* slim IN PLACE: callers hold this exact object (the live
+       poll, the table) and keep mutating it after saving — a
+       replaced copy would orphan their status updates */
+    delete r.pack; delete r.pdfBase64; delete r.signedPdfBase64;
+    delete r.fields;
+    r.title=cleanFormTitle(r.title);
+    r.createdAt=recTime(r)||Date.now();
+    r.children=(Array.isArray(r.children)?r.children:[]).map(c=>{
+      const s=slimChild(c); if(!s) return null;
+      for(const k of Object.keys(c)) delete c[k];
+      return Object.assign(c,s);
+    }).filter(Boolean);
+    const old=byId.get(r.id);
+    if(old&&old!==r){
+      /* never lose slots: an in-memory copy with no children yet
+         (fresh session, recipient view) keeps the stored slots,
+         and a slot's learned filler / filled sides survive */
+      if(!r.children.length&&old.children.length)
+        r.children=old.children;
+      else for(const c of r.children){
+        const oc=old.children.find(x=>x.id===c.id);
+        if(!oc) continue;
+        if(!c.fillerName&&oc.fillerName) c.fillerName=oc.fillerName;
+        if(!(c.filledBy&&c.filledBy.length)&&oc.filledBy)
+          c.filledBy=oc.filledBy;
+        if(c.status!=="completed"&&oc.status==="completed")
+          c.status="completed";
+      }
+      if(old.createdAt&&old.createdAt<r.createdAt)
+        r.createdAt=old.createdAt;
     }
-    trackedForms.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    if(changed) saveTracked();
-  }catch(e){ trackedForms=[]; }
+    byId.set(r.id,r);
+  }
+  return [...byId.values()]
+    .sort((a,b)=>recTime(b)-recTime(a)).slice(0,TRACK_MAX);
+}
+function loadTracked(){
+  const stored=readStoredTracked();
+  trackedForms=mergeTrackedLists(stored,trackedForms);
+  /* persist the repaired / slimmed list right away, so the next
+     refresh reads exactly what the table shows now */
+  saveTracked();
   return trackedForms;
 }
 function saveTracked(){
-  try{ localStorage.setItem(TRACK_KEY,JSON.stringify(trackedForms.slice(0,20))); }catch(e){}
+  trackedForms=mergeTrackedLists(readStoredTracked(),trackedForms);
+  /* quota-proof: slim records first; if storage is still full,
+     keep fewer of the OLDEST forms — the newest form and its
+     slots are the last thing ever dropped */
+  let saved=false;
+  for(const cap of [TRACK_MAX,30,15,8,3]){
+    try{
+      localStorage.setItem(TRACK_KEY,
+        JSON.stringify(trackedForms.slice(0,cap)));
+      saved=true; break;
+    }catch(e){ /* try a shorter tail */ }
+  }
+  if(!saved){ /* storage unavailable: the in-memory table still shows */ }
   updateTrackHome();
+  renderDeskSide();
+}
+/* same-browser slot progress: when a side fills here (the admin
+   testing their own group link, or a partner on this device), the
+   admin table on this device learns it immediately and keeps it
+   across refresh — which side filled, who, and completion only
+   when every required side filled */
+function noteLocalSlotProgress(allDone){
+  try{
+    const ids=workspaceLinkIds();
+    if(!ids.length) return;
+    if(!trackedForms.length) loadTracked();
+    const filled=confirmedSigners.filter(n=>signerFilledActual(n));
+    const names=fillerNamesFromFields(fields);
+    let changed=false;
+    for(const rec of trackedForms){
+      for(const c of (Array.isArray(rec.children)?rec.children:[])){
+        if(!ids.includes(c.id)) continue;
+        if(allDone){ if(c.status!=="completed"){ c.status="completed"; changed=true; } }
+        else if(c.status!=="completed"&&c.status!=="opened"){
+          c.status="opened"; changed=true;
+        }
+        const merged=[...new Set([...(Array.isArray(c.filledBy)?c.filledBy:[]),
+          ...filled])];
+        if(JSON.stringify(merged)!==JSON.stringify(c.filledBy||[])){
+          c.filledBy=merged; changed=true;
+        }
+        const nm=filled.map(n=>names[n]).find(Boolean)||
+          Object.values(names)[0]||"";
+        if(nm&&c.fillerName!==nm){ c.fillerName=nm; changed=true; }
+        if(Object.keys(names).length){
+          c.fillerNames=Object.assign({},c.fillerNames||{},names);
+          changed=true;
+        }
+      }
+    }
+    if(changed) saveTracked();
+  }catch(e){ /* the server status still refreshes the table */ }
+}
+/* after refresh, home / tracking refresh EVERY tracked form from
+   the server (not only the open document's link), so each form
+   and its slots reappear with their real status */
+let refreshAllAt=0, refreshAllBusy=false;
+async function refreshAllTracked(force){
+  if(!API_BASE||refreshAllBusy) return;
+  if(!force&&Date.now()-refreshAllAt<10000) return;
+  refreshAllAt=Date.now(); refreshAllBusy=true;
+  try{
+    for(const rec of trackedForms.slice(0,12))
+      await refreshTrackStatus(rec,true).catch(()=>{});
+  }finally{ refreshAllBusy=false; }
+  updateTrackHome();
+  if($("#sendMode").classList.contains("on")&&
+     ($("#trackMsg")||$("#manyTrack"))&&!downloadingIds.size){
+    const cur=trackedForms.find(r=>r.id===currentTrackId)||null;
+    if(cur) renderTrackScreen(cur,{});
+  }
   renderDeskSide();
 }
 function trackStatusText(st){
@@ -7814,11 +7980,24 @@ function childrenRows(rec){
               :opened?fmtWhen(c.opened_at||c.openedAt):"";
     const nm=childFillerName(c);
     const multi=Array.isArray(rec.requiredSigners)&&rec.requiredSigners.length>1;
+    /* a slot where one side already filled (known from the server
+       or from this same browser) says exactly that — never
+       «הושלם» until every required side filled */
+    const filledSides=(Array.isArray(c.filledBy)?c.filledBy:[])
+      .filter(n=>!multi||rec.requiredSigners.includes(n));
+    const waitingSides=multi
+      ? rec.requiredSigners.filter(n=>!filledSides.includes(n)) : [];
+    const partial=!done&&multi&&filledSides.length>0&&waitingSides.length>0;
+    const sideNote=partial
+      ? " · "+filledSides.map(n=>displaySigner(n)+" מילא ✓").join(", ")+
+        " · ממתין: "+waitingSides.map(displaySigner).join(", ")
+      : "";
     return {who:nm||(multi?("משבצת "+(i+1)):("ממלא "+(i+1))),
-      sub:(multi?"משבצת אישית · שני צדדים — הושלם רק כששניהם מילאו"
+      sub:(multi?"משבצת אישית · שני צדדים — הושלם רק כששניהם מילאו"+sideNote
             :nm?("ממלא "+(i+1)+" · משבצת אישית"):"משבצת אישית"),
-      kind:done?"done":opened?"wait":"todo",
+      kind:done?"done":opened||partial?"wait":"todo",
       status:done?(multi?"הושלם לכולם ✓":"מילא ✓")
+        :partial?"צד אחד מילא · ממתין לצד השני"
         :opened?(multi?"בטיפול · ממתין לצדדים":"בטיפול · נפתח"):"לא מילא",
       when:when,
       action:done?'<button class="primary rowBtn childDl" data-child-dl="'+esc(c.id)+
@@ -7919,7 +8098,7 @@ async function sendViaServer(pack,sender,next,mode,opts){
       workspace:!!opts.workspace,
       toPhone:"",toEmail:"",createdAt:Date.now()};
     if(opts.silent) return rec;   /* a filler's slot link, not the creator's table */
-    trackedForms=[rec].concat(trackedForms.filter(r=>r.id!==rec.id)).slice(0,20);
+    trackedForms=[rec].concat(trackedForms.filter(r=>r.id!==rec.id)).slice(0,TRACK_MAX);
     deskLinkId=rec.id;
     saveTracked();
     startOwnerPoll();
@@ -7971,8 +8150,8 @@ function openTrackScreen(opts){
   $("#sendMode").classList.add("on");
   $("#sendMode").scrollTop=0;
   renderTrackScreen(rec,opts);
+  if(API_BASE) refreshAllTracked(true);
   if(rec&&API_BASE){
-    refreshTrackStatus(rec,true);
     trackPollTimer=setInterval(()=>{
       if(!$("#sendMode").classList.contains("on")||
          !($("#trackMsg")||$("#manyTrack"))){ stopTrackPoll(); return; }
@@ -8000,29 +8179,40 @@ function noticeHtml(kind,detail){
       'בקשו מהשולח קישור חדש או את הקובץ עצמו.</div>';
   return "";
 }
-function trackListHtml(excludeId){
-  const prev=trackedForms.filter(r=>r.id!==excludeId);
-  if(!prev.length) return "";
-  const otherCurrent=!!(pdfDoc&&deskLinkId&&deskLinkId!==excludeId);
-  const rows=prev.map(r=>{
-    const done=r.mode==="many"?manyDoneCount(r)>0:recRequiredDone(r);
-    const wait=!done&&(r.mode==="many"?(r.children||[]).length>0
+function trackListHtml(currentId){
+  /* EVERY form stays in this list, newest first — including the
+     one whose table is open above (marked as such). Excluding it
+     made a just-filled form look deleted after refresh. */
+  const all=trackedForms.slice()
+    .sort((a,b)=>recTime(b)-recTime(a));
+  if(!all.length) return "";
+  const rows=all.map(r=>{
+    const kids=Array.isArray(r.children)?r.children:[];
+    const done=r.mode==="many"
+      ? kids.length>0&&kids.every(c=>c.status==="completed")
+      : recRequiredDone(r);
+    const wait=!done&&(r.mode==="many"?kids.length>0
       :r.status==="opened"||r.status==="completed");
     const names=r.mode==="many"
-      ? (r.children||[]).map(c=>childFillerName(c)).filter(Boolean)
+      ? kids.map(c=>childFillerName(c)).filter(Boolean)
       : Object.values(r.fillerNames||{}).map(cleanPersonName).filter(Boolean);
+    const status=r.mode==="many"
+      ? done?"הושלם ✓"
+        : kids.length?"בטיפול · "+manyStatusText(r)
+        : "ממתין שיפתחו"
+      : done?"מילא ✓":wait?"בטיפול":"לא מילא";
     return {who:cleanFormTitle(r.title),
-      sub:(r.mode==="many"?"קישור לרבים · "+manyStatusText(r):"קישור למשתמש הבא")+
+      sub:(r.id===currentId?"מוצג למעלה בטבלה · ":"")+
+        (r.mode==="many"?"קישור לרבים · "+manyStatusText(r):"קישור למשתמש הבא")+
         (names.length?" · "+names.join(", "):""),
       kind:done?"done":wait?"wait":"todo",
-      status:done?"מילא ✓":wait?"בטיפול":"לא מילא",
-      when:r.createdAt?fmtWhen(r.createdAt):"",
+      status:status,
+      when:recTime(r)?fmtWhen(recTime(r)):"",
       action:'<button class="rowBtn" data-track-id="'+esc(r.id)+'">פתח טבלה</button>'};
   });
   return '<h3 class="prevHead">כל הטפסים</h3>'+
-    '<p class="prevNote">'+(otherCurrent
-      ? "אלה טפסים אחרים, לא הטופס הנוכחי. לכל טופס טבלה משלו."
-      : "לכל טופס טבלה משלו — מי מילא, מי לא.")+'</p>'+
+    '<p class="prevNote">לכל טופס טבלה משלו — מי מילא, מי לא. '+
+    'הטופס החדש ביותר ראשון, והמשבצות שלו נשארות כאן גם אחרי מילוי ורענון.</p>'+
     ownerTableHtml(rows,{summary:false});
 }
 function trackScopeNote(rec){
@@ -8513,14 +8703,28 @@ async function refreshTrackStatus(rec,silent){
     if(data&&data.status) rec.status=data.status;
     if(data&&data.mode) rec.mode=data.mode;
     if(data&&Array.isArray(data.children)){
-      /* the server list replaces ours every poll — a filler name
-         we already learned from a signed copy must survive it */
+      /* the server list replaces ours every poll — what we already
+         learned about a slot (filler name, which side filled, a
+         completed state) must survive it, and a slot the server
+         list momentarily omits stays in the table */
       const known={};
-      for(const c of (rec.children||[]))
-        if(childFillerName(c)) known[c.id]=childFillerName(c);
-      rec.children=data.children;
-      for(const c of rec.children)
-        if(!childFillerName(c)&&known[c.id]) c.fillerName=known[c.id];
+      for(const c of (rec.children||[])) known[c.id]=c;
+      const merged=data.children.map(c=>{
+        const oc=known[c.id];
+        if(oc){
+          if(!childFillerName(c)&&childFillerName(oc))
+            c.fillerName=childFillerName(oc);
+          if(!(Array.isArray(c.filledBy)&&c.filledBy.length)&&
+             Array.isArray(oc.filledBy)&&oc.filledBy.length)
+            c.filledBy=oc.filledBy;
+          if(c.status!=="completed"&&oc.status==="completed")
+            c.status="completed";
+          delete known[c.id];
+        }
+        return c;
+      });
+      for(const id of Object.keys(known)) merged.push(known[id]);
+      rec.children=merged;
     }
     for(const k of ["opened_at","completed_at","created_at","updated_at",
                     "openedAt","completedAt","createdAt"])
@@ -8679,7 +8883,7 @@ async function initRemoteForm(){
   loadTracked(); updateTrackHome();
   let id="";
   try{ id=new URLSearchParams(location.search).get("form")||""; }catch(e){}
-  if(!id) return;
+  if(!id){ refreshAllTracked(); return; }   /* home: every form + slots, real status */
   /* from here this visitor is a filler only: the loading card is
      already up (head script), home/control never appear */
   setRecipientOnly(true);
@@ -8793,6 +8997,7 @@ async function saveRemoteProgress(){
     remoteSaveState="done";
     remoteCompleteState="done";
     remoteStatus="completed";
+    noteLocalSlotProgress(true);   /* admin table here: slot completed for everyone */
     updateRemoteBanner();
     return true;
   }catch(e){
