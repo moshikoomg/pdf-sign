@@ -1152,7 +1152,7 @@
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12יא · צד אחד כחול — צבע אחר ליד סימון = משתמש נוסף</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12יב · צד אחד כחול — צבע אחר ליד סימון = משתמש נוסף · תוקן הזיהוי החכם</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1368,7 +1368,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12יא · צד אחד כחול — צבע אחר ליד סימון = משתמש נוסף</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12יב · צד אחד כחול — צבע אחר ליד סימון = משתמש נוסף · תוקן הזיהוי החכם</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1644,6 +1644,8 @@ let inkColor = "#16337a";
 let confirmedSigners = [];   /* names that filled their fields and approved in their name */
 let smartCache = null, smartBusy = false, smartDismissed = false, smartPromise = null;
 let rtlCache = null;         /* cached docIsRtl() for the loaded document */
+let deskLinkId = null;       /* link created for THIS document session only */
+let lastCountSig = "";       /* header field counter signature */
 let plannedSigners = ["חותם 1"]; /* colours actually chosen: blue only, by default */
 let quizStep = 0, quizAnswers = {};
 let reviewMode = false;      /* after smart detection: every field shows a big ✕ */
@@ -2083,6 +2085,14 @@ async function loadPdf(bytes, name, opts){
     ? docMeta.nextSigner.slice(0,60)
     : (usedSigners()[0] || "חותם 1");
   hideSmartBanner(); hideQuiz(); hideReviewBar();
+  /* a new document never inherits the previous form's link panel,
+     finish popup, pending send, or remote-form identity */
+  deskLinkId=null; lastCountSig="";
+  const dlb=$("#deskLinkBox"); if(dlb) dlb.innerHTML="";
+  closeFinishPop();
+  pendingFallback=null;
+  if(!opts.remote){ remoteFormId=null; remoteMode=""; remoteCompleteState=""; }
+  if(opts.goSign) $("#sendMode").classList.remove("on");
   history=[]; hIndex=-1; commitHistory();
   await buildPages();
   /* values that arrive already filled (the other side's file, a
@@ -2094,7 +2104,7 @@ async function loadPdf(bytes, name, opts){
   $("#workspace").classList.add("on");
   document.body.classList.add("hasDoc");
   setTool("select");
-  $("#fileInfo").textContent = fileName + " · " + pdfDoc.numPages + " עמודים";
+  updateFieldCount(true);
   refreshSignerUI(); renderFields(); updateHint();
   scrollPageTop();
   if(!fields.length && !opts.goSign && isDesktop()){
@@ -2106,8 +2116,14 @@ async function loadPdf(bytes, name, opts){
        while detection already runs in the background */
     showQuiz();
     loadTextItems().then(()=>detectFields().catch(()=>{}));
-  }else loadTextItems();
-  if(opts.goSign) openFillDirect();   /* link/file opened: straight to the first field */
+  }else if(!opts.goSign) loadTextItems();
+  if(opts.goSign){
+    /* link/file opened: straight to the first field — with the
+       document text loaded first, so field order follows the
+       document's own direction (docIsRtl) */
+    await loadTextItems();
+    openFillDirect();
+  }
   return true;
 }
 
@@ -2196,6 +2212,7 @@ async function pageImage(num){
    drawing (horizontal fill lines, small square boxes). Scanned pages
    fall back to looking for long horizontal lines in the rendered page. */
 async function loadTextItems(){
+  rtlCache=null;
   for(const p of pages.slice(0,30)){
     if(p.textItems) continue;
     try{
@@ -2216,6 +2233,25 @@ async function loadTextItems(){
       });
     }catch(e){ p.textItems=[]; }
   }
+}
+/* Is the loaded document itself RTL (Hebrew/Arabic) or LTR (English)?
+   Decided from the document's own printed letters, never from the UI
+   language: an English sample form in a Hebrew UI is still LTR, so its
+   labels sit left of their blanks. Not cached until text is loaded. */
+function docIsRtl(){
+  if(rtlCache!==null) return rtlCache;
+  let rtl=0, ltr=0;
+  for(const p of pages){
+    for(const it of (p.textItems||[])){
+      for(const ch of it.str){
+        if(/[\u0590-\u05FF\u0600-\u06FF]/.test(ch)) rtl++;
+        else if(/[A-Za-z]/.test(ch)) ltr++;
+      }
+    }
+  }
+  if(!rtl&&!ltr) return lang==="he"||lang==="ar";
+  rtlCache = rtl>0 && rtl/(rtl+ltr)>0.25;
+  return rtlCache;
 }
 function textNear(p,cx,cy,dx,dy){
   let best=null,bd=1e9;
@@ -2791,12 +2827,38 @@ async function applySmartDetection(){
     reviewMode=true;
     commitHistory(); refreshSignerUI(); renderFields(); updateHint();
     showReviewBar();
+  }catch(e){
+    toast("הזיהוי החכם נתקל בבעיה בטופס הזה. הקישו ◎ למטה ואז ליד מקום במסמך — נסמן ידנית.");
+    setTool("smart");
   }finally{
     smartBusy=false; btn.classList.remove("busy"); btn.disabled=false;
   }
 }
 /* review mode: every field carries a big ✕ — remove the extras with
    one tap each, tap a signer number to move a field to the next signer */
+/* the header / side-panel field counter: updated synchronously on
+   every renderFields(), so it can never lag behind the document */
+function updateFieldCount(force){
+  if(!pdfDoc) return;
+  const filled=fields.filter(f=>f.value).length;
+  const sig=fields.length+"/"+filled+"/"+usedSigners()
+    .map(n=>n+":"+fields.filter(f=>f.signer===n).length).join(",");
+  const label=fileName+" · "+pdfDoc.numPages+" עמודים · "+fields.length+" שדות"+
+    (filled?" · "+filled+" מולאו":"");
+  const fi=$("#fileInfo"); if(fi&&fi.textContent!==label) fi.textContent=label;
+  const df=$("#deskFile");
+  const deskLabel=fileName+" · "+fields.length+" שדות"+(filled?" · "+filled+" מולאו":"");
+  if(df&&df.textContent!==deskLabel) df.textContent=deskLabel;
+  if(reviewMode){
+    const rt=$("#reviewTxt");
+    if(rt) rt.textContent=fields.length+" שדות · "+signerSummary()+
+      " · ✕ להסרה · למשתמש נוסף: הקישו על שדה ובחרו צבע אחר";
+  }
+  if(force||sig!==lastCountSig){
+    lastCountSig=sig;
+    if(typeof refreshSignerUI==="function") refreshSignerUI();
+  }
+}
 function signerSummary(){
   return usedSigners()
     .map(n=>displaySigner(n)+": "+fields.filter(f=>f.signer===n).length)
@@ -2970,6 +3032,7 @@ function renderFields(){
     p.wrap.appendChild(el);
   }
   updateProps();
+  updateFieldCount();
 }
 function selectField(id){
   selectedId=id;
@@ -3233,7 +3296,7 @@ const LABEL_RULES=[
   {re:/כתובת|address/i, type:"text", label:"כתובת"},
   {re:/עיר|city/i, type:"text", label:"עיר"},
   {re:/סכום|מחיר|amount/i, type:"text", label:"סכום", format:"number"},
-  {re:/מסכים|מאשר|אישור|agree/i, type:"check", label:"אישור"}
+  {re:/מסכים|מאשר|אישור|\bagree\b|\baccept\b/i, type:"check", label:"אישור"}
 ];
 function ruleForText(txt){
   for(const r of LABEL_RULES) if(r.re.test(txt)) return r;
@@ -3251,7 +3314,7 @@ function nearbyLabel(pageNum,cx,cy){
     const dy=Math.abs((it.y+it.h/2)-cy);
     if(dx>190||dy>52) continue;
     const rule=ruleForText(t);
-    const score=dx+dy*2.2-(rule?60:0)-(/[:：]\s*$/.test(t)?25:0);
+    const score=dx+dy*3.2-(rule?60:0)-(/[:：]\s*$/.test(t)?25:0);
     if(score<bestScore){ bestScore=score; best={text:t,rule:rule}; }
   }
   if(!best) return null;
@@ -3275,7 +3338,7 @@ function labelNear(p,cx,cy){
     if(dx>300||dy>80) continue;
     if(isFixedText(t)) continue;
     const rule=ruleForText(t);
-    const score=dx+dy*2.2-(rule?70:0)-(/[:：]\s*$/.test(t)?30:0)+(labelLike(t)?0:55);
+    const score=dx+dy*3.2-(rule?70:0)-(/[:：]\s*$/.test(t)?30:0)+(labelLike(t)?0:55);
     if(score<bestScore){ bestScore=score; best={text:t,rule:rule,item:it}; }
   }
   return best;
@@ -3305,14 +3368,19 @@ async function placeSmart(p,tap,drag){
      that field — no need to hit the exact box. Same row counts most,
      then plain distance. */
   let cand=null,cd=1e9;
+  const sameRow=found.some(c=>c.page===p.num&&
+    Math.abs((c.y+c.h/2)-cy)<36);
   for(const c of found){
     if(c.page!==p.num) continue;
     const gapX=Math.max(c.x-cx,0,cx-(c.x+c.w));
     const gapY=Math.max(c.y-cy,0,cy-(c.y+c.h));
     const rowDy=Math.abs((c.y+c.h/2)-cy);
+    /* a blank on the tapped row beats every other row, always:
+       tapping the Full name line must not create the ID field */
+    if(sameRow&&rowDy>=36) continue;
     const d=Math.hypot(gapX,gapY);
-    const score=d+rowDy*0.9;
-    const nearEnough=(gapX<280&&rowDy<64)||d<175;
+    const score=d+rowDy*2.2;
+    const nearEnough=(gapX<280&&rowDy<48)||d<120;
     if(nearEnough&&score<cd){ cd=score; cand=c; }
   }
   if(cand){
@@ -4379,7 +4447,7 @@ function finishForm(){
     refreshSignerUI(); updateHint();
     if(remoteFormId&&remoteCompleteState!=="done") completeRemoteForm();
     if(used.length>1){ openSignStart(); return; }
-    showFinishPop('<h2>הושלם ✓</h2><div class="sub">צד אחד · כחול · הכול מולא.</div>'+
+    showFinishPop('<h2>הושלם ✓</h2><div class="sub">צד אחד · '+esc(displaySigner(used[0]))+' · הכול מולא.</div>'+
       '<button id="popDownload" class="primary choiceBtn"><span class="choiceTtl">הורד PDF חתום</span></button>'+
       '<button id="popMany" class="choiceBtn"><span class="choiceTtl">קישור לרבים</span>'+
       '<small>אותו קישור להרבה אנשים — כל פותח ממלא בעותק נפרד משלו.</small></button>');
@@ -4388,13 +4456,15 @@ function finishForm(){
     return;
   }
   if(used.length===1){
-    /* one blue side: fill it myself, or send straight a link for many.
-       No forcing, no guessing. */
-    showFinishPop('<h2>סיום</h2><div class="sub">צד אחד · כחול. שתי אפשרויות:</div>'+
+    /* one side, in the colour actually chosen (blue by default, but
+       a lone red field is a red side — say so): fill it myself, or
+       send straight a link for many. No forcing, no guessing. */
+    const only=used[0];
+    showFinishPop('<h2>סיום</h2><div class="sub">צד אחד · '+esc(displaySigner(only))+'. שתי אפשרויות:</div>'+
       '<button id="popFillMine" class="primary choiceBtn"><span class="choiceTtl">✍️ מלא בעצמי</span>'+
-      '<small>ממלאים עכשיו, ובסוף מורידים PDF חתום.</small></button>'+
+      '<small>ממלאים עכשיו את ה'+esc(colorName(only))+', ובסוף מורידים PDF חתום.</small></button>'+
       '<button id="popMany" class="choiceBtn"><span class="choiceTtl">שלח ישר — קישור לרבים</span>'+
-      '<small>בלי למלא קודם. כל מי שפותח מקבל עותק נפרד וממלא את הכחול.</small></button>');
+      '<small>בלי למלא קודם. כל מי שפותח מקבל עותק נפרד וממלא את ה'+esc(colorName(only))+'.</small></button>');
     $("#popFillMine").addEventListener("click",()=>{
       closeFinishPop(); closeSign(); openFillSheet(used[0]); });
     $("#popMany").addEventListener("click",()=>createPassLink("many"));
@@ -4595,6 +4665,7 @@ function refreshFinishButtons(){
 }
 function updateHint(){
   const h=$("#hint");
+  updateFieldCount();
   refreshFinishButtons();
   if(!pdfDoc){ h.textContent=""; return; }
   const n=fields.length, filled=fields.filter(f=>f.value).length;
@@ -5952,6 +6023,7 @@ async function sendViaServer(pack,sender,next,mode){
       status:data.status||"sent",children:Array.isArray(data.children)?data.children:[],
       toPhone:"",toEmail:"",createdAt:Date.now()};
     trackedForms=[rec].concat(trackedForms.filter(r=>r.id!==rec.id)).slice(0,20);
+    deskLinkId=rec.id;
     saveTracked();
     pendingFallback=null;
     openLinkScreen({rec:rec});
@@ -6273,7 +6345,7 @@ async function initRemoteForm(){
     remoteMode=data.mode||(pack.meta&&pack.meta.mode)||"";
     remoteCompleteState=data.status==="completed"?"done":"";
     const ok=await loadPdf(b64ToBytes(pack.pdfBase64),pack.name||"מסמך",
-      {fields:pack.fields||[],confirmed:pack.confirmed||[],meta:pack.meta||null,goSign:true});
+      {fields:pack.fields||[],confirmed:pack.confirmed||[],meta:pack.meta||null,goSign:true,remote:true});
     if(ok){
       const from=pack.meta&&pack.meta.fromSigner;
       toast(data.status==="completed"
@@ -6695,11 +6767,11 @@ function deskStatusPill(st){
 function renderDeskSide(){
   const side=$("#deskSide"); if(!side) return;
   try{
-    const fileEl=$("#deskFile");
-    if(fileEl) fileEl.textContent=pdfDoc
-      ? (fileName+" · "+fields.length+" שדות") : "";
     const lb=$("#deskLinkBox");
-    const rec=trackedForms.find(r=>r.title===fileName)||null;
+    /* only a link created for THIS document session — an old link
+       for a previous form (even with the same title, e.g. another
+       sample form) never reappears in a new form */
+    const rec=deskLinkId?trackedForms.find(r=>r.id===deskLinkId)||null:null;
     if(lb){
       if(rec&&rec.link){
         lb.innerHTML='<div class="deskLinkBox">'+
@@ -6747,9 +6819,21 @@ $("#deskControlBtn").addEventListener("click",openControlScreen);
 $("#deskNewBtn").addEventListener("click",()=>$("#pdfInput").click());
 
 /* ================= sample form ================= */
+let sampleBusy=false;
 $("#sampleBtn").addEventListener("click",async()=>{
-  if(!window.PDFLib||!window.pdfjsLib){ toast("הרכיבים עדיין נטענים — בדקו חיבור לאינטרנט ונסו שוב בעוד רגע."); return; }
+  if(sampleBusy) return;
+  sampleBusy=true;
+  const btn=$("#sampleBtn"); btn.disabled=true;
+  try{
   toast("מכין טופס לדוגמה…");
+  /* components may still be on their way from the CDN: wait for
+     them (up to ~15s) instead of failing or hanging silently */
+  for(let i=0;i<75&&(!window.PDFLib||!window.pdfjsLib);i++)
+    await new Promise(r=>setTimeout(r,200));
+  if(!window.PDFLib||!window.pdfjsLib){
+    toast("הרכיבים לא נטענו — בדקו חיבור לאינטרנט ונסו שוב.");
+    return;
+  }
   const {PDFDocument,StandardFonts,rgb}=PDFLib;
   const doc=await PDFDocument.create();
   const page=doc.addPage([595,842]);
@@ -6770,7 +6854,14 @@ $("#sampleBtn").addEventListener("click",async()=>{
   T("Signature",70,548,12,bold,gray);        lineAt(582,70,320);
   const bytes=await doc.save();
   uid=1;
-  await loadPdf(bytes,"טופס-לדוגמה",{fields:[]});
+  const ok=await loadPdf(bytes,"טופס-לדוגמה",{fields:[]});
+  if(ok) toast("טופס לדוגמה מוכן ✓ ✨ «הכול» מסמן את כל השדות בכחול.");
+  else toast("לא הצלחנו לפתוח את טופס הדוגמה. נסו שוב.");
+  }catch(e){
+    toast("לא הצלחנו להכין טופס לדוגמה. בדקו חיבור ונסו שוב.");
+  }finally{
+    sampleBusy=false; btn.disabled=false;
+  }
 });
 </script>
 
