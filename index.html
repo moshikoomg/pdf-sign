@@ -1143,6 +1143,36 @@
     border-radius:50%;border:none;background:var(--panel2);font-size:18px;font-weight:800}
   .finishBox .choiceBtn{margin-top:10px}
   .finishBox .linkInput{margin-bottom:12px}
+  /* ---- v30.12 fixes: one save state, toast clear of popups,
+     full link visible, wide desktop, labelled counters ---- */
+  [hidden]{display:none!important}
+  #toast{z-index:130;top:16px;bottom:auto}
+  /* corner discs + type tag sit INSIDE the frame: they never
+     cover a printed caption above the line («Signature») */
+  .fieldX{left:2px;top:2px}
+  .fieldDup{left:32px;top:2px}
+  .field .tag{padding:1px 5px;min-height:20px;top:2px;inset-inline-start:2px}
+  .field.narrow .tag{top:-34px}
+  textarea.linkInput,.linkRow textarea,.deskLinkBox textarea{
+    width:100%;direction:ltr;text-align:left;word-break:break-all;
+    overflow-wrap:anywhere;white-space:normal;resize:none;line-height:1.45;
+    font-size:14.5px;min-height:52px}
+  .linkRow textarea{flex:1;min-width:180px}
+  .deskLinkBox textarea{margin-bottom:8px;background:#fff}
+  input[aria-invalid="true"]{border-color:#d92d20!important;
+    outline:2px solid rgba(217,45,32,.35);outline-offset:1px}
+  .dateMsg{grid-column:1/-1;color:#b42318;font-size:13.5px;font-weight:700;
+    line-height:1.4;padding:0 2px}
+  .fillTop .cnt{white-space:nowrap;font-size:12.5px}
+  .prevHead{margin:22px 0 8px;font-size:16px;font-weight:800}
+  .prevNote{color:var(--muted);font-size:13.5px;margin:0 0 8px;line-height:1.5}
+  @media (min-width:1024px){
+    #empty{max-width:820px}
+    .sendInner,.signInner{max-width:980px}
+    .signInner.fillInner{max-width:1120px}
+    .finalInner{max-width:1120px}
+    .finishBox{max-width:520px}
+  }
 </style>
 </head>
 <body>
@@ -1152,7 +1182,7 @@
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12יב · צד אחד כחול — צבע אחר ליד סימון = משתמש נוסף · תוקן הזיהוי החכם</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12א · תוקנו תאריך, מילוי כחול, שליטה ומונים</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1368,7 +1398,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 29.12יב · צד אחד כחול — צבע אחר ליד סימון = משתמש נוסף · תוקן הזיהוי החכם</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12א · תוקנו תאריך, מילוי כחול, שליטה ומונים</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1430,7 +1460,7 @@
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 29.12.2026 · צד אחד כחול כברירת מחדל</p>
+  <p class="privacy">גרסה 30.12.2026 · צד אחד כחול כברירת מחדל</p>
  </div>
 </section>
 
@@ -1673,6 +1703,79 @@ function todayIso(){
   const d=new Date(), p=n=>String(n).padStart(2,"0");
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
 }
+/* ---- dates: one behaviour for creator and link recipient ----
+   A native date input reported a half-typed year as a complete
+   date (2026 -> year 0002) and the card auto-advanced on it.
+   Dates are typed as DD/MM/YYYY with a mask instead: a value
+   exists only when all 8 digits form a real calendar date with
+   a reasonable year, and Next is blocked until then. */
+function validIsoDate(iso){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");
+  if(!m) return false;
+  const y=+m[1], mo=+m[2], d=+m[3];
+  if(y<1900||y>new Date().getFullYear()+10||mo<1||mo>12||d<1||d>31) return false;
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d;
+}
+function parseDateText(txt){
+  const digits=String(txt||"").replace(/\D/g,"");
+  if(digits.length!==8) return null;
+  const iso=digits.slice(4)+"-"+digits.slice(2,4)+"-"+digits.slice(0,2);
+  return validIsoDate(iso)?iso:null;
+}
+function maskDateText(txt){
+  const d=String(txt||"").replace(/\D/g,"").slice(0,8);
+  if(d.length<=2) return d;
+  if(d.length<=4) return d.slice(0,2)+"/"+d.slice(2);
+  return d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4);
+}
+function isDateField(f){ return f&&(f.type==="date"||f.format==="date"); }
+function dateInputHtml(id,f){
+  const v=f.value&&validIsoDate(f.value.iso)?formatDate(f.value.iso):"";
+  return '<input type="text" id="'+id+'" class="dateInput" aria-label="'+esc(f.label)+
+    '" placeholder="יום/חודש/שנה · DD/MM/YYYY" value="'+esc(v)+
+    '" inputmode="numeric" autocomplete="off" dir="ltr" style="text-align:center" maxlength="10" />'+
+    '<div class="dateMsg" id="'+id+'Msg" hidden></div>';
+}
+/* typing a date: mask live, store ONLY a complete valid date;
+   a partial or impossible date stores nothing and says so */
+function applyDateInput(f,inp){
+  const masked=maskDateText(inp.value);
+  if(inp.value!==masked) inp.value=masked;
+  const digits=masked.replace(/\D/g,"");
+  const iso=parseDateText(masked);
+  f.value=iso?{text:formatDate(iso),iso:iso}:null;
+  const bad=digits.length>0&&!iso;
+  inp.setAttribute("aria-invalid",bad?"true":"false");
+  const msg=document.getElementById(inp.id+"Msg");
+  if(msg){
+    msg.hidden=!bad;
+    msg.textContent=!bad?"":digits.length<8
+      ?"התאריך עדיין לא מלא — יום/חודש/שנה, למשל "+formatDate(todayIso())+"."
+      :"התאריך לא תקין — בדקו יום, חודש ושנה סבירה.";
+  }
+  return iso;
+}
+function dateBlockToast(f,inp){
+  const digits=String(inp?inp.value:"").replace(/\D/g,"");
+  toast(digits.length===0
+    ?"מלאו תאריך מלא (יום/חודש/שנה), או דלגו ב־⋯"
+    :digits.length<8
+      ?"התאריך עדיין לא מלא — ממשיכים רק עם תאריך מלא."
+      :"התאריך לא תקין — בדקו יום, חודש ושנה סבירה.");
+  if(inp) inp.focus({preventScroll:true});
+}
+/* today by default where it fits (signing date), never for a
+   birth date. Prefilled once when filling opens, so clearing it
+   afterwards stays cleared. */
+function dateDefaultApplies(f){
+  return !/לידה|birth/i.test(f.label||"");
+}
+function prefillTodayDates(list){
+  for(const f of list||[])
+    if(isDateField(f)&&!f.value&&dateDefaultApplies(f))
+      f.value={text:formatDate(todayIso()),iso:todayIso()};
+}
 /* per-field writing style, defined by the preparer */
 function ensureStyle(f){
   if(!["text","number","date"].includes(f.format)) f.format = f.type==="date" ? "date" : "text";
@@ -1876,13 +1979,10 @@ function setFieldKind(f,kind){
     if(oldKind==="signature") f.h=clamp(f.h,28,40);
   }else if(kind==="date"){
     f.type="date"; f.format="date";
-    let iso=oldIso;
-    if(!iso){ /* a date typed as text (29/12/2026) becomes a real date */
-      const m=oldText.trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
-      if(m&&+m[1]>=1&&+m[1]<=31&&+m[2]>=1&&+m[2]<=12)
-        iso=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
-    }
+    let iso=validIsoDate(oldIso)?oldIso:parseDateText(oldText);
     f.value=iso?{text:formatDate(iso),iso:iso}:null;
+    if(!f.value&&dateDefaultApplies(f))
+      f.value={text:formatDate(todayIso()),iso:todayIso()};
     if(oldKind==="check"){ f.w=Math.max(f.w,130); f.h=Math.max(f.h,28); }
     if(oldKind==="signature") f.h=clamp(f.h,28,40);
   }else if(kind==="check"){
@@ -1982,9 +2082,12 @@ function sanitizeFields(list){
     if(f.value && typeof f.value==="object"){
       if(f.type==="signature"){ const u=safeDataUrl(f.value.dataUrl); if(u) clean.value={dataUrl:u}; }
       else if(f.type==="check"){ if(f.value.checked) clean.value={checked:true}; }
-      else if(typeof f.value.text==="string" && f.value.text)
-        clean.value={text:f.value.text.slice(0,300),
-          iso:/^\d{4}-\d{2}-\d{2}$/.test(f.value.iso||"")?f.value.iso:undefined};
+      else if(typeof f.value.text==="string" && f.value.text){
+        if(clean.type==="date"||clean.format==="date"){
+          const iso=validIsoDate(f.value.iso)?f.value.iso:parseDateText(f.value.text);
+          if(iso) clean.value={text:formatDate(iso),iso:iso};
+        }else clean.value={text:f.value.text.slice(0,300)};
+      }
     }
     out.push(clean);
   }
@@ -2149,8 +2252,9 @@ function pageScale(p){
   if(isDesktop()){
     const ws=$("#workspace");
     const wsW=(ws&&ws.clientWidth)||(window.innerWidth-332);
-    /* large page in the centre: side panel + tools rail excluded */
-    const avail=Math.min(Math.max(420,wsW-150), 980);
+    /* large page in the centre: side panel + tools rail excluded,
+       and the page uses the real desktop width (was capped narrow) */
+    const avail=Math.min(Math.max(420,wsW-170), 1360);
     return (avail*zoom)/p.wPt;
   }
   const avail=Math.min(document.documentElement.clientWidth, 980);
@@ -2316,6 +2420,34 @@ function trimAgainstText(p,f){
    touches the line (beside it, or caption under/over it) — scored by
    the gap to the line itself, not by distance to its centre, so the
    neighbouring field's label on the same row never wins */
+/* a detected frame never covers printed words: a caption above
+   the line («Signature» over its line) pushes the frame top below
+   the caption, keeping the bottom on the line and the full line
+   width; a label beside the blank shrinks the frame off it */
+function avoidPrintedText(p,f){
+  if(f.type==="check") return f;
+  for(const it of (p.textItems||[])){
+    const t=it.str.trim();
+    if(t.length<2||/_{3,}|\.{6,}/.test(t)||isFixedText(t)) continue;
+    if(!labelLike(t)&&!ruleForText(t)) continue;
+    const iw=it.w>4?it.w:t.length*6;
+    const ox=Math.min(f.x+f.w,it.x+iw)-Math.max(f.x,it.x);
+    const oy=Math.min(f.y+f.h,it.y+it.h)-Math.max(f.y,it.y);
+    if(ox<=8||oy<=0.5) continue;
+    const bottom=f.y+f.h, belowLabel=it.y+it.h+2;
+    if(bottom-belowLabel>=18&&it.y+it.h/2<f.y+f.h/2){
+      f.y=belowLabel; f.h=bottom-belowLabel; continue;
+    }
+    if(it.x+iw/2>=f.x+f.w/2){
+      const nw=it.x-10-f.x;
+      if(nw>=40) f.w=nw;
+    }else{
+      const nx=it.x+iw+10;
+      if(f.x+f.w-nx>=40){ f.w-=nx-f.x; f.x=nx; }
+    }
+  }
+  return f;
+}
 function labelForLine(p,ln){
   let best=null,bd=1e9;
   for(const it of (p.textItems||[])){
@@ -2505,14 +2637,10 @@ async function detectFieldsInner(){
       }
       if(bestLn){ f.x=bestLn.x; f.w=bestLn.w; f.y=bestLn.y+1-f.h; snapped=true; }
     }
-    /* a date is a small datum even on a long line: keep a compact
-       frame on the line, anchored to the label side (right in
-       Hebrew), never a huge box swallowing the neighbouring label */
-    if(f.type==="date"&&f.w>112){
-      if(docIsRtl()) f.x+=f.w-104;
-      f.w=104;
-    }
+    /* a date field is exactly its printed line's length — no
+       compact cap that leaves half the line outside the frame */
     trimAgainstText(p,f);
+    avoidPrintedText(p,f);
     /* a too-narrow frame from a drifted estimate grows into empty
        space on the blank side only — never over a label, and never
        off a real printed line it was snapped onto: on the line,
@@ -2741,8 +2869,7 @@ async function detectFieldsInner(){
           wrong.type=type; wrong.label=rule?rule.label:t.replace(/[:：]\s*$/,"");
           wrong._near=t; wrong.format=type==="date"?"date":(rule&&rule.format?rule.format:"text");
           wrong.x=ownLine.x; wrong.w=ownLine.w; wrong.h=fh2; wrong.y=ownLine.y+1-fh2;
-          if(type==="date"&&wrong.w>112){ if(rtlSide) wrong.x+=wrong.w-104; wrong.w=104; }
-          trimAgainstText(p,wrong);
+          trimAgainstText(p,wrong); avoidPrintedText(p,wrong);
         }else{
           push(p,candidateField(type,p,ownLine.x,ownLine.y+1-fh2,ownLine.w,fh2,
             rule?rule.label:t.replace(/[:：]\s*$/,""),rule,t));
@@ -2753,7 +2880,7 @@ async function detectFieldsInner(){
          compact, signature wide), capped so the frame stops 10pt
          before the neighbouring label on the same row — never
          overlapping it, never a huge date box */
-      let fw=type==="signature"?165:(type==="date"?96:(type==="check"?32:
+      let fw=type==="signature"?165:(type==="date"?122:(type==="check"?32:
         (rule&&rule.format==="number"?122:175)));
       const sides=rtlSide?[-1,1]:[1,-1];
       for(const dir of sides){
@@ -2842,12 +2969,12 @@ function updateFieldCount(force){
   if(!pdfDoc) return;
   const filled=fields.filter(f=>f.value).length;
   const sig=fields.length+"/"+filled+"/"+usedSigners()
-    .map(n=>n+":"+fields.filter(f=>f.signer===n).length).join(",");
-  const label=fileName+" · "+pdfDoc.numPages+" עמודים · "+fields.length+" שדות"+
-    (filled?" · "+filled+" מולאו":"");
+    .map(n=>n+":"+fields.filter(f=>f.signer===n&&f.value).length+
+      "/"+fields.filter(f=>f.signer===n).length).join(",");
+  const label=fileName+" · "+pdfDoc.numPages+" עמודים · מולאו "+filled+" מתוך "+fields.length;
   const fi=$("#fileInfo"); if(fi&&fi.textContent!==label) fi.textContent=label;
   const df=$("#deskFile");
-  const deskLabel=fileName+" · "+fields.length+" שדות"+(filled?" · "+filled+" מולאו":"");
+  const deskLabel=fileName+" · מולאו "+filled+" מתוך "+fields.length;
   if(df&&df.textContent!==deskLabel) df.textContent=deskLabel;
   if(reviewMode){
     const rt=$("#reviewTxt");
@@ -2861,7 +2988,9 @@ function updateFieldCount(force){
 }
 function signerSummary(){
   return usedSigners()
-    .map(n=>displaySigner(n)+": "+fields.filter(f=>f.signer===n).length)
+    .map(n=>{ const mine=fields.filter(f=>f.signer===n);
+      return displaySigner(n)+": מולאו "+mine.filter(f=>f.value).length+
+        " מתוך "+mine.length; })
     .join(" · ");
 }
 function showReviewBar(){
@@ -2980,7 +3109,8 @@ function renderFields(){
     const p=pages[f.page-1]; if(!p) continue;
     const s=pageScale(p), color=signerColor(f.signer);
     const el=document.createElement("div");
-    el.className="field"+(f.id===selectedId?" selected":"")+(f.value?" filled":"")+(reviewMode?" review":"");
+    el.className="field"+(f.id===selectedId?" selected":"")+(f.value?" filled":"")+
+      (reviewMode?" review":"")+(f.w*s<92?" narrow":"");
     el.dataset.id=f.id;
     el.title=displaySigner(f.signer)+" · "+f.label;
     el.setAttribute("aria-label","שדה "+f.label+" — "+displaySigner(f.signer));
@@ -3008,7 +3138,7 @@ function renderFields(){
        inside the frame */
     el.innerHTML=
       '<span class="tag" style="background:'+color+'" title="'+esc(displaySigner(f.signer))+' · '+esc(f.label)+' — הקשה לבחירת צבע ליד הסימון">'+
-        '<span class="num" style="color:'+color+'">'+signerNumber(f.signer)+'</span>'+TYPE_ICON[f.type]+'</span>'+
+        TYPE_ICON[f.type]+'</span>'+
       inner+
       '<button class="fieldDup" title="שכפול השדה — הקישו וגררו את העותק למקום הנכון" aria-label="שכפול שדה '+esc(f.label)+' וגרירת העותק">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'+
@@ -3822,7 +3952,7 @@ function updateProps(){
   mini.classList.toggle("on",!propsExpanded);
   bar.classList.toggle("on",propsExpanded);
   $("#miniDot").style.background=signerColor(f.signer);
-  $("#miniTxt").textContent=signerNumber(f.signer)+" · "+f.label;
+  $("#miniTxt").textContent=displaySigner(f.signer)+" · "+f.label;
   $("#propSizeReadout").textContent=sizeReadout(f);
   document.querySelectorAll(".miniType").forEach(b=>
     b.classList.toggle("active",b.dataset.minitype===f.type));
@@ -4081,7 +4211,7 @@ function fillZoomFor(f){
   const p=pages[f.page-1]; if(!p) return 1;
   /* a WIDE field must fit whole on screen, not just its centre:
      the crop is never narrower than the field plus a margin */
-  const crop=Math.min(p.wPt,Math.max(clamp(f.w*1.35,p.wPt*0.34,p.wPt*0.66),f.w*1.1));
+  const crop=Math.min(p.wPt,Math.max(clamp(f.w*1.45,p.wPt*0.34,p.wPt*0.66),f.w*1.3));
   let z=clamp(p.wPt/crop,0.5,3.2);
   /* a tall field must also fit the free band above the panel */
   const avail=Math.min(document.documentElement.clientWidth,980);
@@ -4090,16 +4220,32 @@ function fillZoomFor(f){
   if(zH<z) z=clamp(zH,0.5,3.2);
   return z;
 }
+/* «מלא את החלק שלי» is ALWAYS the blue side — never whichever
+   colour was last picked for placing fields */
+function blueSignerName(){
+  return usedSigners().find(n=>signerRank(n)===0)||"חותם 1";
+}
+function openFillMine(){
+  const blue=blueSignerName();
+  if(!myQueue(blue).length){
+    toast(fields.length
+      ?"אין שדות כחולים למילוי — החלק שלי הוא הכחול."
+      :"קודם מקמו שדות על המסמך — למשל ✨ «הכול» או ◎ סימון חכם למטה.");
+    return;
+  }
+  const sel=getField(selectedId);
+  openFillSheet(blue,sel&&sel.signer===blue?sel.id:null);
+}
 function openFillSheet(signer,fieldId){
   if(!fields.length){ toast("קודם מקמו שדות על המסמך — למשל ✨ «הכול» או ◎ סימון חכם למטה."); return; }
   if(finalPreview) toggleFinalPreview(false);
-  let name=signer||currentSigner;
+  const name=signer||blueSignerName();
   if(!myQueue(name).length){
-    const withFields=signersList().filter(n=>myQueue(n).length);
-    if(!withFields.length){ toast("אין שדות למילוי."); return; }
-    name=withFields[0];
+    toast("אין שדות ב"+colorName(name)+" למילוי.");
+    return;
   }
   fillSigner=name; currentSigner=name; fillOrder=null;
+  prefillTodayDates(myQueue(name));
   const q=myQueue(name);
   fillOrder=q.map(f=>f.id);
   const byId=fieldId!=null?q.findIndex(f=>f.id===fieldId):-1;
@@ -4145,7 +4291,7 @@ function renderFillSheet(){
       (isNum?' inputmode="numeric" pattern="[0-9]*" dir="ltr" style="text-align:center"':"")+
       (f.maxLength?' maxlength="'+f.maxLength+'"':"")+' />';
   }else if(f.type==="date"||f.format==="date"){
-    inputHtml='<input type="date" id="fillInput" aria-label="'+esc(f.label)+'" value="'+esc(f.value&&f.value.iso?f.value.iso:"")+'" />';
+    inputHtml=dateInputHtml("fillInput",f);
   }else if(f.type==="check"){
     const on=f.value&&f.value.checked;
     inputHtml='<button type="button" class="checkBig'+(on?" on":"")+'" id="fillCheck"><span class="box">'+(on?"✓":"")+
@@ -4153,7 +4299,7 @@ function renderFillSheet(){
   }else if(f.type==="signature"){
     inputHtml='<div class="fillPadWrap"><canvas id="fillPad" aria-label="חתימה"></canvas></div>';
   }
-  const menuItems=[];   /* one side fills here; passing on is the main button */
+  const menuItems=[["skip","דלג על השדה"]];   /* one side fills here; passing on is the main button */
   if(kindOf(f)==="date") menuItems.push(["today","היום ("+formatDate(todayIso())+")"]);
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature") menuItems.push(["upload","העלאת תמונת חתימה"]);
@@ -4164,7 +4310,8 @@ function renderFillSheet(){
   /* form above, panel below: input, kind row + size, Next. Nothing else. */
   $("#fillSheetInner").innerHTML=
     '<div class="fillTop"><span class="ttl">'+esc(f.label)+'</span>'+
-    '<span class="cnt" id="fillCountTxt">'+(fillIndex+1)+'/'+q.length+'</span>'+
+    '<span class="cnt" id="fillCountTxt">שדה '+(fillIndex+1)+' מתוך '+q.length+
+    ' · מולאו '+done+' מתוך '+q.length+'</span>'+
     moreMenuHtml("fill",menuItems)+
     '<button id="fillClose" aria-label="סגירת המילוי וחזרה לעריכה">✕</button></div>'+
     '<div class="fillProg"><div id="fillProgBar" style="width:'+(done/q.length*100)+'%"></div></div>'+
@@ -4190,7 +4337,16 @@ function renderFillSheet(){
   });
   $("#fillFinalBtn").addEventListener("click",()=>toggleFinalPreview());
   wireMore("fill",(act,arg)=>{
-    if(act==="signer") openFillSheet(arg);
+    if(act==="skip"){
+      const qq=myQueue(fillSigner);
+      if(fillIndex<qq.length-1){ fillIndex++; fillFocus=true; renderFillSheet(); }
+      else{
+        const empty=qq.findIndex((x,i)=>i!==fillIndex&&!x.value);
+        if(empty>=0){ fillIndex=empty; fillFocus=true; renderFillSheet(); }
+        else toast("זה השדה האחרון — «הבא» מסיים, או סוגרים ב־✕.");
+      }
+    }
+    else if(act==="signer") openFillSheet(arg);
     else if(act==="today"){
       f.value={text:formatDate(todayIso()),iso:todayIso()};
       clearConfirmed(f.signer); commitHistory();
@@ -4213,6 +4369,10 @@ function renderFillSheet(){
     cur=>{ renderFields(); ensureFieldVisible(cur); },
     ()=>{ fillFocus=true; renderFillSheet(); refreshSignerUI(); updateHint(); });
   $("#fillNext").addEventListener("click",()=>{
+    const cur=fillCurrent();
+    if(cur&&isDateField(cur)&&!cur.value){
+      dateBlockToast(cur,$("#fillInput")); return;
+    }
     const qq=myQueue(fillSigner);
     if(qq.every(x=>x.value)){
       if(nextAfterMe(fillSigner)){
@@ -4240,7 +4400,7 @@ function renderFillSheet(){
   if(inp){
     inp.addEventListener("input",()=>{
       if(f.type==="date"||f.format==="date"){
-        f.value=inp.value?{text:formatDate(inp.value),iso:inp.value}:null;
+        applyDateInput(f,inp);
       }else{
         let v=inp.value;
         if(f.format==="number"){ v=v.replace(/\D/g,"").slice(0,f.maxLength||undefined); if(v!==inp.value) inp.value=v; }
@@ -4259,7 +4419,7 @@ function renderFillSheet(){
     /* preventScroll: a plain focus() makes the browser scroll the
        document to reveal the input, throwing the field off-centre
        (the 785-vs-960 bug). Re-centre after focus for good measure. */
-    if(fillFocus&&f.type==="text"&&f.format!=="date")
+    if(fillFocus&&(f.type==="text"&&f.format!=="date"||isDateField(f)&&!f.value))
       setTimeout(()=>{ inp.focus({preventScroll:true}); centerFieldNow(f); },60);
   }
   const checkBtn=$("#fillCheck");
@@ -4275,8 +4435,10 @@ function renderFillSheet(){
 function updateFillProgress(){
   if(!fillOpen) return;
   const q=myQueue(fillSigner), done=q.filter(x=>x.value).length;
-  const bar=$("#fillProgBar"), next=$("#fillNext");
+  const bar=$("#fillProgBar"), next=$("#fillNext"), cnt=$("#fillCountTxt");
   if(bar) bar.style.width=(q.length?done/q.length*100:0)+"%";
+  if(cnt) cnt.textContent="שדה "+(fillIndex+1)+" מתוך "+q.length+
+    " · מולאו "+done+" מתוך "+q.length;
   if(next&&q.length)
     next.textContent=done===q.length?passLabel(fillSigner):"הבא ←";
 }
@@ -4425,9 +4587,13 @@ function showFinishPop(html){
   $("#finishBox").innerHTML=
     '<button type="button" class="finishX" id="finishX" aria-label="סגירה">✕</button>'+html;
   $("#finishPop").classList.add("on");
+  document.body.classList.add("popOpen");
   $("#finishX").addEventListener("click",closeFinishPop);
 }
-function closeFinishPop(){ $("#finishPop").classList.remove("on"); }
+function closeFinishPop(){
+  $("#finishPop").classList.remove("on");
+  document.body.classList.remove("popOpen");
+}
 $("#finishPop").addEventListener("click",e=>{
   if(e.target.id==="finishPop") closeFinishPop();
 });
@@ -4567,7 +4733,7 @@ function openLinkScreen(state){
       '<div class="sub">'+(mode==="many"
         ? "כל מי שפותח מקבל עותק נפרד משלו. בשליטה רואים מי מילא."
         : "המשתמש הבא ממלא את החלק שלו — הכול נשמר אוטומטית בשרת.")+'</div>'+
-      '<input id="linkInput" class="linkInput" readonly value="'+esc(rec.link)+'" aria-label="הקישור" />'+
+      '<textarea id="linkInput" class="linkInput" readonly rows="2" aria-label="הקישור">'+esc(rec.link)+'</textarea>'+
       '<button id="linkShare" class="primary choiceBtn"><span class="choiceTtl">העבר ישר לוואטסאפ</span></button>'+
       '<button id="linkCopy" class="choiceBtn"><span class="choiceTtl">העתק קישור</span></button>';
   showFinishPop(body);
@@ -4583,8 +4749,7 @@ function openLinkScreen(state){
     else finishForm();
   });
 }
-$("#fillMineBtn").addEventListener("click",()=>openFillSheet(currentSigner,
-  selectedId!=null&&getField(selectedId)&&getField(selectedId).signer===currentSigner?selectedId:null));
+$("#fillMineBtn").addEventListener("click",openFillMine);
 $("#saveSendBtn").addEventListener("click",saveAndSendOther);
 $("#finalPreviewBtn").addEventListener("click",()=>toggleFinalPreview());
 $("#miniFill").addEventListener("click",()=>{
@@ -4629,7 +4794,7 @@ function statusBadge(name){
   const st=signerStatus(name);
   if(st.filled&&st.confirmed) return '<span class="st done">חתם ואישר ✓</span>';
   if(st.filled) return '<span class="st wait">חתם · ממתין לאישור</span>';
-  if(st.done) return '<span class="st wait">באמצע · '+st.done+'/'+st.total+'</span>';
+  if(st.done) return '<span class="st wait">באמצע</span>';
   return '<span class="st">ממתין לחתימה</span>';
 }
 function remainingSigners(){
@@ -4675,12 +4840,12 @@ function updateHint(){
     h.textContent=t("tapToPlace")+" "+typeLabel(activeTool)+" · "+displaySigner(currentSigner);
   else if(n===0) h.textContent=t("hintEmpty");
   else if(allSignersDone()) h.textContent=t("hintDone");
-  else h.textContent=n+" "+t("fieldsWord")+(filled?" · "+filled+" "+t("filledWord"):"")+". "+t("hintTail");
+  else h.textContent="מולאו "+filled+" מתוך "+n+" שדות. "+t("hintTail");
 }
 function refreshSignerUI(){
   $("#signerChips").innerHTML=signersList().map(n=>{
     const st=signerStatus(n);
-    const mark=st.filled?" ✓":(st.total?" "+st.done+"/"+st.total:"");
+    const mark=st.total?" · מולאו "+st.done+" מתוך "+st.total+(st.filled?" ✓":""):"";
     return '<button class="signerChip'+(n===currentSigner?" active":"")+'" data-signerchip="'+esc(n)+
       '" title="שדות חדשים בצבע '+esc(colorName(n))+'">'+
       '<span class="swatchSq" style="background:'+signerColor(n)+'"></span>'+
@@ -4942,10 +5107,13 @@ function openControlScreen(){
   $("#signMode").scrollTop=0;
   const list=signersList().filter(n=>fields.some(f=>f.signer===n));
   const ready=allSignersDone();
-  const manyRec=(typeof trackedForms!=="undefined")
-    ? trackedForms.find(r=>r.mode==="many") : null;
-  const latestRec=(typeof trackedForms!=="undefined"&&trackedForms.length)
-    ? trackedForms[0] : null;
+  /* שליטה shows THIS form only: a link counts here only if it was
+     created for this document session. Previous forms live in
+     their own clearly separated list, never mixed in. */
+  const curRec=(typeof trackedForms!=="undefined"&&deskLinkId)
+    ? trackedForms.find(r=>r.id===deskLinkId)||null : null;
+  const manyRec=curRec&&curRec.mode==="many"?curRec:null;
+  const latestRec=curRec;
   let html='<div class="signTop"><button id="ctlClose">→ עריכה</button>'+
     '<span class="who">שליטה</span></div>'+
     '<div class="card ctlCard"><h2>שליטה</h2>'+
@@ -4956,7 +5124,7 @@ function openControlScreen(){
       const st=signerStatus(n);
       html+='<button data-signer="'+esc(n)+'"><span class="swatch" style="background:'+
         signerColor(n)+'"></span><span>'+esc(displaySigner(n))+'</span>'+statusBadge(n)+
-        '<span class="meta">'+st.done+'/'+st.total+'</span></button>';
+        '<span class="meta">מולאו '+st.done+' מתוך '+st.total+'</span></button>';
     }
     html+='</div>';
   }
@@ -4969,9 +5137,11 @@ function openControlScreen(){
     html+='<div class="waitBanner" id="ctlStatus">'+esc(ctlStatusText(latestRec))+'</div>';
   html+='<div class="stack">'+
     (ready?'<button id="ctlShare" class="primary">שליחת PDF סופי חתום</button>':"")+
-    '<button id="ctlTrack">'+(manyRec?"ממלאים — מי מילא ומי בטיפול":"מעקב — מי מילא")+'</button>'+
-    '<button id="ctlFillMine">'+(list.length>1?"✍️ מלא את החלק שלי":"✍️ מלא בעצמי")+'</button>'+
-    '<button id="ctlDl">הורדת PDF</button>'+
+    '<button id="ctlTrack">'+(curRec
+      ?(manyRec?"ממלאים — מי מילא ומי בטיפול":"מעקב — מי מילא")
+      :"טפסים קודמים — מי מילא")+'</button>'+
+    '<button id="ctlFillMine">'+(list.length>1?"✍️ מלא את החלק שלי (כחול)":"✍️ מלא בעצמי")+'</button>'+
+    '<button id="ctlDl">'+(fields.some(f=>f.value)?"⬇ הורדת PDF חתום":"⬇ הורדת PDF")+'</button>'+
     '<button id="ctlView">👁 צפה במסמך</button>'+
     '<button id="ctlBackup">גיבוי (.json)</button>'+
     '</div>'+remoteBannerHtml()+'</div>';
@@ -4982,12 +5152,12 @@ function openControlScreen(){
   }));
   const sh=$("#ctlShare"); if(sh) sh.addEventListener("click",()=>shareSignedPdf());
   $("#ctlFillMine").addEventListener("click",()=>{
-    closeSign(); openFillSheet(currentSigner); });
+    closeSign(); openFillMine(); });
   $("#ctlView").addEventListener("click",()=>{
     closeSign(); toggleFinalPreview(true); });
   $("#ctlDl").addEventListener("click",downloadCurrentPdf);
   $("#ctlTrack").addEventListener("click",()=>openTrackScreen(
-    manyRec?{id:manyRec.id}:undefined));
+    curRec?{id:curRec.id}:undefined));
   $("#ctlBackup").addEventListener("click",exportPackage);
   if(manyRec) wireChildDownloads($("#ctlChildren"),manyRec);
   /* status in שליטה updates itself from the server while open */
@@ -5014,8 +5184,8 @@ function openControlScreen(){
 }
 function ctlStatusText(rec){
   if(rec.mode==="many")
-    return "קישור לרבים: "+manyDoneCount(rec)+" מילאו"+
-      ((rec.children||[]).length?" · "+rec.children.length+" פתחו":"")+
+    return "קישור לרבים: מילאו "+manyDoneCount(rec)+
+      ((rec.children||[]).length?" מתוך "+rec.children.length+" שפתחו":"")+
       " — מתעדכן אוטומטית מהשרת";
   return "המשתמש הבא: "+trackStatusText(rec.status)+" — מתעדכן אוטומטית מהשרת";
 }
@@ -5031,6 +5201,7 @@ function startCards(filter){
     (Array.isArray(filter)?filter.includes(f.signer):f.signer===filter))
                   .sort((a,b)=>a.page-b.page||(Math.abs(a.y-b.y)>24?a.y-b.y:(rtlQ?b.x-a.x:a.x-b.x)));
   if(!signQueue.length){ toast("אין שדות לחותם הזה."); return; }
+  prefillTodayDates(signQueue);
   const firstEmpty=signQueue.findIndex(f=>!f.value);
   signIndex=firstEmpty<0?0:firstEmpty;
   showFullPage=false;
@@ -5094,8 +5265,10 @@ function layoutStage(f,center){
   }else{
     /* close crop: the field's line and datum fill the screen width
        (a wide frame still fits whole, with a margin around it) */
-    const rw=Math.min(p.wPt,Math.max(clamp(f.w*1.35,p.wPt*0.34,p.wPt*0.66),f.w*1.1));
-    scale=Math.min(sw/rw,(sh*0.92)/Math.max(1,f.h))*stageZoom;
+    const rw=Math.min(p.wPt,Math.max(clamp(f.w*1.45,p.wPt*0.34,p.wPt*0.66),f.w*1.3));
+    scale=Math.min(sw/rw,(sh*0.92)/Math.max(1,f.h),
+      Math.max(40,sw-72)/Math.max(1,f.w),
+      Math.max(40,sh-72)/Math.max(1,f.h))*stageZoom;
     if(center||stageView.page!==f.page){
       /* exact centre, even for a corner field: rx/ry may go past the
          page edge — the grey stage shows where the page ends. The
@@ -5296,6 +5469,13 @@ document.addEventListener("wheel",e=>{
 },{passive:false});
 
 let padState=null;
+function updateCardProgress(){
+  const total=signQueue.length, done=signQueue.filter(x=>x.value).length;
+  const cnt=$("#cardCountTxt"), bar=$("#cardProgBar");
+  if(cnt) cnt.textContent="שדה "+(signIndex+1)+" מתוך "+total+
+    " · מולאו "+done+" מתוך "+total;
+  if(bar) bar.style.width=(total?done/total*100:0)+"%";
+}
 async function renderCard(){
   cardFinal=false; document.body.classList.remove("cardFinal");
   const f=signQueue[signIndex];
@@ -5307,7 +5487,7 @@ async function renderCard(){
      line; drag it to place it, drag its corner handle to resize. */
   let inputHtml="";
   if(f.type==="date"||(f.type==="text"&&f.format==="date")){
-    inputHtml='<input type="date" id="cardInput" aria-label="'+esc(f.label)+'" value="'+esc(f.value&&f.value.iso?f.value.iso:"")+'" />';
+    inputHtml=dateInputHtml("cardInput",f);
   }else if(f.type==="text"){
     const isNum=f.format==="number";
     inputHtml='<input type="text" id="cardInput" placeholder="'+esc(f.label)+'" value="'+esc(f.value?f.value.text:"")+'" autocomplete="off"'+
@@ -5339,9 +5519,10 @@ async function renderCard(){
     '<div class="fillScreen">'+
     '<div class="fillTop"><button id="signBack" aria-label="יציאה">→</button>'+
     '<span class="ttl">'+esc(f.label)+'</span>'+
-    '<span class="cnt">'+(signIndex+1)+'/'+total+'</span>'+
+    '<span class="cnt" id="cardCountTxt">שדה '+(signIndex+1)+' מתוך '+total+
+    ' · מולאו '+filledCount+' מתוך '+total+'</span>'+
     moreMenuHtml("card",menuItems)+'</div>'+
-    '<div class="fillProg"><div style="width:'+(filledCount/total*100)+'%"></div></div>'+
+    '<div class="fillProg"><div id="cardProgBar" style="width:'+(filledCount/total*100)+'%"></div></div>'+
     '<div class="docStage" id="docStage" aria-label="הטופס — גררו את הנתון למקום המדויק על השורה">'+
       '<div class="docStageInner" id="docStageInner"></div></div>'+
     '<div class="fillPanel">'+inputHtml+
@@ -5405,7 +5586,7 @@ async function renderCard(){
       /* live into the form itself: every keystroke lands in the
          frame on its line at real size, ready to drag/resize */
       if(f.type==="date"||f.format==="date"){
-        f.value=inp.value?{text:formatDate(inp.value),iso:inp.value}:null;
+        applyDateInput(f,inp);
       }else{
         let v=inp.value;
         if(f.format==="number"){
@@ -5420,18 +5601,15 @@ async function renderCard(){
          the stage always shows the final proportional size */
       autoFitFont(f,false);
       updateStageCur(f);
+      updateCardProgress(); refreshSignerUI(); updateHint();
     };
     inp.addEventListener("input",upd); upd();
-    inp.addEventListener("change",()=>{
-      commitHistory();
-      /* date picked = done: advance without another tap */
-      if((f.type==="date"||f.format==="date")&&inp.value)
-        setTimeout(()=>{
-          if(signQueue[signIndex]===f){ const nx=$("#cardNext"); if(nx) nx.click(); }
-        },220);
-    });
+    /* no auto-advance on a date: a half-typed year must never
+       jump to the next field — Next is the only way forward */
+    inp.addEventListener("change",()=>commitHistory());
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter") $("#cardNext").click(); });
-    if(f.type==="text"&&f.format!=="date") setTimeout(()=>inp.focus({preventScroll:true}),80);
+    if(f.type==="text"&&f.format!=="date"||isDateField(f)&&!f.value)
+      setTimeout(()=>inp.focus({preventScroll:true}),80);
   }
   if(f.type==="check"){
     $("#cardCheck").addEventListener("click",()=>{
@@ -5442,7 +5620,7 @@ async function renderCard(){
       const btn=$("#cardCheck");
       btn.classList.toggle("on",on);
       btn.innerHTML='<span class="box">'+(on?"✓":"")+'</span><span>'+(on?"סומן ✓":"סמן V")+'</span>';
-      updateStageCur(f);
+      updateStageCur(f); updateCardProgress(); refreshSignerUI(); updateHint();
       /* one tap on V = done: move on by itself, finger stays put */
       if(on) setTimeout(()=>{
         if(signQueue[signIndex]===f&&f.value&&f.value.checked){
@@ -5463,9 +5641,8 @@ function saveCard(f,require){
   ensureStyle(f);
   const before=JSON.stringify(f.value);
   if(f.type==="text"&&f.format==="date"){
-    const v=$("#cardInput").value;
-    if(!v){ if(require){ toast("בחרו תאריך, או דלגו ב־⋯"); return false; } return true; }
-    f.value={text:formatDate(v),iso:v};
+    const inp=$("#cardInput"), iso=applyDateInput(f,inp);
+    if(!iso){ if(require){ dateBlockToast(f,inp); return false; } f.value=null; }
   }else if(f.type==="text"){
     let v=$("#cardInput").value.trim();
     if(f.format==="number") v=v.replace(/\D/g,"");
@@ -5473,9 +5650,8 @@ function saveCard(f,require){
     if(!v){ if(require){ toast(f.format==="number"?"הקלידו מספרים בלבד, או דלגו ב־⋯":"מלאו את השדה, או דלגו ב־⋯"); $("#cardInput").focus(); return false; } return true; }
     f.value={text:v};
   }else if(f.type==="date"){
-    const v=$("#cardInput").value;
-    if(!v){ if(require){ toast("בחרו תאריך, או דלגו ב־⋯"); return false; } return true; }
-    f.value={text:formatDate(v),iso:v};
+    const inp=$("#cardInput"), iso=applyDateInput(f,inp);
+    if(!iso){ if(require){ dateBlockToast(f,inp); return false; } f.value=null; }
   }else if(f.type==="check"){
     if(require && !(f.value&&f.value.checked)){ toast("סמנו V, או דלגו ב־⋯"); return false; }
   }else if(f.type==="signature"){
@@ -5528,7 +5704,8 @@ function initPad(f){
     /* the signature lands live in its frame on the document stage,
        ready to drag/resize there */
     const data=padDataUrl();
-    if(data){ f.value={dataUrl:data}; clearConfirmed(f.signer); commitHistory(); updateStageCur(f); }
+    if(data){ f.value={dataUrl:data}; clearConfirmed(f.signer); commitHistory();
+      updateStageCur(f); updateCardProgress(); refreshSignerUI(); updateHint(); }
   };
   c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
   function dot(p){ ctx.fillStyle=inkColor; ctx.beginPath(); ctx.arc(p.x,p.y,1.5,0,7); ctx.fill(); mark(p); }
@@ -5596,7 +5773,7 @@ function renderSummary(){
     :remainingOthers.length
       ? "נשאר למלא: "+remainingOthers.map(n=>esc(displaySigner(n))).join(", ")+
         ". מעבירים למשתמש הבא — קופץ קישור להעתקה או לוואטסאפ."
-      : mine.filter(f=>f.value).length+" מתוך "+mine.length+" שדות מולאו.";
+      : "מולאו "+mine.filter(f=>f.value).length+" מתוך "+mine.length+" שדות.";
   $("#signInner").innerHTML=
     '<div class="signTop"><button id="signBack">→ חזרה</button><span class="who">'+esc(fileName)+'</span></div>'+
     '<div class="card simpleCard center">'+
@@ -5754,7 +5931,7 @@ function packObject(over){
   over=over||{};
   return {app:"vrk-pdf",version:2,name:over.name||fileName,docId:docIdFor(pdfBytes),
     pdfBase64:bytesToB64(pdfBytes),
-    fields:over.fields||fields,
+    fields:sanitizeFields(over.fields||fields),
     confirmed:over.confirmed||confirmedSigners,
     meta:over.meta!==undefined?over.meta:docMeta};
 }
@@ -5955,7 +6132,8 @@ function updateTrackHome(){
   const sub=$("#trackHomeSub"); if(!sub) return;
   const r=trackedForms[0];
   sub.textContent=!r?""
-    :r.mode==="many" ? (r.title+" · קישור לרבים · "+manyDoneCount(r)+" מילאו")
+    :r.mode==="many" ? (r.title+" · קישור לרבים · מילאו "+manyDoneCount(r)+
+        ((r.children||[]).length?" מתוך "+r.children.length+" שפתחו":""))
     : (r.title+" · "+trackStatusText(r.status));
 }
 /* ---- קישור לרבים: one template link, a separate child copy per
@@ -5992,7 +6170,7 @@ function wireChildDownloads(root,rec){
   if(!root) return;
   root.querySelectorAll("[data-child-dl]").forEach(b=>
     b.addEventListener("click",()=>
-      downloadFormPdf(b.dataset.childDl,rec.ownerToken,rec.title)));
+      downloadFormPdf(b.dataset.childDl,rec.ownerToken,rec.title,b)));
 }
 function apiUrl(path){ return API_BASE.replace(/\/+$/,"")+path; }
 async function apiJson(path,opts){
@@ -6059,8 +6237,12 @@ function openTrackScreen(opts){
   opts=opts||{};
   stopTrackPoll();
   if(opts.id) currentTrackId=opts.id;
-  if(!trackedForms.some(r=>r.id===currentTrackId))
-    currentTrackId=trackedForms.length?trackedForms[0].id:null;
+  else if(deskLinkId&&trackedForms.some(r=>r.id===deskLinkId))
+    currentTrackId=deskLinkId;
+  else if(pdfDoc) currentTrackId=null;   /* current form, no link yet */
+  else currentTrackId=trackedForms.length?trackedForms[0].id:null;
+  if(currentTrackId&&!trackedForms.some(r=>r.id===currentTrackId))
+    currentTrackId=null;
   const rec=trackedForms.find(r=>r.id===currentTrackId)||null;
   $("#sendMode").classList.add("on");
   $("#sendMode").scrollTop=0;
@@ -6077,8 +6259,7 @@ function openTrackScreen(opts){
 }
 function noticeHtml(kind,detail){
   if(kind==="server-off")
-    return '<div class="noticeOrange">⚠️ <b>השרת עדיין לא חובר</b> — כתובת השרת '+
-      '(<span dir="ltr">API_BASE</span>) ריקה בקוד, לכן עדיין אין קישור אישי ואין מעקב. '+
+    return '<div class="noticeOrange">⚠️ <b>השרת עדיין לא חובר</b> — לכן עדיין אין קישור אישי ואין מעקב. '+
       'אפשר לשלוח קובץ בוואטסאפ כמו עד היום, או להוריד PDF. כשהשרת יעלה ממלאים את '+
       'הכתובת פעם אחת — ואותו כפתור יוצר קישור אישי עם מד מעקב.</div>';
   if(kind==="send-error")
@@ -6087,7 +6268,7 @@ function noticeHtml(kind,detail){
       'או לשלוח קובץ בוואטסאפ כמו עד היום.</div>';
   if(kind==="form-off")
     return '<div class="noticeOrange">⚠️ קיבלתם קישור אישי לטופס, אבל <b>השרת עדיין לא חובר</b> '+
-      'באפליקציה זו (<span dir="ltr">API_BASE</span> ריק), אז אי אפשר לטעון את הטופס מהקישור. '+
+      'באפליקציה זו, אז אי אפשר לטעון את הטופס מהקישור. '+
       'בקשו מהשולח שישלח את הקובץ עצמו לחתימה.</div>';
   if(kind==="form-error")
     return '<div class="noticeOrange">⚠️ <b>לא הצלחנו לטעון את הטופס מהקישור</b>'+
@@ -6095,15 +6276,25 @@ function noticeHtml(kind,detail){
       'בקשו מהשולח קישור חדש או את הקובץ עצמו.</div>';
   return "";
 }
-function trackListHtml(){
-  if(trackedForms.length<2) return "";
-  return '<div class="trackList"><div class="hint"><b>קישורים קודמים מהמכשיר הזה:</b></div>'+
-    trackedForms.map(r=>'<button data-track-id="'+esc(r.id)+'">'+esc(r.title)+
+function trackListHtml(excludeId){
+  const prev=trackedForms.filter(r=>r.id!==excludeId);
+  if(!prev.length) return "";
+  return '<h3 class="prevHead">טפסים קודמים מהמכשיר הזה</h3>'+
+    '<p class="prevNote">אלה טפסים אחרים, לא הטופס הנוכחי.</p>'+
+    '<div class="trackList">'+
+    prev.map(r=>'<button data-track-id="'+esc(r.id)+'">'+esc(r.title)+
       (r.mode==="many"?" · קישור לרבים":" · למשתמש הבא")+
+      (r.createdAt?" · "+esc(fmtWhen(r.createdAt)):"")+
       '<span class="st'+((r.mode==="many"?manyDoneCount(r)>0:r.status==="completed")?" done":"")+'">'+
-      (r.mode==="many" ? manyDoneCount(r)+" מילאו"
+      (r.mode==="many" ? "מילאו "+manyDoneCount(r)+
+          ((r.children||[]).length?" מתוך "+r.children.length+" שפתחו":"")
         : r.status==="completed"?"מילא ✓":r.status==="opened"?"נפתח · בטיפול":"בטיפול")+
       '</span></button>').join("")+'</div>';
+}
+function trackScopeNote(rec){
+  return rec&&deskLinkId&&rec.id===deskLinkId
+    ? "הטופס הנוכחי"
+    : "טופס קודם מהמכשיר הזה — לא הטופס הנוכחי";
 }
 function wireTrackList(){
   document.querySelectorAll("[data-track-id]").forEach(b=>
@@ -6115,17 +6306,19 @@ function renderManyTrackScreen(rec,opts){
   let html='<div class="signTop"><button id="trackClose">→ חזרה</button>'+
     '<span class="who">קישור לרבים</span></div><div class="card" id="manyTrack">'+
     '<h2>ממלאים — «'+esc(rec.title)+'»</h2>'+
-    '<div class="sub">אותו קישור להרבה אנשים. כל מי שפותח מקבל עותק נפרד משלו, בלי לדרוס אחרים.</div>'+
+    '<div class="sub">'+esc(trackScopeNote(rec))+
+    ' · אותו קישור להרבה אנשים. כל מי שפותח מקבל עותק נפרד משלו, בלי לדרוס אחרים.</div>'+
     '<label class="hint" for="trackLink">הקישור לרבים:</label>'+
-    '<div class="linkRow"><input id="trackLink" readonly value="'+esc(rec.link)+
-    '" aria-label="הקישור לרבים" /><button id="trackCopy">העתק קישור</button></div>'+
+    '<div class="linkRow"><textarea id="trackLink" readonly rows="2" aria-label="הקישור לרבים">'+
+    esc(rec.link)+'</textarea><button id="trackCopy">העתק קישור</button></div>'+
     '<div class="trackBtns">'+
     '<button id="trackWa" class="primary">💬 שלח בוואטסאפ</button>'+
     '<button id="trackRefresh">↻ בדוק עכשיו מי מילא</button></div>'+
-    '<div class="manyCount">'+done+' מילאו'+
-    (kids.length?' · '+kids.length+' פתחו':"")+'</div>'+
+    '<div class="manyCount">'+(kids.length
+      ?'מילאו '+done+' מתוך '+kids.length+' שפתחו'
+      :'עדיין אף אחד לא פתח את הקישור')+'</div>'+
     childrenHtml(rec)+
-    trackListHtml()+'</div>';
+    trackListHtml(rec.id)+'</div>';
   $("#sendInner").innerHTML=html;
   $("#trackClose").addEventListener("click",closeSendCenter);
   wireTrackList();
@@ -6148,11 +6341,14 @@ function renderTrackScreen(rec,opts){
       '<button id="trackFallbackDl">⬇ הורדת PDF</button></div>';
   if(!rec){
     if(!opts.notice)
-      html+='<div class="sub">עדיין אין שליחות.</div>';
+      html+='<div class="sub">'+(pdfDoc
+        ?"לטופס הנוכחי עדיין אין קישור. לוחצים «סיום» במסמך — ואז כאן יופיע מי מילא."
+        :"עדיין אין שליחות.")+'</div>';
     if(!API_BASE&&!opts.notice) html+=noticeHtml("server-off");
   }else{
     const done=rec.status==="completed", opened=rec.status==="opened"||done;
-    html+='<div class="sub">«'+esc(rec.title)+'» · קישור למשתמש הבא'+
+    html+='<div class="sub">'+esc(trackScopeNote(rec))+' · «'+esc(rec.title)+
+      '» · קישור למשתמש הבא'+
       (rec.next?" · "+esc(displaySigner(rec.next)):"")+'</div>'+
       (opts.justSent?'<div class="readyBanner">נשלח ✓ עכשיו מעבירים את הקישור בוואטסאפ למטה</div>':"")+
       '<div class="trackMeter" style="grid-template-columns:1fr">'+
@@ -6166,8 +6362,8 @@ function renderTrackScreen(rec,opts){
       '<div class="trackStep '+(done?"on":"")+'" id="trackStepDone"><span class="dot3">'+(done?"✓":"○")+'</span>המשתמש הבא מילא וחתם — ירוק 🟢</div>'+
       '</div>'+
       '<label class="hint" for="trackLink">הקישור למשתמש הבא:</label>'+
-      '<div class="linkRow"><input id="trackLink" readonly value="'+esc(rec.link)+'" aria-label="הקישור האישי" />'+
-      '<button id="trackCopy">העתק קישור</button></div>'+
+      '<div class="linkRow"><textarea id="trackLink" readonly rows="2" aria-label="הקישור האישי">'+
+      esc(rec.link)+'</textarea><button id="trackCopy">העתק קישור</button></div>'+
       '<div class="linkRow"><input id="trackPhone" inputmode="tel" placeholder="מספר טלפון של המשתמש הבא (לא חובה)" '+
       'value="'+esc(rec.toPhone||"")+'" aria-label="מספר טלפון של המשתמש הבא" style="direction:rtl;text-align:start" />'+
       '<button id="trackWa" class="primary">💬 שלח בוואטסאפ</button></div>'+
@@ -6182,7 +6378,7 @@ function renderTrackScreen(rec,opts){
         :"ההורדה והמייל ייפתחו כשהמשתמש הבא יסיים. המסך מתעדכן לבד.")+'</div>'+
       '<div id="trackEmailNote"></div>';
   }
-  html+=trackListHtml();
+  html+=trackListHtml(rec?rec.id:null);
   html+='</div>';
   $("#sendInner").innerHTML=html;
   $("#trackClose").addEventListener("click",closeSendCenter);
@@ -6242,7 +6438,7 @@ function updateTrackDom(rec){
     :"ההורדה והמייל ייפתחו כשהמשתמש הבא יסיים. המסך מתעדכן לבד.";
 }
 async function refreshTrackStatus(rec,silent){
-  if(!API_BASE){ if(!silent) toast("השרת עדיין לא חובר (API_BASE ריק) — אין מעקב."); return; }
+  if(!API_BASE){ if(!silent) toast("השרת עדיין לא חובר — אין מעקב."); return; }
   const prev=rec.status;
   const prevKids=JSON.stringify(rec.children||[]);
   try{
@@ -6257,8 +6453,8 @@ async function refreshTrackStatus(rec,silent){
          JSON.stringify(rec.children||[])!==prevKids)
         renderManyTrackScreen(rec,{});
       if(!silent)
-        toast(manyDoneCount(rec)+" מילאו עד עכשיו"+
-          ((rec.children||[]).length?" · "+rec.children.length+" פתחו את הקישור":""));
+        toast("מילאו "+manyDoneCount(rec)+
+          ((rec.children||[]).length?" מתוך "+rec.children.length+" שפתחו את הקישור":" עד עכשיו"));
       return;
     }
     if(rec.id===currentTrackId) updateTrackDom(rec);
@@ -6274,12 +6470,14 @@ async function refreshTrackStatus(rec,silent){
 }
 async function downloadTrackedPdf(rec){
   if(rec.status!=="completed"){ toast("המשתמש הבא עדיין בטיפול — ההורדה תיפתח כשיסיים."); return; }
-  return downloadFormPdf(rec.id,rec.ownerToken,rec.title);
+  return downloadFormPdf(rec.id,rec.ownerToken,rec.title,$("#trackDl"));
 }
 /* one completed copy -> its own signed PDF. For קישור לרבים this is
    called per child, with the template owner's token. */
-async function downloadFormPdf(id,ownerToken,title){
-  if(!API_BASE){ toast("השרת עדיין לא חובר (API_BASE ריק)."); return; }
+async function downloadFormPdf(id,ownerToken,title,btn){
+  if(!API_BASE){ toast("השרת עדיין לא חובר."); return; }
+  const btnTxt=btn?btn.textContent:"";
+  if(btn){ btn.disabled=true; btn.textContent="מוריד…"; }
   toast("מוריד את ה־PDF החתום…");
   try{
     const res=await fetch(apiUrl("/api/forms/"+encodeURIComponent(id)+"/download"),
@@ -6297,14 +6495,21 @@ async function downloadFormPdf(id,ownerToken,title){
       downloadBlob(blob,title+"-חתום.pdf");
     }
     toast("ה־PDF החתום ירד ✓");
-  }catch(e){ toast("ההורדה נכשלה. נסו שוב."); }
+    if(btn) btn.textContent="ירד ✓";
+  }catch(e){
+    toast("ההורדה נכשלה. נסו שוב.");
+    if(btn) btn.textContent=btnTxt;
+  }finally{
+    if(btn) setTimeout(()=>{ btn.disabled=false;
+      if(btn.textContent==="ירד ✓") btn.textContent=btnTxt; },2500);
+  }
 }
 async function emailTrackedPdf(rec){
   const inp=$("#trackEmail");
   const to=(inp?inp.value:"").trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){ toast("רשמו כתובת מייל תקינה."); if(inp) inp.focus(); return; }
   rec.toEmail=to; saveTracked();
-  if(!API_BASE){ toast("השרת עדיין לא חובר (API_BASE ריק) — אי אפשר לשלוח למייל."); return; }
+  if(!API_BASE){ toast("השרת עדיין לא חובר — אי אפשר לשלוח למייל."); return; }
   toast("שולח למייל…");
   try{
     await apiJson("/api/forms/"+encodeURIComponent(rec.id)+"/email",
@@ -6318,7 +6523,7 @@ async function emailTrackedPdf(rec){
     if(e&&e.status===501){
       /* server has no mail key yet: say so, and open the mail app */
       if(note) note.innerHTML='<div class="noticeOrange">שליחת מייל מהשרת עדיין לא הוגדרה '+
-        '(חסר מפתח מייל בשרת). אפשר להוריד את ה־PDF החתום ולצרף אותו למייל — '+
+        'אפשר להוריד את ה־PDF החתום ולצרף אותו למייל — '+
         '<a href="mailto:'+esc(to)+'?subject='+encodeURIComponent("טופס חתום: "+rec.title)+
         '">פתיחת מייל ל־'+esc(to)+'</a></div>';
       toast("המייל מהשרת עדיין לא מוגדר — הורידו PDF וצרפו למייל.");
@@ -6344,6 +6549,7 @@ async function initRemoteForm(){
     remoteFormId=(data.id&&typeof data.id==="string")?data.id:id;
     remoteMode=data.mode||(pack.meta&&pack.meta.mode)||"";
     remoteCompleteState=data.status==="completed"?"done":"";
+    remoteSaveState=data.status==="completed"?"done":"";
     const ok=await loadPdf(b64ToBytes(pack.pdfBase64),pack.name||"מסמך",
       {fields:pack.fields||[],confirmed:pack.confirmed||[],meta:pack.meta||null,goSign:true,remote:true});
     if(ok){
@@ -6362,33 +6568,37 @@ async function initRemoteForm(){
 }
 /* ---- other side finished: tell the server (turns green for sender) ---- */
 let remoteSavedSig="", remoteSaveState="";   /* "" | sending | done | error */
+function remoteStateText(){
+  return remoteSaveState==="done"?"נשמר בשרת ✓"
+    :remoteSaveState==="sending"?"שומר בשרת…"
+    :remoteSaveState==="error"?"⚠️ לא נשמר בשרת — בודקים חיבור ומנסים שוב."
+    :"עדיין לא נשמר בשרת — נשמר אוטומטית בסיום המילוי.";
+}
 function remoteBannerHtml(){
   if(!remoteFormId) return "";
   const st=remoteSaveState;
-  const txt=st==="done"?"נשמר אוטומטית בשרת ✓"
-    :st==="sending"?"שומר אוטומטית בשרת…"
-    :st==="error"?"⚠️ השמירה בשרת לא הצליחה — בודקים חיבור ומנסים שוב."
-    :"המילוי נשמר אוטומטית בשרת — אין צורך לשלוח קובץ חזרה.";
   return '<div class="'+(st==="done"?"readyBanner":st==="error"?"noticeOrange":"waitBanner")+
-    '" id="remoteState">'+txt+'</div>'+
-    '<button id="remoteRetry" class="primary" '+(st==="error"?"":"hidden")+
-    '>נסה לשמור שוב ✓</button>';
+    '" id="remoteState">'+remoteStateText()+'</div>'+
+    (st==="error"
+      ?'<button id="remoteRetry" class="primary">נסה לשמור שוב</button>'
+      :"");
 }
 function wireRemoteRetry(){
   const b=$("#remoteRetry");
   if(b) b.addEventListener("click",saveRemoteProgress);
 }
 function updateRemoteBanner(){
-  const el=$("#remoteState"), b=$("#remoteRetry");
-  if(el){
-    const st=remoteSaveState;
-    el.className=st==="done"?"readyBanner":st==="error"?"noticeOrange":"waitBanner";
-    el.textContent=st==="done"?"נשמר אוטומטית בשרת ✓"
-      :st==="sending"?"שומר אוטומטית בשרת…"
-      :st==="error"?"⚠️ השמירה בשרת לא הצליחה — בודקים חיבור ומנסים שוב."
-      :"המילוי נשמר אוטומטית בשרת — אין צורך לשלוח קובץ חזרה.";
-  }
-  if(b) b.hidden=remoteSaveState!=="error";
+  const el=$("#remoteState");
+  if(!el) return;
+  const st=remoteSaveState;
+  el.className=st==="done"?"readyBanner":st==="error"?"noticeOrange":"waitBanner";
+  el.textContent=remoteStateText();
+  let b=$("#remoteRetry");
+  if(st==="error"&&!b){
+    b=document.createElement("button");
+    b.id="remoteRetry"; b.className="primary"; b.textContent="נסה לשמור שוב";
+    el.after(b); wireRemoteRetry();
+  }else if(st!=="error"&&b) b.remove();
 }
 /* as soon as a side filled and signed, it is saved on the server
    automatically (progress while partners remain, final signed PDF
@@ -6397,7 +6607,7 @@ async function saveRemoteProgress(){
   if(!remoteFormId) return;
   const sig=JSON.stringify(fields.map(f=>[f.id,f.value]))+
     "|"+confirmedSigners.join(",");
-  if(sig===remoteSavedSig&&remoteSaveState==="done") return;
+  if(sig===remoteSavedSig&&(remoteSaveState==="done"||remoteSaveState==="sending")) return;
   if(!API_BASE){ remoteSaveState="error"; updateRemoteBanner(); return; }
   remoteSavedSig=sig; remoteSaveState="sending"; updateRemoteBanner();
   const allDone=allSignersDone();
@@ -6776,9 +6986,10 @@ function renderDeskSide(){
       if(rec&&rec.link){
         lb.innerHTML='<div class="deskLinkBox">'+
           '<div class="lbTtl">'+(rec.mode==="many"
-            ? "קישור לרבים — כל פותח בעותק נפרד · "+manyDoneCount(rec)+" מילאו"
+            ? "קישור לרבים — כל פותח בעותק נפרד · מילאו "+manyDoneCount(rec)+
+              ((rec.children||[]).length?" מתוך "+rec.children.length+" שפתחו":"")
             : "הקישור למשתמש הבא")+'</div>'+
-          '<input id="deskLink" readonly value="'+esc(rec.link)+'" aria-label="הקישור" />'+
+          '<textarea id="deskLink" readonly rows="2" aria-label="הקישור">'+esc(rec.link)+'</textarea>'+
           '<div class="lbRow"><button type="button" id="deskShareLink" class="primary">שלח בוואטסאפ</button>'+
           '<button type="button" id="deskCopyLink">העתק קישור</button></div></div>';
         $("#deskCopyLink").addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
@@ -6814,7 +7025,7 @@ async function deskSendWhatsApp(rec){
   }
 }
 $("#deskWaBtn").addEventListener("click",finishForm);
-$("#deskFillBtn").addEventListener("click",()=>openFillSheet(currentSigner));
+$("#deskFillBtn").addEventListener("click",openFillMine);
 $("#deskControlBtn").addEventListener("click",openControlScreen);
 $("#deskNewBtn").addEventListener("click",()=>$("#pdfInput").click());
 
