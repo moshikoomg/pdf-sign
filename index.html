@@ -859,10 +859,11 @@
     #trackHomeBtn,#resumeBtn{max-width:620px}
     /* editor: side panel (right, RTL start) + document centre */
     body.hasDoc:not(.appHome) #deskSide{display:flex}
-    #deskSide{position:fixed;top:0;right:0;bottom:0;width:332px;z-index:44;
-      background:#fff;border-left:1px solid var(--line);
-      box-shadow:-10px 0 30px rgba(20,60,35,.08);
-      padding:18px 18px 24px;overflow-y:auto;flex-direction:column;gap:12px}
+    #deskSide{position:fixed;top:14px;right:14px;bottom:14px;width:356px;z-index:44;
+      background:#fff;border:1px solid var(--line);border-radius:24px;
+      box-shadow:0 14px 38px rgba(20,60,35,.16);
+      padding:20px;overflow-y:auto;overflow-x:hidden;flex-direction:column;gap:12px}
+    #deskSide>*{min-width:0;max-width:100%}
     .deskHead{display:flex;align-items:flex-start;gap:10px}
     .deskTitle{font-size:21px;font-weight:800;line-height:1.2}
     .deskFile{color:var(--muted);font-size:13.5px;margin-top:2px;word-break:break-word}
@@ -873,12 +874,12 @@
       box-shadow:0 10px 24px rgba(22,163,74,.32)}
     .deskNote{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
     #deskSide h2{font-size:16.5px;font-weight:800;margin:10px 0 2px}
-    .deskWhoRow{display:flex;align-items:center;gap:9px;background:var(--panel2);
+    .deskWhoRow{display:flex;align-items:center;flex-wrap:wrap;gap:9px;background:var(--panel2);
       border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
     .deskWhoRow .dot{width:12px;height:12px;border-radius:50%;flex:none}
-    .deskWhoRow .nm{flex:1;min-width:0;font-weight:800;font-size:15px;
-      overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .deskWhoRow .st{font-size:12.5px;font-weight:800;border-radius:999px;
+    .deskWhoRow .nm{flex:1 1 150px;min-width:0;font-weight:800;font-size:15px;
+      overflow:visible;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+    .deskWhoRow .st{flex:none;font-size:12.5px;font-weight:800;border-radius:999px;
       padding:3px 10px;background:#fff;color:var(--muted);white-space:nowrap}
     .deskWhoRow .st.done{background:#dcfce7;color:#14532d}
     .deskWhoRow .st.wait{background:#fef0c7;color:#93370d}
@@ -904,13 +905,13 @@
       border-top:1px solid var(--line);padding-top:12px}
     /* top bar: only document controls + signer chips; sending,
        tracking and download live in the side panel */
-    header{right:332px;left:0;padding:8px 14px}
+    header{right:384px;left:0;padding:8px 18px}
     header .verTag,#hintRow,#exportPackBtn,#toSignBtn,#saveSendBtn,
     #trackBtn,#downloadBtn,#fillMineBtn{display:none!important}
     .fileinfo{max-width:360px;font-size:14px}
     /* document centre: everything left of the side panel */
-    #workspace.on{right:332px;left:0;top:0;bottom:0}
-    #workspaceInner{padding:112px 24px 96px 122px}
+    #workspace.on{right:384px;left:0;top:0;bottom:0}
+    #workspaceInner{padding:112px 28px 96px 146px}
     /* field tools: labelled vertical rail on the far side */
     #dock{left:14px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);
       width:98px;border-radius:24px;padding:10px 8px;border:1px solid var(--line)}
@@ -919,13 +920,13 @@
     .tool .deskLbl{display:block;font-size:12.5px;font-weight:800;line-height:1.15}
     body.fillMode #dock{display:none}
     /* bottom sheets stay over the document, never under the panel */
-    #miniBar{right:356px;left:126px;bottom:18px}
-    #propsBar{right:332px;left:0}
-    #fillSheet{right:332px;left:0}
-    #quiz{right:356px;left:126px}
-    #smartBanner,#reviewBar{right:356px;left:126px}
-    #placePill{right:332px;left:0;bottom:26px}
-    #toast{right:332px;left:0}
+    #miniBar{right:408px;left:146px;bottom:18px}
+    #propsBar{right:384px;left:0}
+    #fillSheet{right:384px;left:0}
+    #quiz{right:408px;left:146px}
+    #smartBanner,#reviewBar{right:408px;left:146px}
+    #placePill{right:384px;left:0;bottom:26px}
+    #toast{right:384px;left:0}
     .field{cursor:grab}
     .field:hover{box-shadow:0 0 0 3px rgba(34,197,94,.35)}
     .sendInner,.signInner{max-width:880px}
@@ -1016,7 +1017,7 @@
     border-radius:0;direction:ltr}
   @media (min-width:1024px){
     /* beside the side panel, clear of the tools rail */
-    #zoomCtl{left:auto;right:344px}
+    #zoomCtl{left:auto;right:396px}
   }
   @media (max-height:480px){
     #zoomCtl button{min-height:42px;min-width:44px}
@@ -1304,6 +1305,36 @@
     .finalPage{max-width:980px}
     #tabBar{max-width:820px}
   }
+
+  /* ---- v30.12ד: floating desktop panel clear of the edge,
+     readable smart button, no cut colour / who-filled text ---- */
+  .tool.pointSmart{background:linear-gradient(160deg,#166534,#14532d);
+    border:2px solid #0b3d20;color:#fff;
+    box-shadow:0 8px 20px rgba(11,61,32,.38)}
+  .tool.pointSmart .toolGlyph{color:#fff;font-size:32px;
+    text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .tool.pointSmart .toolLbl{color:#fff;font-weight:800;font-size:14.5px;
+    text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .tool.pointSmart.active{background:#0b3d20;border-color:#052e16;color:#fff}
+  .tool.pointSmart.active .toolGlyph,.tool.pointSmart.active .toolLbl{color:#fff}
+  .tool.pointSmart:disabled{opacity:1}
+  .tool.smart:not(.pointSmart){background:#dcfce7;color:#0b3d20;
+    border:2px solid #16a34a}
+  .tool.smart:not(.pointSmart) .toolLbl{color:#0b3d20;font-weight:800}
+  .tool.smart.busy{opacity:1}
+  /* «צבע:» + chips: label keeps its full width, chip text wraps
+     instead of being cut at the panel / screen edge */
+  .signerChips{flex:1 1 220px;min-width:0}
+  .signerChip{max-width:100%;white-space:normal;line-height:1.3;text-align:center}
+  .deskWhoTitle{overflow-wrap:anywhere;line-height:1.4}
+  .deskFile,.deskNote,.deskHelp{overflow-wrap:anywhere}
+  .deskLinkBox textarea,.deskLinkBox button{max-width:100%}
+  .childWho{overflow-wrap:anywhere}
+  .deskSentBtn .ttl{overflow-wrap:anywhere}
+  @media (min-width:1024px){
+    header .bar{min-width:0}
+    #signerForLabel{padding-inline-start:2px}
+  }
 </style>
 </head>
 <body>
@@ -1313,7 +1344,7 @@
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ג · טוסט לא מכסה, זום מקבל בטוח, סטטוס אחד נכון</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ד · פאנל צף, סימון חכם קריא, הסכמה לא נחתכת</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1530,7 +1561,7 @@
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ג · טוסט לא מכסה, זום מקבל בטוח, סטטוס אחד נכון</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ד · פאנל צף, סימון חכם קריא, הסכמה לא נחתכת</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1592,7 +1623,7 @@
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 30.12.2026ג · צד אחד כחול כברירת מחדל</p>
+  <p class="privacy">גרסה 30.12.2026ד · צד אחד כחול כברירת מחדל</p>
  </div>
 </section>
 
@@ -2510,7 +2541,7 @@ async function buildPages(){
 function pageScale(p){
   if(isDesktop()){
     const ws=$("#workspace");
-    const wsW=(ws&&ws.clientWidth)||(window.innerWidth-332);
+    const wsW=(ws&&ws.clientWidth)||(window.innerWidth-384);
     /* large page in the centre: side panel + tools rail excluded,
        and the page uses the real desktop width (was capped narrow) */
     const avail=Math.min(Math.max(420,wsW-170), 1360);
@@ -3572,7 +3603,7 @@ function visibleBand(){
     const ws=$("#workspace");
     if(ws&&ws.classList.contains("on")){
       const wr=ws.getBoundingClientRect();
-      left=wr.left+112;            /* tools rail */
+      left=wr.left+142;            /* tools rail (14 + 118) + margin */
       right=wr.right-14;           /* side panel edge */
     }
   }
@@ -4513,7 +4544,7 @@ function fieldFitZoom(f){
 function pageScaleAtZoom1(p){
   if(isDesktop()){
     const ws=$("#workspace");
-    const wsW=(ws&&ws.clientWidth)||(window.innerWidth-332);
+    const wsW=(ws&&ws.clientWidth)||(window.innerWidth-384);
     return Math.min(Math.max(420,wsW-170),1360)/p.wPt;
   }
   return Math.min(document.documentElement.clientWidth,980)/p.wPt;
@@ -5594,8 +5625,60 @@ function startCards(filter){
    the blue corner handle to resize; the panel below the form holds
    only the input, the kind row, − size + and Next (⋯ for the rest).
    Dragging the document background pans the view. */
-let stageView=null;   /* {page,rx,ry,scale} — crop origin in pt */
+let stageView=null;   /* {page,fieldId,rx,ry,scale} — crop origin in pt */
 let stageZoom=1;      /* signer's own pinch zoom over the auto crop */
+let stageCtx=null;    /* printed context bounds around the field */
+/* The printed words that belong to this field — above all the
+   consent line beside a checkbox. The auto crop must contain the
+   WHOLE line, not just the little box: centring the box alone
+   pushed the consent text off the stage edge on every auto-focus
+   move to the next field. Same-line words chain together (word
+   gaps are small) so a long consent sentence is included whole;
+   a label just above/below the field is included too. */
+function stageContextBounds(f,p){
+  let x1=f.x,x2=f.x+f.w,y1=f.y,y2=f.y+f.h;
+  const cy=f.y+f.h/2, items=(p&&p.textItems)||[];
+  for(let pass=0;pass<8;pass++){
+    let grew=false;
+    for(const it of items){
+      const t=(it.str||"").trim();
+      if(t.length<2||/^[_.\-·\s]+$/.test(t)) continue;
+      const ix1=it.x,ix2=it.x+Math.max(0,it.w||0);
+      const iy1=it.y,iy2=it.y+Math.max(0,it.h||0);
+      if(ix1>=x1&&ix2<=x2&&iy1>=y1&&iy2<=y2) continue;
+      const gapX=Math.max(ix1-x2,x1-ix2,0);
+      const gapY=Math.max(iy1-y2,y1-iy2,0);
+      const sameLine=Math.abs((iy1+iy2)/2-cy)<=Math.max(14,f.h*0.55);
+      const chain=f.type==="check"&&sameLine&&gapX<=30;
+      const beside=sameLine&&Math.max(ix1-(f.x+f.w),f.x-ix2,0)<=170;
+      const wrapped=f.type==="check"&&gapY<=26&&ix2>x1-8&&ix1<x2+8;
+      const labelNear=gapY<=42&&ix2>f.x-24&&ix1<f.x+f.w+24;
+      if(chain||beside||wrapped||labelNear){
+        x1=Math.min(x1,ix1); x2=Math.max(x2,ix2);
+        y1=Math.min(y1,iy1); y2=Math.max(y2,iy2); grew=true;
+      }
+    }
+    if(!grew) break;
+  }
+  if(p){ x1=Math.max(0,Math.min(x1,f.x)); x2=Math.min(p.wPt,Math.max(x2,f.x+f.w));
+         y1=Math.max(0,Math.min(y1,f.y)); y2=Math.min(p.hPt,Math.max(y2,f.y+f.h)); }
+  return {x1:x1,x2:x2,y1:y1,y2:y2};
+}
+function getStageCtx(f){
+  const pg=pages[f.page-1]; if(!pg) return null;
+  const sig=[f.id,f.page,f.x,f.y,f.w,f.h].join("|");
+  if(!stageCtx||stageCtx.sig!==sig)
+    stageCtx=Object.assign({sig:sig,id:f.id,page:f.page},
+      stageContextBounds(f,pg));
+  return stageCtx;
+}
+/* crop origin that never wastes more than a small margin of grey
+   beyond the page edge — that wasted grey is exactly what used to
+   push the consent line off the opposite edge */
+function clampCropOrigin(origin,vis,pageSize){
+  if(vis>=pageSize+56) return (pageSize-vis)/2;
+  return clamp(origin,-28,pageSize+28-vis);
+}
 function stageValueHtml(f,scale){
   ensureStyle(f);
   const sigUrl=f.type==="signature"&&f.value?safeDataUrl(f.value.dataUrl):null;
@@ -5625,14 +5708,17 @@ async function buildStage(f){
   const img=await pageImage(f.page);
   if(!document.body.contains(stage)) return;   /* card changed meanwhile */
   inner.innerHTML='<img class="pageImg" src="'+img.url+'" alt="" draggable="false" />';
-  stageView={page:f.page,rx:0,ry:0,scale:1};
+  stageView={page:f.page,fieldId:f.id,rx:0,ry:0,scale:1};
   stageZoom=1;   /* each field starts at its auto crop */
   layoutStage(f,true);
   wireStage(f);
 }
 function layoutStage(f,center){
   const stage=$("#docStage"), inner=$("#docStageInner");
-  if(!stage||!inner||!stageView) return;
+  /* never paint a crop for a field whose stage image has not
+     arrived yet — that stale intermediate frame is what cut the
+     consent text at the edge during auto-focus transitions */
+  if(!stage||!inner||!stageView||stageView.fieldId!==f.id) return;
   const p=pages[f.page-1];
   const sw=stage.clientWidth||320, sh=stage.clientHeight||320;
   let scale;
@@ -5647,19 +5733,31 @@ function layoutStage(f,center){
        (a wide frame still fits whole, with a margin around it).
        The fit caps below apply AFTER the user's pinch zoom too, so
        zooming can never cut the field's edges. */
-    const rw=Math.min(p.wPt,Math.max(clamp(f.w*1.7,p.wPt*0.38,p.wPt*0.72),f.w*1.65));
+    const ctx=getStageCtx(f);
+    const ctxW=ctx?ctx.x2-ctx.x1:f.w, ctxH=ctx?ctx.y2-ctx.y1:f.h;
+    let rw=Math.min(p.wPt,Math.max(clamp(f.w*1.7,p.wPt*0.38,p.wPt*0.72),f.w*1.65));
+    /* a checkbox crop is at least most of the line wide, and any
+       crop is wide enough for its printed context + margin */
+    if(f.type==="check") rw=Math.max(rw,Math.min(p.wPt,p.wPt*0.72));
+    rw=Math.max(rw,Math.min(p.wPt+56,ctxW+56));
     scale=Math.min(sw/rw,(sh*0.9)/Math.max(1,f.h))*stageZoom;
     scale=Math.min(scale,
       Math.max(40,sw-112)/Math.max(1,f.w),
       Math.max(40,sh-128)/Math.max(1,f.h));
+    /* at the auto zoom the whole consent/label line fits inside
+       the stage with margin; a deliberate pinch past 1 may crop */
+    if(stageZoom<=1.01){
+      if(ctxW>f.w) scale=Math.min(scale,Math.max(40,sw-36)/ctxW);
+      if(ctxH>f.h) scale=Math.min(scale,Math.max(40,sh-44)/ctxH);
+    }
     scale=Math.max(scale,0.05);
     if(center||stageView.page!==f.page){
-      /* exact centre, even for a corner field: rx/ry may go past the
-         page edge — the grey stage shows where the page ends. The
-         old clamp to page bounds pushed corner fields off-centre
-         and let a drag carry the field out of the crop entirely. */
-      stageView.rx=f.x+f.w/2-(sw/scale)/2;
-      stageView.ry=f.y+f.h/2-(sh/scale)/2;
+      /* centre on the field + its printed context, shifted back
+         inside the page edge so no consent word sits off-stage */
+      const cx=ctx?(ctx.x1+ctx.x2)/2:f.x+f.w/2;
+      const cy2=ctx?(ctx.y1+ctx.y2)/2:f.y+f.h/2;
+      stageView.rx=clampCropOrigin(cx-(sw/scale)/2,sw/scale,p.wPt);
+      stageView.ry=clampCropOrigin(cy2-(sh/scale)/2,sh/scale,p.hPt);
     }
   }
   stageView.page=f.page; stageView.scale=scale;
@@ -5681,40 +5779,60 @@ function layoutStage(f,center){
    slide under an edge — at every step: layout, drag, pinch, pan. */
 function clampStageView(f){
   const stage=$("#docStage"), inner=$("#docStageInner");
-  if(!stage||!inner||!stageView||!f) return;
+  if(!stage||!inner||!stageView||!f||stageView.fieldId!==f.id) return;
   const sw=stage.clientWidth||320, sh=stage.clientHeight||320;
   const s=stageView.scale;
-  const mx=Math.min(44,Math.max(18,sw*0.07));
-  const my=Math.min(52,Math.max(22,sh*0.09));
-  const fw=f.w*s, fh=f.h*s;
-  if(fw>=sw-2*mx) stageView.rx=f.x+f.w/2-(sw/s)/2;
+  /* while dragging, the old field-only margins rule (the page must
+     not pan under the finger); otherwise the whole printed
+     context — consent line included — stays inside with margin */
+  const ctx=fieldDragActive?null:getStageCtx(f);
+  const useCtxX=!!ctx&&(ctx.x2-ctx.x1)*s<=sw-36;
+  const useCtxY=!!ctx&&(ctx.y2-ctx.y1)*s<=sh-44;
+  const bx1=useCtxX?ctx.x1:f.x, bx2=useCtxX?ctx.x2:f.x+f.w;
+  const by1=useCtxY?ctx.y1:f.y, by2=useCtxY?ctx.y2:f.y+f.h;
+  const mx=useCtxX?18:Math.min(44,Math.max(18,sw*0.07));
+  const my=useCtxY?22:Math.min(52,Math.max(22,sh*0.09));
+  const bw=(bx2-bx1)*s, bh=(by2-by1)*s;
+  if(bw>=sw-2*mx) stageView.rx=(bx1+bx2)/2-(sw/s)/2;
   else{
-    const left=(f.x-stageView.rx)*s;
-    if(left<mx) stageView.rx=f.x-mx/s;
-    else if(left+fw>sw-mx) stageView.rx=f.x+f.w-(sw-mx)/s;
+    const left=(bx1-stageView.rx)*s;
+    if(left<mx) stageView.rx=bx1-mx/s;
+    else if(left+bw>sw-mx) stageView.rx=bx2-(sw-mx)/s;
   }
-  if(fh>=sh-2*my) stageView.ry=f.y+f.h/2-(sh/s)/2;
+  if(bh>=sh-2*my) stageView.ry=(by1+by2)/2-(sh/s)/2;
   else{
-    const top=(f.y-stageView.ry)*s;
-    if(top<my) stageView.ry=f.y-my/s;
-    else if(top+fh>sh-my) stageView.ry=f.y+f.h-(sh-my)/s;
+    const top=(by1-stageView.ry)*s;
+    if(top<my) stageView.ry=by1-my/s;
+    else if(top+bh>sh-my) stageView.ry=by2-(sh-my)/s;
   }
   inner.style.transform="translate("+(-stageView.rx*s)+"px,"+(-stageView.ry*s)+"px)";
 }
 /* pan the crop so the current field sits at the exact centre of
    the stage — the stage twin of centerFieldNow */
-function centerStageOn(f){
-  if(pageFixed()){ clampStageView(f); return; }   /* computer: crop stays, unless the field nears an edge */
+function centerStageOn(f,fieldExact){
+  if(pageFixed()){ clampStageView(f); return; }   /* computer: crop stays, unless the field/context nears an edge */
   const stage=$("#docStage"), inner=$("#docStageInner");
-  if(!stage||!inner||!stageView||showFullPage) return;
-  const s=stageView.scale;
-  stageView.rx=f.x+f.w/2-(stage.clientWidth/s)/2;
-  stageView.ry=f.y+f.h/2-(stage.clientHeight/s)/2;
-  inner.style.transform="translate("+(-stageView.rx*s)+"px,"+(-stageView.ry*s)+"px)";
+  if(!stage||!inner||!stageView||stageView.fieldId!==f.id||showFullPage) return;
+  const s=stageView.scale, p=pages[f.page-1];
+  if(fieldExact||!p){
+    /* dragging: follow-cam on the datum itself, under the finger */
+    stageView.rx=f.x+f.w/2-(stage.clientWidth/s)/2;
+    stageView.ry=f.y+f.h/2-(stage.clientHeight/s)/2;
+    inner.style.transform="translate("+(-stageView.rx*s)+"px,"+(-stageView.ry*s)+"px)";
+    return;
+  }
+  /* auto-focus / next-field moves centre the field WITH its
+     printed context, inside the page edge — consent never cut */
+  const ctx=getStageCtx(f);
+  const cx=ctx?(ctx.x1+ctx.x2)/2:f.x+f.w/2;
+  const cy2=ctx?(ctx.y1+ctx.y2)/2:f.y+f.h/2;
+  stageView.rx=clampCropOrigin(cx-(stage.clientWidth/s)/2,stage.clientWidth/s,p.wPt);
+  stageView.ry=clampCropOrigin(cy2-(stage.clientHeight/s)/2,stage.clientHeight/s,p.hPt);
+  clampStageView(f);
 }
 /* repaint only the current datum (value / position / size changed) */
 function updateStageCur(f){
-  if(!stageView) return;
+  if(!stageView||stageView.fieldId!==f.id) return;   /* buildStage paints it on arrival */
   /* the datum grew (size + / longer value / keyboard shrank the
      stage): re-crop so the whole field stays inside with margin,
      instead of centring a field wider than the crop and cutting
@@ -5748,7 +5866,8 @@ function wireStageField(f){
     const startX=ev.clientX, startY=ev.clientY;
     const orig={x:f.x,y:f.y,w:f.w,h:f.h};
     let moved=false, panX=0, panY=0, lastE=null;
-    centerStageOn(f);
+    fieldDragActive=true;
+    centerStageOn(f,true);
     function move(e){
       lastE=e;
       const dx=(e.clientX-startX+panX)/s, dy=(e.clientY-startY+panY)/s;
@@ -5777,7 +5896,7 @@ function wireStageField(f){
       }
       /* follow-cam: the crop pans with the field — it stays at the
          centre of the stage and never slides out of view */
-      centerStageOn(f);
+      centerStageOn(f,true);
     }
     const stopPan=startEdgePan(()=>lastE,()=>{
       const r=$("#docStage").getBoundingClientRect();
@@ -5785,6 +5904,7 @@ function wireStageField(f){
     },(px,py,e)=>{ if(!moved) return; panX+=px; panY+=py; move(e); });
     function up(){
       stopPan();
+      fieldDragActive=false;
       window.removeEventListener("pointermove",move);
       window.removeEventListener("pointerup",up);
       window.removeEventListener("pointercancel",up);
@@ -5844,7 +5964,7 @@ let stagePinch=null, stagePinchCancelling=false;
 const stagePointers=new Map();
 function applyStageZoom(newZoom,mid){
   const stage=$("#docStage"), f=signQueue[signIndex];
-  if(!stage||!f||!stageView) return;
+  if(!stage||!f||!stageView||stageView.fieldId!==f.id) return;
   const r=stage.getBoundingClientRect(), s0=stageView.scale;
   /* document point currently under the fingers stays under them */
   const ax=stageView.rx+(mid.x-r.left)/s0, ay=stageView.ry+(mid.y-r.top)/s0;
@@ -6032,6 +6152,9 @@ async function renderCard(){
        jump to the next field — Next is the only way forward */
     inp.addEventListener("change",()=>commitHistory());
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter") $("#cardNext").click(); });
+    inp.addEventListener("focus",()=>{
+      requestAnimationFrame(()=>layoutStage(f,true));
+    });
     if(f.type==="text"&&f.format!=="date"||isDateField(f)&&!f.value)
       setTimeout(()=>inp.focus({preventScroll:true}),80);
   }
