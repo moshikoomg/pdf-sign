@@ -1427,7 +1427,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ה · מקבל רואה רק טופס · טבלת מי מילא ליוצר</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ו · מקבל רואה רק את הצד שלו · טבלת מי מילא ליוצר</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1644,7 +1644,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ה · מקבל רואה רק טופס · טבלת מי מילא ליוצר</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ו · מקבל רואה רק את הצד שלו · טבלת מי מילא ליוצר</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1706,7 +1706,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 30.12.2026ה · מקבל רואה רק טופס, ליוצר טבלה פשוטה</p>
+  <p class="privacy">גרסה 30.12.2026ו · מקבל רואה רק את הצד שלו, ליוצר טבלה פשוטה</p>
  </div>
 </section>
 
@@ -1938,6 +1938,7 @@ let finalPreview=false;                            /* values only, as the finish
    The creator is a different person; they may also fill, but the
    table/control belong to them alone. */
 let recipientOnly=document.documentElement.classList.contains("recipientLink");
+let remoteStatus="";   /* server status of the opened link: sent|opened|completed */
 function setRecipientOnly(on){
   recipientOnly=!!on;
   document.body.classList.toggle("recipientOnly",recipientOnly);
@@ -2036,7 +2037,8 @@ function applyDateInput(f,inp){
 function dateBlockToast(f,inp){
   const digits=String(inp?inp.value:"").replace(/\D/g,"");
   toast(digits.length===0
-    ?"מלאו תאריך מלא (יום/חודש/שנה), או דלגו ב־⋯"
+    ?(recipientOnly?"מלאו תאריך מלא (יום/חודש/שנה)."
+      :"מלאו תאריך מלא (יום/חודש/שנה), או דלגו ב־⋯")
     :digits.length<8
       ?"התאריך עדיין לא מלא — ממשיכים רק עם תאריך מלא."
       :"התאריך לא תקין — בדקו יום, חודש ושנה סבירה.");
@@ -2563,7 +2565,8 @@ async function loadPdf(bytes, name, opts){
   fileName = cleanFormTitle(name||"מסמך");
   fields = sanitizeFields(opts.fields || []);
   confirmedSigners = Array.isArray(opts.confirmed)
-    ? opts.confirmed.filter(n=>typeof n==="string").map(n=>n.slice(0,60)) : [];
+    ? opts.confirmed.filter(n=>typeof n==="string").map(n=>n.slice(0,60))
+        .filter(n=>signerFilledActual(n)) : [];
   docMeta = (opts.meta && typeof opts.meta==="object") ? opts.meta : null;
   chainOrder = docMeta && Array.isArray(docMeta.order)
     ? docMeta.order.filter(n=>typeof n==="string").map(n=>n.slice(0,60)) : [];
@@ -2599,7 +2602,7 @@ async function loadPdf(bytes, name, opts){
   const dlb=$("#deskLinkBox"); if(dlb) dlb.innerHTML="";
   closeFinishPop();
   pendingFallback=null;
-  if(!opts.remote){ remoteFormId=null; remoteMode=""; remoteCompleteState=""; }
+  if(!opts.remote){ remoteFormId=null; remoteMode=""; remoteCompleteState=""; remoteStatus=""; }
   if(opts.goSign) $("#sendMode").classList.remove("on");
   history=[]; hIndex=-1; commitHistory();
   await buildPages();
@@ -4970,13 +4973,20 @@ function initFillPad(f){
    shown before every send / finish. Confirm runs the action;
    back-to-editing returns with every value untouched. ---- */
 let finalApprovalCb=null;
-async function showFinalApproval(confirmLabel,cb){
+async function showFinalApproval(confirmLabel,cb,opts){
+  opts=opts||{};
+  closeFinishPop();   /* a popup never sits over the final view */
   finalApprovalCb=cb;
-  $("#finalBackEdit").textContent=recipientOnly?"✎ חזרה למילוי":"✎ חזרה לעריכה";
+  $("#finalBackEdit").textContent=opts.backLabel||
+    (recipientOnly?"✎ חזרה למילוי":"✎ חזרה לעריכה");
   $("#finalConfirm").textContent=confirmLabel;
+  const subEl=document.querySelector("#finalApproval .sub");
+  if(subEl) subEl.textContent=opts.sub||
+    "בלי מסגרות ובלי תגיות — בדיוק כמו ב־PDF הסופי. אם משהו לא במקום, חוזרים לעריכה ומתקנים.";
   const wrap=$("#finalPages"); wrap.innerHTML="";
   const scr=$("#finalApproval"); scr.classList.add("on"); scr.scrollTop=0;
-  const nums=[...new Set(fields.map(f=>f.page))].sort((a,b)=>a-b);
+  const nums=pages.length?pages.map(p=>p.num)
+    :[...new Set(fields.map(f=>f.page))].sort((a,b)=>a-b);
   for(const num of (nums.length?nums:[1])){
     const pg=pages[num-1]; if(!pg) continue;
     const img=await pageImage(num);
@@ -4990,13 +5000,14 @@ async function showFinalApproval(confirmLabel,cb){
       const pos='left:'+(f.x/pg.wPt*100)+'%;top:'+(f.y/pg.hPt*100)+'%;'+
         'width:'+(f.w/pg.wPt*100)+'%;height:'+(f.h/pg.hPt*100)+'%';
       const sigUrl=f.type==="signature"?safeDataUrl(f.value.dataUrl):null;
-      if(sigUrl) html+='<div class="finalVal" style="'+pos+'"><img class="sig" src="'+sigUrl+'" alt="" /></div>';
+      const tag=' data-final-label="'+esc(f.label)+'" data-final-signer="'+esc(f.signer)+'"';
+      if(sigUrl) html+='<div class="finalVal"'+tag+' data-final-value="חתימה" style="'+pos+'"><img class="sig" src="'+sigUrl+'" alt="חתימה" /></div>';
       else if(f.type==="check"&&f.value.checked)
-        html+='<div class="finalVal" style="'+pos+'"><span class="inner" style="text-align:center;color:'+
+        html+='<div class="finalVal"'+tag+' data-final-value="✓" style="'+pos+'"><span class="inner" style="text-align:center;color:'+
           f.color+';font-weight:800;font-size:'+(f.h*0.8/pg.wPt*100)+'cqw">✓</span></div>';
       else if(f.type==="text"||f.type==="date"){
         const txt=fieldValueText(f);
-        html+='<div class="finalVal" style="'+pos+'"><span class="inner" dir="'+
+        html+='<div class="finalVal"'+tag+' data-final-value="'+esc(txt)+'" style="'+pos+'"><span class="inner" dir="'+
           (f.format==="number"?"ltr":"auto")+'" style="text-align:'+f.align+';color:'+f.color+
           ';font-family:'+FONT_STACK[f.font]+';font-weight:'+(f.bold?800:600)+
           ';font-size:'+(fitFontSize(f,txt)/pg.wPt*100)+'cqw">'+esc(txt)+'</span></div>';
@@ -5060,9 +5071,28 @@ function closeFinishPop(){
 $("#finishPop").addEventListener("click",e=>{
   if(e.target.id==="finishPop") closeFinishPop();
 });
+/* «טופס חדש» on a final screen: straight home, where the big
+   «טופס חדש» button picks the next PDF. Creator only — a recipient
+   never leaves their form. */
+function goNewFormHome(){
+  if(recipientOnly) return;
+  closeFinishPop(); hideFinalApproval();
+  $("#signMode").classList.remove("on");
+  $("#sendMode").classList.remove("on");
+  if(ctlPollTimer){ clearInterval(ctlPollTimer); ctlPollTimer=null; }
+  stopTrackPoll();
+  document.body.classList.remove("fillMode","finalPreview");
+  finalPreview=false; fillOpen=false;
+  const fs=$("#fillSheet"); if(fs) fs.classList.remove("on");
+  $("#empty").style.display="block";
+  document.body.classList.add("appHome");
+  window.scrollTo(0,0);
+  const pick=$("#pickPdfBtn");
+  if(pick) setTimeout(()=>pick.focus({preventScroll:true}),60);
+}
 function unfilledSigners(){
-  return orderedSigners().filter(n=>{ const st=signerStatus(n);
-    return st.total>0&&st.done<st.total; });
+  return requiredSigners().filter(n=>!signerFilledActual(n)&&
+    !signerStatus(n).serverDone);
 }
 function finishForm(){
   if(recipientOnly&&remoteFormId) return;
@@ -5071,18 +5101,23 @@ function finishForm(){
   const used=usedSigners();
   const unfilled=unfilledSigners();
   if(!unfilled.length){
-    /* every colour that was chosen is filled: download, or (one
+    /* every REQUIRED side is filled (an optional creator side may
+       stay empty and is never marked filled): download, or (one
        blue side) also a link for many */
-    used.forEach(n=>{ if(!confirmedSigners.includes(n)) confirmedSigners.push(n); });
+    normalizeFilledConfirmed();
     refreshSignerUI(); updateHint();
     if(remoteFormId&&remoteCompleteState!=="done") completeRemoteForm();
     if(used.length>1){ openSignStart(); return; }
     showFinishPop('<h2>הושלם ✓</h2><div class="sub">צד אחד · '+esc(displaySigner(used[0]))+' · הכול מולא.</div>'+
       '<button id="popDownload" class="primary choiceBtn"><span class="choiceTtl">הורד PDF חתום</span></button>'+
+      '<button id="popFinalView" class="choiceBtn"><span class="choiceTtl">👁 תצוגה סופית</span></button>'+
       '<button id="popMany" class="choiceBtn"><span class="choiceTtl">קישור לרבים</span>'+
-      '<small>אותו קישור להרבה אנשים — כל פותח ממלא בעותק נפרד משלו.</small></button>');
+      '<small>אותו קישור להרבה אנשים — כל פותח ממלא בעותק נפרד משלו.</small></button>'+
+      '<button id="popNewForm" class="choiceBtn"><span class="choiceTtl">＋ טופס חדש</span></button>');
     $("#popDownload").addEventListener("click",()=>{ closeFinishPop(); downloadSignedPdf(); });
+    $("#popFinalView").addEventListener("click",()=>{ closeFinishPop(); openOwnerFinalView(currentOwnerRec()); });
     $("#popMany").addEventListener("click",()=>createPassLink("many"));
+    $("#popNewForm").addEventListener("click",goNewFormHome);
     return;
   }
   if(used.length===1){
@@ -5100,7 +5135,7 @@ function finishForm(){
     $("#popMany").addEventListener("click",()=>createPassLink("many"));
     return;
   }
-  const filledSide=used.find(n=>signerStatus(n).filled)||"";
+  const filledSide=used.find(n=>signerFilledActual(n))||"";
   if(filledSide){
     /* my colour is filled and another colour is waiting: straight
        to the link popup for the next user */
@@ -5108,24 +5143,25 @@ function finishForm(){
     return;
   }
   /* several colours, none filled yet: the creator is NOT forced to
-     fill first — fill my part now, or send straight */
-  const mine=used[0];
+     fill first — fill my part now, or send straight. Sending
+     straight skips MY colour: the recipient sees only theirs. */
+  const mine=used[0], nextUser=used[1];
   showFinishPop('<h2>סיום</h2><div class="sub">'+
     esc(used.map(displaySigner).join(" · "))+
     '. לא חייבים למלא קודם — שתי אפשרויות:</div>'+
     '<button id="popFillMine" class="primary choiceBtn"><span class="choiceTtl">✍️ מלא את החלק שלי עכשיו</span>'+
     '<small>ה'+esc(colorName(mine))+' שלי. בסוף קופץ קישור למשתמש הבא.</small></button>'+
     '<button id="popSendStraight" class="choiceBtn"><span class="choiceTtl">שלח ישר למשתמש הבא</span>'+
-    '<small>הכנה בלבד, בלי למלא. מקבל הקישור מתחיל ב'+esc(colorName(mine))+' ומעביר הלאה.</small></button>');
+    '<small>בלי למלא את ה'+esc(colorName(mine))+' שלי. מקבל הקישור רואה רק את הטופס וממלא רק את ה'+
+    esc(colorName(nextUser))+' שלו.</small></button>');
   $("#popFillMine").addEventListener("click",()=>{
     closeFinishPop(); closeSign(); openFillSheet(mine); });
   $("#popSendStraight").addEventListener("click",()=>createPassLink("chain"));
 }
 function createPassLink(mode){
-  if(recipientOnly&&remoteFormId) return;
   if(linkBusy) return;
   if(!fields.length){ toast("מקמו שדות קודם"); return; }
-  const used=usedSigners();
+  const used=orderedSigners();
   if(mode==="many"&&used.length>1){
     toast("קישור לרבים הוא לצד אחד כחול. יש עוד צבע — מעבירים למשתמש הבא.");
     return;
@@ -5134,29 +5170,49 @@ function createPassLink(mode){
     toast("אין משתמש נוסף — כל השדות כחולים.");
     return;
   }
-  const unfilled=unfilledSigners();
-  if(mode==="chain"&&!unfilled.length){ finishForm(); return; }
-  const filledSide=mode==="many"?"":(used.find(n=>signerStatus(n).filled)||"");
-  const next=unfilled[0]||used[0];
-  if(filledSide&&!confirmedSigners.includes(filledSide))
-    confirmedSigners.push(filledSide);
+  normalizeFilledConfirmed();
+  const creator=used[0];
+  const filledSides=used.filter(n=>signerFilledActual(n));
+  const filledSide=mode==="many"?"":(filledSides[filledSides.length-1]||"");
+  let next, required, optional;
+  if(mode==="many"){
+    next=used[0]; required=used.slice(); optional=[];
+  }else{
+    const remaining=used.filter(n=>!signerFilledActual(n));
+    if(!remaining.length){ finishForm(); return; }
+    /* THE creator rule: my colour (blue) is mine to fill or skip.
+       If it is still empty while another user waits, it becomes
+       optional and the link opens ONLY on the next user's colour
+       (red) — never on my empty blue fields. An optional side
+       already declared in the pack stays optional when passing on. */
+    optional=remaining.filter(n=>
+      (n===creator&&remaining.length>1)||optionalSigners().includes(n));
+    required=remaining.filter(n=>!optional.includes(n));
+    if(!required.length){ required=remaining.slice(); optional=[]; }
+    next=required[0];
+  }
   commitHistory(); refreshSignerUI(); renderFields(); updateHint();
-  if(remoteFormId&&mode==="chain") saveRemoteProgress();
   const meta=Object.assign({},docMeta||{},{mode:mode,order:used,
-    fromSigner:filledSide,nextSigner:next,filledBy:confirmedSigners.slice()});
+    creatorSigner:creator,optionalSigners:optional,
+    requiredSigners:required,fromSigner:filledSide,nextSigner:next,
+    filledBy:confirmedSigners.slice()});
+  docMeta=meta; chainOrder=used.slice();
   /* a link for many is a blank template: every opener fills their
      own copy from scratch */
   const pack=mode==="many"
     ? packObject({meta:meta,confirmed:[],
         fields:fields.map(f=>Object.assign({},f,{value:null}))})
     : packObject({meta:meta});
-  openLinkScreen({loading:true,mode:mode});
+  openLinkScreen({loading:true,mode:mode,next:next});
   sendViaServer(pack,filledSide,next,mode);
 }
 function saveAndSendOther(){
-  /* after filling my colour: straight to the next user's link popup */
-  if(usedSigners().length>1&&unfilledSigners().length) createPassLink("chain");
-  else finishForm();
+  /* after filling my colour: straight to the next user's link popup.
+     A recipient who finished their side may also pass it on — that
+     popup is part of filling, never the creator's control screen. */
+  const others=requiredSigners().filter(n=>!signerFilledActual(n));
+  if(usedSigners().length>1&&others.length) createPassLink("chain");
+  else if(!recipientOnly) finishForm();
 }
 /* one tap from the link screen straight into WhatsApp (no generic
    share sheet in between): wa.me opens WhatsApp with the message
@@ -5196,16 +5252,22 @@ function openLinkScreen(state){
   else if(rec)
     body='<h2>'+(mode==="many"?"קישור לרבים מוכן ✓":"הקישור למשתמש הבא מוכן ✓")+'</h2>'+
       '<div class="sub">'+(mode==="many"
-        ? "כל מי שפותח מקבל עותק נפרד משלו. בשליטה רואים מי מילא."
-        : "המשתמש הבא ממלא את החלק שלו — הכול נשמר אוטומטית בשרת.")+'</div>'+
+        ? "כל מי שפותח רואה רק את הטופס וממלא בעותק נפרד משלו. אצלך בטבלה רואים מי מילא ומי לא."
+        : "מקבל הקישור רואה רק את הטופס וממלא רק את ה"+
+          esc(colorName(rec.next||state.next||"חותם 2"))+
+          " שלו. אצלך בטבלה רואים מי מילא ומי לא.")+'</div>'+
       '<textarea id="linkInput" class="linkInput" readonly rows="2" aria-label="הקישור">'+esc(rec.link)+'</textarea>'+
       '<button id="linkShare" class="primary choiceBtn"><span class="choiceTtl">העבר ישר לוואטסאפ</span></button>'+
-      '<button id="linkCopy" class="choiceBtn"><span class="choiceTtl">העתק קישור</span></button>';
+      '<button id="linkCopy" class="choiceBtn"><span class="choiceTtl">העתק קישור</span></button>'+
+      (recipientOnly?""
+        : '<button id="linkTable" class="choiceBtn"><span class="choiceTtl">לטבלת מי מילא</span></button>');
   showFinishPop(body);
   const cp=$("#linkCopy");
   if(cp) cp.addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
   const sh=$("#linkShare");
   if(sh) sh.addEventListener("click",()=>shareLink(rec));
+  const lt=$("#linkTable");
+  if(lt) lt.addEventListener("click",()=>{ closeFinishPop(); openControlScreen(); });
   const rt=$("#linkRetry");
   if(rt) rt.addEventListener("click",()=>{
     const p=pendingFallback;
@@ -5251,18 +5313,59 @@ function currentOwnerRec(){
       ? trackedForms.find(r=>r.id===deskLinkId)||null : null;
   }catch(e){ return null; }
 }
+/* ---- who must fill, and who may fill ----
+   The creator is the first colour (blue by default). The creator
+   MAY fill their side, but is never forced to: sending straight to
+   the next user makes the creator side optional and the recipient
+   fills ONLY their own colour (red). requiredSigners /
+   optionalSigners travel in the pack meta and in the owner's
+   tracking record, so recipient, table and summary all agree. */
+function metaSignerList(key){
+  const list=docMeta&&Array.isArray(docMeta[key])?docMeta[key]:[];
+  return list.filter(n=>typeof n==="string").map(n=>n.slice(0,60));
+}
+function optionalSigners(){
+  const used=orderedSigners();
+  const listed=metaSignerList("optionalSigners").filter(n=>used.includes(n));
+  if(listed.length) return listed;
+  /* legacy chain link sent straight past an empty creator side
+     (nextSigner still pointing at blue, nobody filled yet): blue
+     is optional, the recipient fills only their own colour */
+  if(docMeta&&docMeta.mode==="chain"&&used.length>1&&
+     docMeta.nextSigner===used[0]&&!docMeta.fromSigner&&
+     !signerFilledActual(used[0]))
+    return [used[0]];
+  return [];
+}
+function requiredSigners(){
+  const used=orderedSigners();
+  const req=metaSignerList("requiredSigners").filter(n=>used.includes(n));
+  if(req.length) return req;
+  const opt=optionalSigners();
+  return used.filter(n=>!opt.includes(n));
+}
+function signerFilledActual(name){
+  const mine=fields.filter(f=>f.signer===name);
+  return mine.length>0&&mine.every(f=>f.value);
+}
+/* a side whose fields all carry values IS filled, even if an older
+   pack lost its confirmed list on the way — routing and the table
+   must never send anyone back to an already-filled blue side */
+function normalizeFilledConfirmed(){
+  for(const n of orderedSigners())
+    if(signerFilledActual(n)&&!confirmedSigners.includes(n))
+      confirmedSigners.push(n);
+}
 function signerStatus(name){
   const mine=fields.filter(f=>f.signer===name);
   let done=mine.filter(f=>f.value).length;
-  /* the server confirmed this side finished (chain link completed)
-     but its values have not merged into this copy yet: the counter
-     must still read full (5/5, red 1/1), never «ממתין» */
   const rec=currentOwnerRec();
-  /* a completed chain link means every side filled — counters read
-     full (5/5, red 1/1) even before the values merge locally */
+  /* ONLY a side the server pack actually shows as filled counts as
+     filled. A completed link never blanket-marks every colour:
+     red is «מילא» only when red really filled (doneSigners is built
+     from the signed pack / the required list, never from status). */
   const serverDone=!!(rec&&rec.mode!=="many"&&rec.status==="completed"&&
-    (!Array.isArray(rec.doneSigners)||!rec.doneSigners.length||
-     rec.doneSigners.includes(name)));
+    Array.isArray(rec.doneSigners)&&rec.doneSigners.includes(name));
   if(serverDone) done=mine.length;
   return {total:mine.length,done:done,
     filled:mine.length>0&&done===mine.length,
@@ -5282,25 +5385,28 @@ function statusBadge(name){
   return '<span class="st">ממתין לחתימה</span>';
 }
 function remainingSigners(){
-  return orderedSigners().filter(n=>{ const st=signerStatus(n);
-    return !(st.filled&&st.confirmed); });
+  /* only REQUIRED sides can remain: an unfilled optional creator
+     side (blue sent straight past) never blocks completion */
+  return requiredSigners().filter(n=>!signerFilledActual(n)&&
+    !signerStatus(n).serverDone);
 }
 function nextAfterMe(me){
-  return orderedSigners().find(n=>{ if(n===me) return false;
-    const st=signerStatus(n); return st.total>0&&st.done<st.total; })||null;
+  return requiredSigners().find(n=>{ if(n===me) return false;
+    return !signerFilledActual(n)&&!signerStatus(n).serverDone; })||null;
 }
-/* «העבר למשתמש הבא» only when another colour with unfilled fields
-   actually exists — all blue means finish/download, never pass */
+/* «העבר למשתמש הבא» only when another REQUIRED colour is still
+   unfilled — all required done means finish/download, never pass */
 function passLabel(me){ return nextAfterMe(me)?"העבר למשתמש הבא ←":"סיום ✓"; }
 function cardPassLabel(){
   const inQueue=[...new Set(signQueue.map(f=>f.signer))];
-  return orderedSigners().some(n=>{ if(inQueue.includes(n)) return false;
-    const st=signerStatus(n); return st.total>0&&st.done<st.total; })
+  return requiredSigners().some(n=>{ if(inQueue.includes(n)) return false;
+    return !signerFilledActual(n)&&!signerStatus(n).serverDone; })
     ? "העבר למשתמש הבא ←" : "סיום ✓";
 }
 function allSignersDone(){
-  const list=signersList().filter(n=>fields.some(f=>f.signer===n));
-  return list.length>0&&list.every(n=>{ const st=signerStatus(n); return st.filled&&st.confirmed; });
+  const list=requiredSigners();
+  return list.length>0&&list.every(n=>{ const st=signerStatus(n);
+    return st.filled&&(st.confirmed||signerFilledActual(n)); });
 }
 function refreshFinishButtons(){
   const order=orderedSigners();
@@ -5554,29 +5660,55 @@ $("#toSignBtn").addEventListener("click",finishForm);
    unfilled field, no start screen, no choice, no words. Only the
    signer's own side when the link names one. The simple start
    screen below remains as the intentional back/escape route. */
+function renderRemoteCompleted(){
+  $("#signInner").classList.remove("fillInner");
+  $("#signMode").classList.add("on");
+  $("#signMode").scrollTop=0;
+  $("#signInner").innerHTML=
+    '<div class="card simpleCard center">'+
+    '<div class="doneIcon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg></div>'+
+    '<h2>הושלם ✓</h2>'+
+    '<div class="sub">'+esc(fileName)+
+    '<br/>הטופס כבר מולא ונשמר. היוצר מקבל את הכול מסודר.</div>'+
+    remoteBannerHtml()+'</div>';
+  wireRemoteRetry();
+}
 function openFillDirect(){
-  const remaining=orderedSigners()
-    .filter(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
+  normalizeFilledConfirmed();
+  /* reopening a completed chain link: completed, never back to an
+     empty first side */
+  if(remoteStatus==="completed"&&!(docMeta&&docMeta.mode==="many")){
+    renderRemoteCompleted(); return;
+  }
+  const remaining=remainingSigners();
   if(!remaining.length){ openSignStart(); return; }
   const next=(docMeta&&typeof docMeta.nextSigner==="string")?docMeta.nextSigner:"";
   $("#signMode").classList.add("on");
   /* קישור לרבים: this opener got a separate copy of their own, so
      they fill every remaining side on it and it completes as theirs.
-     Chain: only the next user's side, then they pass it on. */
+     Chain: ONLY the next required user's side — if blue was sent
+     straight past, that is red alone, never the empty blue fields.
+     A stale nextSigner pointing at an already-filled side is
+     ignored in favour of the first side that still needs filling. */
   if(docMeta&&docMeta.mode==="many") startCards(remaining);
-  else startCards(next&&remaining.includes(next)?next:remaining);
+  else startCards(next&&remaining.includes(next)?next:remaining[0]);
 }
 /* opening a link/file to fill: one button. The rest is in שליטה. */
 function openSignStart(){
+  normalizeFilledConfirmed();
+  if(recipientOnly&&remoteStatus==="completed"&&
+     !(docMeta&&docMeta.mode==="many")){ renderRemoteCompleted(); return; }
   $("#signInner").classList.remove("fillInner");
   $("#signMode").classList.add("on");
   $("#signMode").scrollTop=0;
   const ready=allSignersDone();
-  const remaining=orderedSigners()
-    .filter(n=>{ const st=signerStatus(n); return !(st.filled&&st.confirmed); });
+  const remaining=remainingSigners();
+  const startTarget=(docMeta&&docMeta.mode==="many")?remaining
+    :(remaining.includes(docMeta&&docMeta.nextSigner)
+      ? docMeta.nextSigner : remaining[0]);
   if(recipientOnly){
     /* a filler sees only their form: fill it, or download it done.
-       No editor, no control, no home. */
+       No editor, no control, no home, no new form. */
     $("#signInner").innerHTML=
       '<div class="card simpleCard">'+
       '<h2>'+(ready?"הושלם ✓":"למלא ולחתום")+'</h2>'+
@@ -5587,7 +5719,7 @@ function openSignStart(){
         : '<button id="fillStart" class="primary bigCopy">מלא ←</button>')+
       '</div>'+remoteBannerHtml()+'</div>';
     const fs2=$("#fillStart");
-    if(fs2) fs2.addEventListener("click",()=>startCards(remaining));
+    if(fs2) fs2.addEventListener("click",()=>startCards(startTarget));
     const dl2=$("#dlSigned");
     if(dl2) dl2.addEventListener("click",downloadSignedPdf);
     wireRemoteRetry();
@@ -5602,16 +5734,22 @@ function openSignStart(){
     (ready?"":'<div class="sub">'+remaining.map(n=>esc(displaySigner(n))).join(" · ")+'</div>')+
     '<div class="stack">'+
     (ready
-      ? '<button id="dlSigned" class="primary bigCopy">הורד PDF חתום</button>'
+      ? '<button id="dlSigned" class="primary bigCopy">הורד PDF חתום</button>'+
+        '<button id="finalViewBtn">👁 תצוגה סופית</button>'+
+        '<button id="newFormBtn">＋ טופס חדש</button>'
       : '<button id="fillStart" class="primary bigCopy">מלא ←</button>')+
     '<button id="openControl" class="ghostBtn">שליטה</button>'+
     '</div>'+remoteBannerHtml()+'</div>';
   $("#signClose").addEventListener("click",closeSign);
   $("#openControl").addEventListener("click",openControlScreen);
   const fs=$("#fillStart");
-  if(fs) fs.addEventListener("click",()=>startCards(remaining));
+  if(fs) fs.addEventListener("click",()=>startCards(startTarget));
   const dl=$("#dlSigned");
   if(dl) dl.addEventListener("click",downloadSignedPdf);
+  const fv=$("#finalViewBtn");
+  if(fv) fv.addEventListener("click",()=>openOwnerFinalView(currentOwnerRec()));
+  const nf=$("#newFormBtn");
+  if(nf) nf.addEventListener("click",goNewFormHome);
   wireRemoteRetry();
   if(ready&&remoteFormId&&remoteCompleteState==="") completeRemoteForm();
 }
@@ -5633,6 +5771,7 @@ function ctlLiveSig(rec){
    owner never has to leave and come back to see 5/5 */
 function updateControlLive(rec){
   if(!$("#signMode").classList.contains("on")||!$("#ctlStatus")) return;
+  if(typeof downloadingIds!=="undefined"&&downloadingIds.size) return;
   const sig=ctlLiveSig(rec||currentOwnerRec());
   if(sig===lastCtlSig) return;
   lastCtlSig=sig;
@@ -5642,6 +5781,8 @@ function updateControlLive(rec){
 }
 function openControlScreen(){
   if(recipientOnly) return;   /* שליטה belongs to the creator only */
+  closeFinishPop();   /* the table is never behind a popup */
+  normalizeFilledConfirmed();
   $("#signInner").classList.remove("fillInner");
   $("#signMode").classList.add("on");
   $("#signMode").scrollTop=0;
@@ -5667,8 +5808,10 @@ function openControlScreen(){
   }else if(list.length){
     const rows=list.map((n,i)=>{
       const st=signerStatus(n);
-      const done=st.filled&&st.confirmed;
-      const wait=!done&&(st.done>0||st.filled||
+      /* «מילא» only from real values (or the signed pack) — a side
+         that has not filled is בטיפול / לא מילא, never מילא */
+      const done=st.filled&&(st.confirmed||signerFilledActual(n));
+      const wait=!done&&(st.done>0||
         (curRec&&curRec.status==="opened"&&curRec.next===n));
       return {who:displaySigner(n),
         sub:(i===0?"הצד שלך — אפשר למלא, לא חייב":"ממלא")+
@@ -5676,9 +5819,9 @@ function openControlScreen(){
         kind:done?"done":wait?"wait":"todo",
         status:done?"מילא ✓":wait?"בטיפול":"לא מילא",
         when:recWhen(curRec,done?"done":wait?"wait":"todo"),
-        action:!done
-          ? '<button class="rowBtn" data-signer="'+esc(n)+'">✍️ מלא</button>'
-          : (ready?'<button class="primary rowBtn" id="ctlRowDl">⬇ הורד PDF חתום</button>':"")};
+        action:(ready&&i===list.length-1)
+          ? '<button class="primary rowBtn" id="ctlRowDl">⬇ הורד PDF חתום</button>'
+          : (!done?'<button class="rowBtn" data-signer="'+esc(n)+'">✍️ מלא</button>':"")};
     });
     html+='<div id="ctlStatus">'+ownerTableHtml(rows)+'</div>';
   }else{
@@ -5694,7 +5837,8 @@ function openControlScreen(){
     (!manyRec
       ? '<button id="ctlDl">'+(fields.some(f=>f.value)?"⬇ הורדת PDF חתום":"⬇ הורדת PDF")+'</button>' : "")+
     '<button id="ctlTrack">כל הטפסים — מי מילא בכל אחד</button>'+
-    '<button id="ctlView">👁 צפה במסמך</button>'+
+    '<button id="ctlView">👁 תצוגה סופית</button>'+
+    '<button id="ctlNewForm">＋ טופס חדש</button>'+
     '<button id="ctlBackup">גיבוי (.json)</button>'+
     '</div>'+remoteBannerHtml()+'</div>';
   $("#signInner").innerHTML=html;
@@ -5708,14 +5852,18 @@ function openControlScreen(){
   const cp=$("#ctlCopy"); if(cp) cp.addEventListener("click",e=>copyLinkText(curRec.link,e.currentTarget));
   const fm=$("#ctlFillMine");
   if(fm) fm.addEventListener("click",()=>{ closeSign(); openFillMine(); });
-  $("#ctlView").addEventListener("click",()=>{
-    closeSign(); toggleFinalPreview(true); });
+  $("#ctlView").addEventListener("click",()=>openOwnerFinalView(curRec));
+  $("#ctlNewForm").addEventListener("click",goNewFormHome);
   const dlHandler=e=>{
-    /* server-confirmed final whose values are not in this copy:
-       download the real signed PDF from the server, with feedback */
+    /* row download is DIRECT: no final-approval popup in between.
+       Server final whose values are not in this copy downloads the
+       real signed PDF from the server; a locally complete copy
+       downloads straight away too. */
+    closeFinishPop();
     if(curRec&&curRec.mode!=="many"&&curRec.status==="completed"&&
-       fields.some(f=>!f.value))
+       requiredSigners().some(n=>!signerFilledActual(n)))
       downloadFormPdf(curRec.id,curRec.ownerToken,curRec.title,e.currentTarget);
+    else if(ready) downloadSignedPdf();
     else downloadCurrentPdf();
   };
   const dlBtn=$("#ctlDl"); if(dlBtn) dlBtn.addEventListener("click",dlHandler);
@@ -5741,7 +5889,7 @@ function openControlScreen(){
 }
 function ctlStatusText(rec){
   if(rec.mode==="many") return manyStatusText(rec);
-  return "המשתמש הבא: "+trackStatusText(rec.status)+" — מתעדכן אוטומטית מהשרת";
+  return "המשתמש הבא: "+recStatusText(rec)+" — מתעדכן אוטומטית מהשרת";
 }
 function manyStatusText(rec){
   const kids=Array.isArray(rec.children)?rec.children:[];
@@ -5918,8 +6066,13 @@ function layoutStage(f,center){
   const im=inner.querySelector("img.pageImg");
   if(im){ im.style.width=(p.wPt*scale)+"px"; im.style.height=(p.hPt*scale)+"px"; }
   inner.querySelectorAll(".stageField").forEach(el=>el.remove());
+  const queueSigners=[...new Set(signQueue.map(x=>x.signer))];
   for(const o of fields){
     if(o.page!==f.page) continue;
+    /* a recipient sees ONLY their own side: other colours' empty
+       frames never appear (their filled values show frameless,
+       exactly as in the final form) */
+    if(recipientOnly&&!queueSigners.includes(o.signer)&&!o.value) continue;
     inner.insertAdjacentHTML("beforeend",stageFieldHtml(o,o.id===f.id,scale));
   }
   wireStageField(f);
@@ -6198,7 +6351,9 @@ async function renderCard(){
   }
   const isLast=signIndex===total-1;
   const menuItems=[];
-  menuItems.push(["skip","דלג על השדה"]);
+  /* a recipient only fills: no skip, no change-field-type. Those
+     are creator tools and never appear on a personal link. */
+  if(!recipientOnly) menuItems.push(["skip","דלג על השדה"]);
   if(kindOf(f)==="date") menuItems.push(["today","היום ("+formatDate(todayIso())+")"]);
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature"){
@@ -6207,7 +6362,7 @@ async function renderCard(){
   }
   menuItems.push(["center","◎ מרכז שדה"]);
   menuItems.push(["full",showFullPage?"תצוגה מקורבת":"הצגת עמוד מלא"]);
-  kindMenuItems(f).forEach(it=>menuItems.push(it));
+  if(!recipientOnly) kindMenuItems(f).forEach(it=>menuItems.push(it));
   const inner=$("#signInner");
   inner.classList.add("fillInner");
   inner.innerHTML=
@@ -6347,17 +6502,20 @@ function saveCard(f,require){
     let v=$("#cardInput").value.trim();
     if(f.format==="number") v=v.replace(/\D/g,"");
     if(f.maxLength) v=v.slice(0,f.maxLength);
-    if(!v){ if(require){ toast(f.format==="number"?"הקלידו מספרים בלבד, או דלגו ב־⋯":"מלאו את השדה, או דלגו ב־⋯"); $("#cardInput").focus(); return false; } return true; }
+    if(!v){ if(require){ toast(recipientOnly
+        ?(f.format==="number"?"הקלידו מספרים בלבד.":"מלאו את השדה.")
+        :(f.format==="number"?"הקלידו מספרים בלבד, או דלגו ב־⋯":"מלאו את השדה, או דלגו ב־⋯"));
+        $("#cardInput").focus(); return false; } return true; }
     f.value={text:v};
   }else if(f.type==="date"){
     const inp=$("#cardInput"), iso=applyDateInput(f,inp);
     if(!iso){ if(require){ dateBlockToast(f,inp); return false; } f.value=null; }
   }else if(f.type==="check"){
-    if(require && !(f.value&&f.value.checked)){ toast("סמנו V, או דלגו ב־⋯"); return false; }
+    if(require && !(f.value&&f.value.checked)){ toast(recipientOnly?"סמנו V.":"סמנו V, או דלגו ב־⋯"); return false; }
   }else if(f.type==="signature"){
     const data=padDataUrl();
     if(data) f.value={dataUrl:data};
-    else if(require && !f.value){ toast("חתמו בתיבה, או דלגו ב־⋯"); return false; }
+    else if(require && !f.value){ toast(recipientOnly?"חתמו בתיבה.":"חתמו בתיבה, או דלגו ב־⋯"); return false; }
   }
   if(JSON.stringify(f.value)!==before) clearConfirmed(f.signer);
   commitHistory();
@@ -6461,17 +6619,18 @@ function renderSummary(){
       confirmedSigners.push(n);
   });
   refreshSignerUI(); updateHint();
-  const ready=usedSigners().every(n=>signerStatus(n).filled);
-  const remainingOthers=orderedSigners().filter(n=>{
-    if(queueSigners.includes(n)) return false;
-    const st=signerStatus(n); return st.total>0&&st.done<st.total; });
+  /* ready = every REQUIRED side filled. An optional creator side
+     left empty does not block completion and is not marked filled. */
+  const ready=allSignersDone();
+  const remainingOthers=requiredSigners().filter(n=>
+    !queueSigners.includes(n)&&!signerFilledActual(n));
   const mineDone=mine.length>0&&mine.every(f=>f.value);
   const title=ready?"הושלם ✓"
     :remainingOthers.length?"החלק שלך מולא ✓"
     :mineDone?"סיימת למלא ✓":"נשארו שדות ריקים";
-  const sub=ready?"ה־PDF הסופי מוכן להורדה."
-    :remainingOthers.length&&remoteFormId
-      ? "החלק שלך נשמר אוטומטית ✓ היוצר רואה בטבלה מי מילא ומי לא, ומקבל את הכול מסודר."
+  const sub=ready?(recipientOnly
+      ? "החלק שלך נשמר אוטומטית ✓ היוצר מקבל את הכול מסודר בטבלה."
+      : "ה־PDF הסופי מוכן להורדה.")
     :remainingOthers.length
       ? "נשאר למלא: "+remainingOthers.map(n=>esc(displaySigner(n))).join(", ")+
         ". מעבירים למשתמש הבא — קופץ קישור להעתקה או לוואטסאפ."
@@ -6485,11 +6644,13 @@ function renderSummary(){
     '<div class="sub">'+sub+'</div>'+
     '<div class="stack">'+
     (ready
-      ? '<button id="dlSigned" class="primary bigCopy">הורד PDF חתום</button>'
-      : remainingOthers.length&&remoteFormId
-        ? '<button id="fixFields" class="ghostBtn">חזרה למילוי שלי</button>'
+      ? '<button id="dlSigned" class="primary bigCopy">הורד PDF חתום</button>'+
+        (recipientOnly?""
+          : '<button id="finalViewBtn">👁 תצוגה סופית</button>'+
+            '<button id="newFormBtn">＋ טופס חדש</button>')
       : remainingOthers.length
-        ? '<button id="sendSigner" class="primary bigCopy">העבר למשתמש הבא ←</button>'
+        ? '<button id="sendSigner" class="primary bigCopy">העבר למשתמש הבא ←</button>'+
+          '<button id="fixFields" class="ghostBtn">חזרה למילוי שלי</button>'
         : '<button id="fixFields" class="primary bigCopy">חזרה למילוי</button>')+
     remoteBannerHtml()+
     '</div></div>';
@@ -6503,10 +6664,15 @@ function renderSummary(){
     const i=mine.findIndex(f=>!f.value);
     signIndex=i<0?0:i; renderCard();
   });
+  const fv=$("#finalViewBtn");
+  if(fv) fv.addEventListener("click",()=>openOwnerFinalView(currentOwnerRec()));
+  const nf=$("#newFormBtn");
+  if(nf) nf.addEventListener("click",goNewFormHome);
   wireRemoteRetry();
-  /* a side that filled and signed is saved on the server right
-     away — nobody sends any file back */
-  if(mineDone&&remoteFormId) saveRemoteProgress();
+  /* ONLY a fully-required-complete form is posted to the server as
+     completed. Posting earlier would mark the whole link completed
+     while the next colour has not filled a thing. */
+  if(ready&&remoteFormId) saveRemoteProgress();
 }
 
 /* ================= export signed PDF ================= */
@@ -6577,9 +6743,10 @@ async function buildSignedPdfBlob(optFields,optBytes){
   }
 }
 async function downloadSignedPdf(){
+  closeFinishPop();
   const rec=currentOwnerRec();
   if(rec&&rec.mode!=="many"&&rec.status==="completed"&&
-     fields.some(f=>!f.value)){
+     requiredSigners().some(n=>!signerFilledActual(n))){
     /* final is on the server; this copy is missing a side's values */
     return downloadFormPdf(rec.id,rec.ownerToken,rec.title,null);
   }
@@ -6591,7 +6758,7 @@ async function downloadSignedPdf(){
 async function shareSignedPdf(approved){
   const rec=currentOwnerRec();
   if(rec&&rec.mode!=="many"&&rec.status==="completed"&&
-     fields.some(f=>!f.value)){
+     requiredSigners().some(n=>!signerFilledActual(n))){
     toast("ה־PDF הסופי יורד מהשרת — שלחו אותו בוואטסאפ או במייל.");
     return downloadFormPdf(rec.id,rec.ownerToken,rec.title,null);
   }
@@ -6862,6 +7029,40 @@ function trackStatusText(st){
     :st==="opened"?"נפתח · בטיפול"
     :"ממתין";
 }
+/* a tracked side is done ONLY from real filled counts / the signed
+   pack (doneSigners) — never merely because the link status says
+   completed. Red stays לא מילא / בטיפול until red really fills. */
+function recSideDone(rec,c){
+  return !!c&&((Array.isArray(rec.doneSigners)&&
+      rec.doneSigners.includes(c.name))||
+    (c.total>0&&(c.done||0)>=c.total));
+}
+function recSideDoneCount(rec,c){
+  return recSideDone(rec,c)?(c.total||0):Math.min(c.done||0,c.total||0);
+}
+function recRequiredCounts(rec){
+  const counts=Array.isArray(rec.signerCounts)?rec.signerCounts:[];
+  if(Array.isArray(rec.requiredSigners)&&rec.requiredSigners.length){
+    const req=counts.filter(c=>rec.requiredSigners.includes(c.name));
+    if(req.length) return req;
+  }
+  /* legacy send-straight record: next still points at the empty
+     creator side and nobody sent from a filled side */
+  if(counts.length>1&&rec.next===counts[0].name&&!rec.sender&&
+     !(counts[0].done>=counts[0].total&&counts[0].total>0))
+    return counts.slice(1);
+  return counts;
+}
+function recRequiredDone(rec){
+  const req=recRequiredCounts(rec);
+  return req.length>0&&req.every(c=>recSideDone(rec,c));
+}
+function recStatusText(rec){
+  if(rec.mode==="many") return manyStatusText(rec);
+  if(recRequiredDone(rec)) return "מילא ✓";
+  return rec.status==="opened"||rec.status==="completed"
+    ? "נפתח · בטיפול" : "ממתין";
+}
 function manyDoneCount(rec){
   return (Array.isArray(rec.children)?rec.children:[])
     .filter(c=>c.status==="completed").length;
@@ -6871,7 +7072,7 @@ function updateTrackHome(){
   const r=trackedForms[0];
   sub.textContent=!r?""
     :r.mode==="many" ? (cleanFormTitle(r.title)+" · קישור לרבים · "+manyStatusText(r))
-    : (cleanFormTitle(r.title)+" · "+trackStatusText(r.status));
+    : (cleanFormTitle(r.title)+" · "+recStatusText(r));
 }
 /* ---- קישור לרבים: one template link, a separate child copy per
    opener. The owner sees every filler here and downloads each
@@ -6975,12 +7176,19 @@ async function sendViaServer(pack,sender,next,mode){
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({pack:pack,title:fileName,senderName:sender,mode:mode})});
     if(!data||!data.id||!data.ownerToken) throw new Error("bad_response");
+    const meta=(pack&&pack.meta)||{};
     const rec={id:data.id,ownerToken:data.ownerToken,link:data.link||"",
       title:cleanFormTitle(fileName),sender:sender,next:next,mode:data.mode||mode,
       status:data.status||"sent",children:Array.isArray(data.children)?data.children:[],
       docId:pdfBytes?docIdFor(pdfBytes):"",
-      signerCounts:usedSigners().map(n=>{ const st=signerStatus(n);
-        return {name:n,total:st.total,done:st.done}; }),
+      creatorSigner:meta.creatorSigner||orderedSigners()[0]||"",
+      requiredSigners:Array.isArray(meta.requiredSigners)?meta.requiredSigners:[],
+      optionalSigners:Array.isArray(meta.optionalSigners)?meta.optionalSigners:[],
+      doneSigners:orderedSigners().filter(n=>signerFilledActual(n)),
+      signerCounts:orderedSigners().map(n=>{
+        const mine=fields.filter(f=>f.signer===n);
+        return {name:n,total:mine.length,
+          done:mine.filter(f=>f.value).length}; }),
       toPhone:"",toEmail:"",createdAt:Date.now()};
     trackedForms=[rec].concat(trackedForms.filter(r=>r.id!==rec.id)).slice(0,20);
     deskLinkId=rec.id;
@@ -7018,6 +7226,7 @@ function stopTrackPoll(){
 }
 function openTrackScreen(opts){
   if(recipientOnly) return;   /* tracking belongs to the creator only */
+  closeFinishPop();   /* the table is never behind a popup */
   opts=opts||{};
   stopTrackPoll();
   if(opts.id) currentTrackId=opts.id;
@@ -7031,7 +7240,7 @@ function openTrackScreen(opts){
   $("#sendMode").classList.add("on");
   $("#sendMode").scrollTop=0;
   renderTrackScreen(rec,opts);
-  if(rec&&API_BASE&&(rec.mode==="many"||rec.status!=="completed")){
+  if(rec&&API_BASE){
     refreshTrackStatus(rec,true);
     trackPollTimer=setInterval(()=>{
       if(!$("#sendMode").classList.contains("on")||
@@ -7065,8 +7274,9 @@ function trackListHtml(excludeId){
   if(!prev.length) return "";
   const otherCurrent=!!(pdfDoc&&deskLinkId&&deskLinkId!==excludeId);
   const rows=prev.map(r=>{
-    const done=r.mode==="many"?manyDoneCount(r)>0:r.status==="completed";
-    const wait=!done&&(r.mode==="many"?(r.children||[]).length>0:r.status==="opened");
+    const done=r.mode==="many"?manyDoneCount(r)>0:recRequiredDone(r);
+    const wait=!done&&(r.mode==="many"?(r.children||[]).length>0
+      :r.status==="opened"||r.status==="completed");
     return {who:cleanFormTitle(r.title),
       sub:r.mode==="many"?"קישור לרבים · "+manyStatusText(r):"קישור למשתמש הבא",
       kind:done?"done":wait?"wait":"todo",
@@ -7085,18 +7295,17 @@ function trackScopeNote(rec){
   /* «טופס קודם» only when a DIFFERENT form is actually current —
      a just-completed form with nothing else open is simply done */
   if(pdfDoc&&deskLinkId) return "טופס אחר מהמכשיר הזה — לא הטופס הנוכחי";
-  return rec&&rec.status==="completed"?"הושלם ✓":"מהמכשיר הזה";
+  return rec&&recRequiredDone(rec)?"הושלם ✓":"מהמכשיר הזה";
 }
 /* counters for a tracked chain form, even with no document open:
    blue 4/4 · red 1/1 · total 5/5 once completed */
 function recCountersHtml(rec){
   const counts=Array.isArray(rec.signerCounts)?rec.signerCounts:[];
   if(!counts.length||rec.mode==="many") return "";
-  const doneAll=rec.status==="completed";
   const tot=counts.reduce((a,c)=>a+(c.total||0),0);
-  const dn=doneAll?tot:counts.reduce((a,c)=>a+(c.done||0),0);
+  const dn=counts.reduce((a,c)=>a+recSideDoneCount(rec,c),0);
   const parts=counts.map(c=>
-    esc(displaySigner(c.name))+" "+(doneAll?c.total:(c.done||0))+" מתוך "+c.total);
+    esc(displaySigner(c.name))+" "+recSideDoneCount(rec,c)+" מתוך "+c.total);
   return '<div class="ctlCountLine">מולאו '+dn+' מתוך '+tot+
     (parts.length>1?' · '+parts.join(" · "):"")+'</div>';
 }
@@ -7147,17 +7356,18 @@ function renderTrackScreen(rec,opts){
         :"עדיין אין שליחות.")+'</div>';
     if(!API_BASE&&!opts.notice) html+=noticeHtml("server-off");
   }else{
-    const done=rec.status==="completed", opened=rec.status==="opened"||done;
+    const done=recRequiredDone(rec);
+    const opened=rec.status==="opened"||rec.status==="completed";
     const counts=Array.isArray(rec.signerCounts)&&rec.signerCounts.length
       ? rec.signerCounts
       : [{name:rec.next||"המשתמש הבא",total:0,done:0}];
     const rows=counts.map((c,i)=>{
-      const sideDone=done||(c.total>0&&(c.done||0)>=c.total);
+      const sideDone=recSideDone(rec,c);
       const isNext=c.name===rec.next;
       const wait=!sideDone&&((c.done||0)>0||(isNext&&opened));
       return {who:displaySigner(c.name),
         sub:(i===0?"הצד שלך — אפשר למלא, לא חייב":"ממלא")+
-          (c.total?" · מולאו "+(done?c.total:(c.done||0))+" מתוך "+c.total:""),
+          (c.total?" · מולאו "+recSideDoneCount(rec,c)+" מתוך "+c.total:""),
         kind:sideDone?"done":wait?"wait":"todo",
         status:sideDone?"מילא ✓":wait?"בטיפול · נפתח":"לא מילא",
         when:recWhen(rec,sideDone?"done":wait?"wait":"todo"),
@@ -7166,7 +7376,7 @@ function renderTrackScreen(rec,opts){
     });
     html+='<div class="sub">'+esc(trackScopeNote(rec))+' · «'+esc(cleanFormTitle(rec.title))+
       '» · קישור למשתמש הבא</div>'+
-      '<div class="trackMsg'+(done?" green":"")+'" id="trackMsg">'+esc(trackStatusText(rec.status))+'</div>'+
+      '<div class="trackMsg'+(done?" green":"")+'" id="trackMsg">'+esc(recStatusText(rec))+'</div>'+
       ownerTableHtml(rows)+
       (opts.justSent?'<div class="readyBanner">נשלח ✓ עכשיו מעבירים את הקישור בוואטסאפ למטה</div>':"")+
       '<label class="hint" for="trackLink">הקישור למשתמש הבא:</label>'+
@@ -7227,7 +7437,8 @@ function renderTrackScreen(rec,opts){
   $("#trackEmailBtn").addEventListener("click",()=>emailTrackedPdf(rec));
 }
 function updateTrackDom(rec){
-  const done=rec.status==="completed", opened=rec.status==="opened"||done;
+  const done=recRequiredDone(rec);
+  const opened=rec.status==="opened"||rec.status==="completed";
   const sideB=$("#trackSideB"), sideBT=$("#trackSideBText"), bar=$("#trackBar"),
         msg=$("#trackMsg"), stO=$("#trackStepOpened"), stD=$("#trackStepDone"),
         dl=$("#trackDl"), em=$("#trackEmailBtn"), hint=$("#trackHint");
@@ -7235,7 +7446,7 @@ function updateTrackDom(rec){
   if(sideB) sideB.className="trackSide "+(done?"done":"wait");
   if(sideBT) sideBT.textContent=done?"מלא ✓":opened?"נפתח · בטיפול":"בטיפול";
   if(bar) bar.className="trackBar "+(done?"completed":opened?"opened":"");
-  msg.textContent=trackStatusText(rec.status);
+  msg.textContent=recStatusText(rec);
   msg.classList.toggle("green",done);
   if(stO){ stO.className="trackStep "+(opened?"on":"now");
     stO.querySelector(".dot3").textContent=opened?"✓":"…"; }
@@ -7247,43 +7458,235 @@ function updateTrackDom(rec){
     ?"הכול ירוק ✓ אפשר להוריד את ה־PDF החתום או לשלוח אותו למייל."
     :"ההורדה והמייל ייפתחו כשהמשתמש הבא יסיים. המסך מתעדכן לבד.";
 }
+/* ---- the signed copy on the server ----
+   GET /download with the owner token returns either the signed PDF
+   itself or the signed pack (fields + values). The pack is what
+   lets the owner's table, counters and final view show REAL filled
+   values per colour — name, ID, date, check, signature — instead
+   of guessing from the link status. */
+const signedPackCache=new Map(), signedBinaryIds=new Set();
+async function fetchSignedCopy(id,ownerToken){
+  if(!API_BASE||!id||!ownerToken) return null;
+  if(signedPackCache.has(id)) return {pack:signedPackCache.get(id)};
+  const res=await fetch(apiUrl("/api/forms/"+encodeURIComponent(id)+"/download"),
+    {headers:{"X-Owner-Token":ownerToken}});
+  if(!res.ok) return null;
+  const buf=new Uint8Array(await res.arrayBuffer());
+  const head=String.fromCharCode.apply(null,buf.subarray(0,5));
+  if(head.indexOf("%PDF")===0)
+    return {blob:new Blob([buf],{type:"application/pdf"})};
+  try{
+    const data=JSON.parse(new TextDecoder().decode(buf));
+    const pack=(data&&data.pack)||data;
+    if(pack&&Array.isArray(pack.fields)){
+      signedPackCache.set(id,pack);
+      return {pack:pack};
+    }
+  }catch(e){}
+  return null;
+}
+function mergePackIntoLocal(pack){
+  if(!pack||!Array.isArray(pack.fields)) return false;
+  if(pack.docId&&pdfBytes&&pack.docId!==docIdFor(pdfBytes)) return false;
+  let changed=false;
+  for(const inc of sanitizeFields(pack.fields)){
+    if(!inc.value) continue;
+    const local=fields.find(f=>f.id===inc.id&&f.signer===inc.signer)||
+      fields.find(f=>f.page===inc.page&&f.signer===inc.signer&&
+        Math.abs(f.x-inc.x)<3&&Math.abs(f.y-inc.y)<3);
+    if(!local) continue;
+    if(JSON.stringify(local.value)!==JSON.stringify(inc.value)){
+      local.value=inc.value; changed=true;
+    }
+    for(const k of ["x","y","w","h","fontSize","sizeSet"])
+      if(local[k]!==inc[k]){ local[k]=inc[k]; changed=true; }
+  }
+  for(const n of (Array.isArray(pack.confirmed)?pack.confirmed:[]))
+    if(typeof n==="string"&&signerFilledActual(n)&&
+       !confirmedSigners.includes(n)){
+      confirmedSigners.push(n.slice(0,60)); changed=true;
+    }
+  const meta=pack.meta||{};
+  if(Array.isArray(meta.requiredSigners)||Array.isArray(meta.optionalSigners)){
+    const before=JSON.stringify(docMeta||{});
+    docMeta=Object.assign({},docMeta||{},meta);
+    if(JSON.stringify(docMeta)!==before) changed=true;
+  }
+  normalizeFilledConfirmed();
+  return changed;
+}
+/* doneSigners from evidence only: the signed pack's values when we
+   have them; otherwise (signed PDF binary on the server, posted
+   only once every required side filled) the required list plus any
+   side already counted full. An optional empty blue is never in. */
+function deriveDoneSigners(rec,packFields){
+  if(Array.isArray(packFields)&&packFields.length){
+    const bySigner={};
+    for(const f of sanitizeFields(packFields)){
+      bySigner[f.signer]=bySigner[f.signer]||{total:0,done:0};
+      bySigner[f.signer].total++;
+      if(f.value) bySigner[f.signer].done++;
+    }
+    return Object.keys(bySigner)
+      .filter(n=>bySigner[n].total>0&&bySigner[n].done>=bySigner[n].total);
+  }
+  const counts=Array.isArray(rec.signerCounts)?rec.signerCounts:[];
+  const done=counts.filter(c=>c.total>0&&(c.done||0)>=c.total)
+    .map(c=>c.name);
+  if(rec.status==="completed"){
+    const req=recRequiredCounts(rec).map(c=>c.name);
+    for(const n of (req.length?req:(rec.next?[rec.next]:[])))
+      if(!done.includes(n)) done.push(n);
+  }
+  return done;
+}
+async function syncTrackedCounts(rec){
+  if(!rec||rec.mode==="many"||!API_BASE) return false;
+  let changed=false;
+  if(rec.status==="completed"&&!signedBinaryIds.has(rec.id)){
+    try{
+      const copy=await fetchSignedCopy(rec.id,rec.ownerToken);
+      if(copy&&copy.pack){
+        const packFields=sanitizeFields(copy.pack.fields||[]);
+        const counts={};
+        for(const f of packFields){
+          counts[f.signer]=counts[f.signer]||{name:f.signer,total:0,done:0};
+          counts[f.signer].total++;
+          if(f.value) counts[f.signer].done++;
+        }
+        const nextCounts=Object.values(counts);
+        if(nextCounts.length&&
+           JSON.stringify(nextCounts)!==JSON.stringify(rec.signerCounts||[])){
+          rec.signerCounts=nextCounts; changed=true;
+        }
+        const meta=copy.pack.meta||{};
+        if(Array.isArray(meta.requiredSigners)&&meta.requiredSigners.length)
+          rec.requiredSigners=meta.requiredSigners;
+        if(Array.isArray(meta.optionalSigners))
+          rec.optionalSigners=meta.optionalSigners;
+        const done=deriveDoneSigners(rec,packFields);
+        if(JSON.stringify(done)!==JSON.stringify(rec.doneSigners||[])){
+          rec.doneSigners=done; changed=true;
+        }
+      }else if(copy&&copy.blob){
+        signedBinaryIds.add(rec.id);
+        const done=deriveDoneSigners(rec,null);
+        if(JSON.stringify(done)!==JSON.stringify(rec.doneSigners||[])){
+          rec.doneSigners=done; changed=true;
+        }
+      }
+    }catch(e){}
+  }else if(rec.status!=="completed"){
+    const done=deriveDoneSigners(rec,null);
+    if(JSON.stringify(done)!==JSON.stringify(rec.doneSigners||[])){
+      rec.doneSigners=done; changed=true;
+    }
+  }
+  if(changed) saveTracked();
+  return changed;
+}
+/* owner final view: the finished form with every filled value —
+   from the signed copy on the server when there is one (chain or a
+   completed many-child), otherwise from this document. */
+async function renderFinalPdfBlob(blob){
+  closeFinishPop();
+  finalApprovalCb=null;
+  $("#finalBackEdit").textContent="✎ חזרה";
+  $("#finalConfirm").textContent="סגירה ✓";
+  const subEl=document.querySelector("#finalApproval .sub");
+  if(subEl) subEl.textContent=
+    "הטופס הסופי החתום — כל הנתונים שמולאו, בדיוק כמו ב־PDF.";
+  const wrap=$("#finalPages"); wrap.innerHTML="";
+  const scr=$("#finalApproval"); scr.classList.add("on"); scr.scrollTop=0;
+  try{
+    const doc=await pdfjsLib.getDocument(
+      {data:new Uint8Array(await blob.arrayBuffer())}).promise;
+    for(let n=1;n<=doc.numPages;n++){
+      const page=await doc.getPage(n);
+      const vp1=page.getViewport({scale:1});
+      const scale=Math.min(2.2,1500/vp1.width);
+      const vp=page.getViewport({scale:scale});
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.ceil(vp.width); canvas.height=Math.ceil(vp.height);
+      const ctx=canvas.getContext("2d");
+      ctx.direction="ltr"; ctx.textAlign="left";
+      await page.render({canvasContext:ctx,viewport:vp}).promise;
+      if(!scr.classList.contains("on")) return;
+      const div=document.createElement("div");
+      div.className="finalPage";
+      div.innerHTML='<img class="pageImg" alt="עמוד '+n+
+        ' — תצוגה סופית חתומה" src="'+canvas.toDataURL("image/png")+'" />';
+      wrap.appendChild(div);
+    }
+  }catch(e){
+    toast("לא הצלחנו להציג את התצוגה הסופית — אפשר להוריד את ה־PDF החתום.");
+  }
+}
+async function openOwnerFinalView(rec){
+  closeFinishPop();
+  if(recipientOnly){
+    showFinalApproval("חזרה למילוי",null,{backLabel:"✎ חזרה למילוי"});
+    return;
+  }
+  let targetId="", targetToken="";
+  if(rec&&rec.mode==="many"){
+    const kids=(Array.isArray(rec.children)?rec.children:[])
+      .filter(c=>c.status==="completed");
+    if(kids.length){ targetId=kids[kids.length-1].id; targetToken=rec.ownerToken; }
+    else toast("עדיין אין עותק שהושלם — מציג את הטופס הנוכחי.");
+  }else if(rec&&rec.status==="completed"){
+    targetId=rec.id; targetToken=rec.ownerToken;
+  }
+  if(targetId&&API_BASE){
+    toast("טוען את התצוגה הסופית…");
+    try{
+      const copy=await fetchSignedCopy(targetId,targetToken);
+      if(copy&&copy.blob){ await renderFinalPdfBlob(copy.blob); return; }
+      if(copy&&copy.pack){
+        if(pdfDoc&&mergePackIntoLocal(copy.pack)){
+          renderFields(); refreshSignerUI(); updateHint();
+        }
+        if(copy.pack.pdfBase64&&Array.isArray(copy.pack.fields)&&
+           sanitizeFields(copy.pack.fields).some(f=>f.value)){
+          const blob=await buildSignedPdfBlob(
+            sanitizeFields(copy.pack.fields),
+            b64ToBytes(copy.pack.pdfBase64));
+          if(blob){ await renderFinalPdfBlob(blob); return; }
+        }
+      }
+    }catch(e){}
+  }
+  showFinalApproval("סגירה ✓",null,{backLabel:"✎ חזרה",
+    sub:"הטופס הסופי — כל הנתונים שמולאו (שם, ת״ז, תאריך, סימון וחתימה), בלי מסגרות."});
+}
 /* owner live sync: pull the chain copy back from the server and
    merge the other side's filled values into THIS document, so the
    header counter, signer chips, desk panel and שליטה all move to
-   5/5 (red 1/1) by themselves. Never for a many-template: opening
-   that id would create a new child copy. */
+   the real counts by themselves. Never for a many-template:
+   opening that id would create a new child copy. */
 const ownerSyncBusy=new Set();
 async function syncOwnerFields(rec){
   if(!rec||rec.mode==="many"||!API_BASE||!pdfDoc) return false;
   if(rec.id!==deskLinkId||ownerSyncBusy.has(rec.id)) return false;
   ownerSyncBusy.add(rec.id);
   try{
+    let changed=false;
     const data=await apiJson("/api/forms/"+encodeURIComponent(rec.id));
     const pack=data&&data.pack;
-    if(!pack||!Array.isArray(pack.fields)) return false;
-    if(pack.docId&&pdfBytes&&pack.docId!==docIdFor(pdfBytes)) return false;
-    if(data.status) rec.status=data.status;
-    let changed=false;
-    for(const inc of sanitizeFields(pack.fields)){
-      if(!inc.value) continue;
-      const local=fields.find(f=>f.id===inc.id&&f.signer===inc.signer)||
-        fields.find(f=>f.page===inc.page&&f.signer===inc.signer&&
-          Math.abs(f.x-inc.x)<3&&Math.abs(f.y-inc.y)<3);
-      if(!local) continue;
-      if(JSON.stringify(local.value)!==JSON.stringify(inc.value)){
-        local.value=inc.value; changed=true;
-      }
-      /* the recipient may have dragged/resized the datum to its
-         line — the owner's preview follows the final look */
-      for(const k of ["x","y","w","h","fontSize","sizeSet"])
-        if(local[k]!==inc[k]){ local[k]=inc[k]; changed=true; }
+    if(pack&&Array.isArray(pack.fields)&&
+       !(pack.docId&&pdfBytes&&pack.docId!==docIdFor(pdfBytes))){
+      if(data.status) rec.status=data.status;
+      if(mergePackIntoLocal(pack)) changed=true;
     }
-    for(const n of (Array.isArray(pack.confirmed)?pack.confirmed:[]))
-      if(!confirmedSigners.includes(n)){
-        confirmedSigners.push(n); changed=true;
-      }
     if(rec.status==="completed"){
-      const done=usedSigners();
+      if(requiredSigners().length) rec.requiredSigners=requiredSigners();
+      rec.optionalSigners=optionalSigners();
+      /* the signed copy carries the recipient's real values */
+      const copy=await fetchSignedCopy(rec.id,rec.ownerToken).catch(()=>null);
+      if(copy&&copy.pack&&mergePackIntoLocal(copy.pack)) changed=true;
+      if(copy&&copy.blob) signedBinaryIds.add(rec.id);
+      const done=deriveDoneSigners(rec,
+        copy&&copy.pack?copy.pack.fields:null);
       if(JSON.stringify(rec.doneSigners||[])!==JSON.stringify(done)){
         rec.doneSigners=done; changed=true;
       }
@@ -7291,6 +7694,13 @@ async function syncOwnerFields(rec){
         if(!confirmedSigners.includes(n)){
           confirmedSigners.push(n); changed=true;
         }
+      /* counts follow the real local values after merging */
+      rec.signerCounts=orderedSigners().map(n=>{
+        const mine=fields.filter(f=>f.signer===n);
+        return {name:n,total:mine.length,
+          done:done.includes(n)?mine.length
+            :mine.filter(f=>f.value).length};
+      });
     }
     if(changed){
       saveTracked();
@@ -7327,6 +7737,8 @@ async function refreshTrackStatus(rec,silent){
   if(!API_BASE){ if(!silent) toast("השרת עדיין לא חובר — אין מעקב."); return; }
   const prev=rec.status;
   const prevKids=JSON.stringify(rec.children||[]);
+  const prevSig=JSON.stringify([rec.status,rec.signerCounts||[],
+    rec.doneSigners||[]]);
   try{
     const data=await apiJson("/api/forms/"+encodeURIComponent(rec.id)+"/status",
       {headers:{"X-Owner-Token":rec.ownerToken}});
@@ -7336,8 +7748,6 @@ async function refreshTrackStatus(rec,silent){
     for(const k of ["opened_at","completed_at","created_at","updated_at",
                     "openedAt","completedAt","createdAt"])
       if(data&&data[k]) rec[k]=data[k];
-    if(rec.mode!=="many"&&rec.status==="completed"&&rec.id===deskLinkId)
-      rec.doneSigners=usedSigners();
     saveTracked();
     if(rec.mode==="many"){
       if(rec.id===currentTrackId&&$("#manyTrack")&&
@@ -7355,15 +7765,20 @@ async function refreshTrackStatus(rec,silent){
     let merged=false;
     if(rec.id===deskLinkId&&(rec.status==="opened"||rec.status==="completed"))
       merged=await syncOwnerFields(rec);
+    /* counts/doneSigners from the signed pack itself, so the table
+       and summary are right even with no document open */
+    if(await syncTrackedCounts(rec)) merged=true;
+    const sigChanged=prevSig!==JSON.stringify([rec.status,
+      rec.signerCounts||[],rec.doneSigners||[]]);
     if(rec.id===currentTrackId&&$("#sendMode").classList.contains("on")&&
-       $("#trackMsg")&&prev!==rec.status&&!downloadingIds.size)
+       $("#trackMsg")&&(prev!==rec.status||sigChanged)&&!downloadingIds.size)
       renderTrackScreen(rec,{});
     else if(rec.id===currentTrackId) updateTrackDom(rec);
     if(merged||prev!==rec.status){
       renderFields(); refreshSignerUI(); updateHint(); updateFieldCount(true);
     }
     updateControlLive(rec);
-    if(rec.status==="completed"){
+    if(recRequiredDone(rec)){
       stopTrackPoll();
       if(prev!=="completed") toast("המשתמש הבא מילא וחתם ✓ אפשר להוריד את ה־PDF.");
       else if(!silent) toast("המשתמש הבא כבר מילא ✓");
@@ -7374,12 +7789,22 @@ async function refreshTrackStatus(rec,silent){
   }
 }
 async function downloadTrackedPdf(rec){
-  if(rec.status!=="completed"){ toast("המשתמש הבא עדיין בטיפול — ההורדה תיפתח כשיסיים."); return; }
+  closeFinishPop();
+  if(!recRequiredDone(rec)){
+    await refreshTrackStatus(rec,true).catch(()=>{});
+  }
+  if(!recRequiredDone(rec)){
+    toast("המשתמש הבא עדיין לא מילא — ההורדה תיפתח כשיסיים."); return false;
+  }
   return downloadFormPdf(rec.id,rec.ownerToken,rec.title,$("#trackDl"));
 }
-/* one completed copy -> its own signed PDF. For קישור לרבים this is
-   called per child, with the template owner's token. */
+/* one completed copy -> its own signed PDF, downloaded DIRECTLY
+   from its table row: no final-approval popup, no other modal in
+   between. For קישור לרבים this is called per child, with the
+   template owner's token. The bytes are verified (%PDF) before
+   the download is triggered. */
 async function downloadFormPdf(id,ownerToken,title,btn,suffix){
+  closeFinishPop();
   if(!API_BASE){ toast("השרת עדיין לא חובר."); return false; }
   if(downloadingIds.has(id)) return false;
   downloadingIds.add(id);
@@ -7389,48 +7814,31 @@ async function downloadFormPdf(id,ownerToken,title,btn,suffix){
   toast("מוריד את ה־PDF החתום…");
   const base=String(title||"טופס").replace(/\.pdf$/i,"");
   const name=base+"-חתום"+(suffix?"-"+suffix:"")+".pdf";
-  /* a pack (however the server wraps it) -> the signed PDF blob */
-  const blobFromPack=async data=>{
-    const pack=(data&&data.pack)||data;
-    if(!pack) return null;
-    if(pack.signedPdfBase64)
-      return new Blob([b64ToBytes(pack.signedPdfBase64)],
-        {type:"application/pdf"});
-    if(pack.pdfBase64&&Array.isArray(pack.fields)){
-      const filled=sanitizeFields(pack.fields).filter(f=>f.value);
-      if(!filled.length) return null;
-      return buildSignedPdfBlob(sanitizeFields(pack.fields),
-        b64ToBytes(pack.pdfBase64));
-    }
-    return null;
-  };
   try{
     let blob=null;
-    try{
-      const res=await fetch(apiUrl("/api/forms/"+encodeURIComponent(id)+"/download"),
-        {headers:{"X-Owner-Token":ownerToken}});
-      if(!res.ok) throw new Error("HTTP "+res.status);
-      const buf=new Uint8Array(await res.arrayBuffer());
-      const head=String.fromCharCode.apply(null,buf.subarray(0,5));
-      if(head.indexOf("%PDF")===0)
-        blob=new Blob([buf],{type:"application/pdf"});
-      else blob=await blobFromPack(
-        JSON.parse(new TextDecoder().decode(buf)));
-    }catch(e){ blob=null; }
-    if(!blob){
-      /* fallback: the completed copy itself from the server, built
-         into the signed PDF here — the download still lands */
-      const data=await apiJson("/api/forms/"+encodeURIComponent(id));
-      blob=await blobFromPack(data);
+    const copy=await fetchSignedCopy(id,ownerToken);
+    if(copy&&copy.blob) blob=copy.blob;
+    else if(copy&&copy.pack){
+      const pack=copy.pack;
+      if(pack.signedPdfBase64)
+        blob=new Blob([b64ToBytes(pack.signedPdfBase64)],
+          {type:"application/pdf"});
+      else if(pack.pdfBase64&&Array.isArray(pack.fields)&&
+              sanitizeFields(pack.fields).some(f=>f.value))
+        blob=await buildSignedPdfBlob(sanitizeFields(pack.fields),
+          b64ToBytes(pack.pdfBase64));
     }
     if(!blob||!blob.size) throw new Error("no_pdf");
+    const head=new Uint8Array(await blob.slice(0,5).arrayBuffer());
+    if(String.fromCharCode.apply(null,head).indexOf("%PDF")!==0)
+      throw new Error("not_pdf");
     downloadBlob(blob,name);
     downloadedIds.add(id);
     toast("ה־PDF החתום ירד ✓ "+name);
     if(btn) btn.textContent="ירד ✓ הורד שוב";
     return true;
   }catch(e){
-    toast("ההורדה נכשלה — בודקים חיבור ולוחצים שוב על «הורד PDF».");
+    toast("ההורדה נכשלה — בודקים חיבור ולוחצים שוב על «הורד PDF חתום».");
     if(btn) btn.textContent="נכשל — נסה שוב";
     return false;
   }finally{
@@ -7438,6 +7846,7 @@ async function downloadFormPdf(id,ownerToken,title,btn,suffix){
     if(btn) setTimeout(()=>{ btn.disabled=false;
       btn.removeAttribute("aria-busy");
       if(btn.textContent==="מוריד…") btn.textContent=btnTxt; },600);
+    renderDeskSide();
   }
 }
 async function emailTrackedPdf(rec){
@@ -7486,6 +7895,7 @@ async function initRemoteForm(){
        to that child, never to the shared template. */
     remoteFormId=(data.id&&typeof data.id==="string")?data.id:id;
     remoteMode=data.mode||(pack.meta&&pack.meta.mode)||"";
+    remoteStatus=data.status||"";
     remoteCompleteState=data.status==="completed"?"done":"";
     remoteSaveState=data.status==="completed"?"done":"";
     const ok=await loadPdf(b64ToBytes(pack.pdfBase64),pack.name||"מסמך",
@@ -7530,34 +7940,45 @@ function updateRemoteBanner(){
     el.after(b); wireRemoteRetry();
   }else if(st!=="error"&&b) b.remove();
 }
-/* as soon as a side filled and signed, it is saved on the server
-   automatically (progress while partners remain, final signed PDF
-   when everyone is done). Nobody sends a file back. */
+/* The server link is posted as completed ONLY when every required
+   side has really filled. Posting earlier would flip the whole
+   link to completed while the next colour has not filled a thing —
+   the owner's table would lie and reopening would lose the turn.
+   While a required side remains, the filler passes a fresh link
+   onward instead (createPassLink). Nobody sends a file back. */
 async function saveRemoteProgress(){
-  if(!remoteFormId) return;
+  if(!remoteFormId) return false;
+  normalizeFilledConfirmed();
+  if(!allSignersDone()) return false;
   const sig=JSON.stringify(fields.map(f=>[f.id,f.value]))+
     "|"+confirmedSigners.join(",");
-  if(sig===remoteSavedSig&&(remoteSaveState==="done"||remoteSaveState==="sending")) return;
-  if(!API_BASE){ remoteSaveState="error"; updateRemoteBanner(); return; }
+  if(sig===remoteSavedSig&&(remoteSaveState==="done"||remoteSaveState==="sending"))
+    return true;
+  if(!API_BASE){ remoteSaveState="error"; updateRemoteBanner(); return false; }
   remoteSavedSig=sig; remoteSaveState="sending"; updateRemoteBanner();
-  const allDone=allSignersDone();
   try{
-    const blob=allDone?await buildSignedPdfBlob():null;
+    const blob=await buildSignedPdfBlob();
     const signedPdfBase64=blob?bytesToB64(new Uint8Array(await blob.arrayBuffer())):null;
     const pack=packObject({meta:Object.assign({},docMeta||{},
       {mode:(docMeta&&docMeta.mode)||remoteMode||"chain",formId:remoteFormId,
+       requiredSigners:requiredSigners(),
+       optionalSigners:optionalSigners(),
        filledBy:confirmedSigners.slice()})});
     await apiJson("/api/forms/"+encodeURIComponent(remoteFormId)+"/complete",
       {method:"POST",headers:{"Content-Type":"application/json"},
        body:JSON.stringify({pack:pack,signedPdfBase64:signedPdfBase64,
-         progress:!allDone,filledBy:confirmedSigners.slice()})});
+         progress:false,filledBy:confirmedSigners.slice()})});
     remoteSaveState="done";
-    if(allDone) remoteCompleteState="done";
+    remoteCompleteState="done";
+    remoteStatus="completed";
+    updateRemoteBanner();
+    return true;
   }catch(e){
     remoteSaveState="error"; remoteSavedSig="";
-    if(allDone) remoteCompleteState="error";
+    remoteCompleteState="error";
+    updateRemoteBanner();
+    return false;
   }
-  updateRemoteBanner();
 }
 function completeRemoteForm(){ return saveRemoteProgress(); }
 $("#downloadBtn").addEventListener("click",downloadCurrentPdf);
@@ -7915,6 +8336,7 @@ function renderDeskSide(){
     if(rec) startOwnerPoll();
     if(lb){
       const sig=rec?rec.id+"|"+rec.mode+"|"+rec.status+"|"+
+        (recRequiredDone(rec)?"done":"")+"|"+
         manyDoneCount(rec)+"/"+((rec.children||[]).length)+"|"+rec.link:"";
       if(lb.dataset.sig!==sig){
         lb.dataset.sig=sig;
@@ -7922,13 +8344,13 @@ function renderDeskSide(){
           lb.innerHTML='<div class="deskLinkBox">'+
             '<div class="lbTtl">'+(rec.mode==="many"
               ? "קישור לרבים — כל פותח בעותק נפרד"
-              : rec.status==="completed"
+              : recRequiredDone(rec)
                 ? "המשתמש הבא מילא וחתם ✓"
                 : "הקישור למשתמש הבא")+'</div>'+
             '<textarea id="deskLink" readonly rows="2" aria-label="הקישור">'+esc(rec.link)+'</textarea>'+
             '<div class="lbRow"><button type="button" id="deskShareLink" class="primary">שלח בוואטסאפ</button>'+
             '<button type="button" id="deskCopyLink">העתק קישור</button></div>'+
-            (rec.mode!=="many"&&rec.status==="completed"
+            (rec.mode!=="many"&&recRequiredDone(rec)
               ? '<button type="button" id="deskDlFinal" class="primary" '+
                 'style="width:100%;min-height:54px;margin-top:8px;border-radius:13px">'+
                 '⬇ הורד PDF חתום</button>' : "")+
@@ -7963,9 +8385,9 @@ function renderDeskSide(){
         else{
           const rows=list.map((n,i)=>{
             const st=signerStatus(n);
-            const done=st.filled&&st.confirmed;
-            const wait=!done&&(st.done>0||st.filled||
-              (rec&&rec.status==="opened"&&rec.next===n));
+            const done=st.filled&&(st.confirmed||signerFilledActual(n));
+            const wait=!done&&(st.done>0||
+              (rec&&(rec.status==="opened"||rec.status==="completed")&&rec.next===n));
             return {who:displaySigner(n),
               sub:(i===0?"הצד שלך — לא חייב למלא":"ממלא")+
                   " · מולאו "+st.done+" מתוך "+st.total,
