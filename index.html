@@ -1487,7 +1487,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ז · שם ממלא מהטופס · כותרת לטופס · V קטן ומדויק</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ח · שם ממלא מהעותק החתום · כותרת לטופס · V קטן ומדויק</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1707,7 +1707,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ז · שם ממלא מהטופס · כותרת לטופס · V קטן ומדויק</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ח · שם ממלא מהעותק החתום · כותרת לטופס · V קטן ומדויק</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1769,7 +1769,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 30.12.2026ז · שם ממלא מהטופס, כותרת לטופס, V קטן ומדויק</p>
+  <p class="privacy">גרסה 30.12.2026ח · שם ממלא מהעותק החתום, כותרת לטופס, V קטן ומדויק</p>
  </div>
 </section>
 
@@ -2528,31 +2528,39 @@ function cleanPersonName(raw){
   return s;
 }
 function nameLabelScore(label){
-  const t=String(label||"").trim();
+  /* normalize so «Full name:», «full_name», «Name of child» and
+     «שם הילד/ה:» all score the same as their plain form */
+  const t=String(label||"").replace(/[_-]+/g," ")
+    .replace(/[:：*()[\]]/g," ").replace(/\s+/g," ").trim();
   if(!t) return 0;
-  if(/בית ספר|גן ילדים|מוסד|חברה|עסק|בנק|סניף|רחוב|עיר|כתובת|school|company|bank|branch|street|city|address/i.test(t)) return 0;
+  if(/בית ספר|בית הספר|גן ילדים|שם הגן|מוסד|חברה|עסק|בנק|סניף|רחוב|עיר|כתובת|שם הטופס|שם המסמך|school|company|bank|branch|street|city|address|form name|document name/i.test(t)) return 0;
   if(/שם מלא|full name/i.test(t)) return 100;
-  if(/שם הילד|שם הילדה|שם התלמיד|שם התלמידה|שם ההורה|שם האב|שם האם|שם החותם|שם הממלא|שם בעל|שם לקוח/i.test(t)) return 95;
-  if(/(^|\s)שם(\s|:|$)|(^|\s)name(\s|:|$)/i.test(t)) return 90;
-  if(/שם פרטי|first name/i.test(t)) return 80;
-  if(/שם משפחה|last name|surname/i.test(t)) return 79;
-  if(/שם/.test(t)) return 70;
+  if(/שם הילד|שם הילדה|שם התלמיד|שם התלמידה|שם ההורה|שם האב|שם האם|שם החותם|שם הממלא|שם בעל|שם לקוח|child name|parent name|student name|signer name|name of (the )?(child|parent|student|signer|filler)/i.test(t)) return 95;
+  if(/שם פרטי|first name|given name/i.test(t)) return 80;
+  if(/שם משפחה|last name|family name|surname/i.test(t)) return 79;
+  if(/(^|\s)שם(\s|$)|(^|\s)name(\s|$)/i.test(t)) return 90;
+  if(/שם|name/i.test(t)) return 70;
   return 0;
+}
+function fieldTextValue(f){
+  if(!f||!f.value) return "";
+  if(typeof f.value==="string") return f.value;
+  return typeof f.value.text==="string"?f.value.text:"";
 }
 function fillerNameFromFields(list,signer){
   const arr=(Array.isArray(list)?list:[]).filter(f=>f&&f.type==="text"&&
-    f.format!=="number"&&f.format!=="date"&&f.value&&
-    typeof f.value.text==="string"&&cleanPersonName(f.value.text));
+    f.format!=="number"&&f.format!=="date"&&
+    cleanPersonName(fieldTextValue(f)));
   const use=signer?arr.filter(f=>f.signer===signer):arr;
   if(!use.length) return "";
-  const first=use.find(f=>/שם פרטי|first name/i.test(f.label||""));
-  const last=use.find(f=>/שם משפחה|last name|surname/i.test(f.label||""));
-  if(first&&last)
-    return cleanPersonName(first.value.text+" "+last.value.text);
+  const first=use.find(f=>/שם פרטי|first name|given name/i.test(f.label||""));
+  const last=use.find(f=>/שם משפחה|last name|family name|surname/i.test(f.label||""));
+  if(first&&last&&first!==last)
+    return cleanPersonName(fieldTextValue(first)+" "+fieldTextValue(last));
   let best="",bs=0;
   for(const f of use){
     const sc=nameLabelScore(f.label);
-    if(sc>bs){ bs=sc; best=cleanPersonName(f.value.text); }
+    if(sc>bs){ bs=sc; best=cleanPersonName(fieldTextValue(f)); }
   }
   return best;
 }
@@ -2568,16 +2576,25 @@ function fillerNamesFromFields(list){
 }
 function fillerNameFromPack(pack,signer){
   if(!pack||typeof pack!=="object") return "";
-  const meta=pack.meta||{};
-  if(signer&&meta.fillerNames&&cleanPersonName(meta.fillerNames[signer]))
-    return cleanPersonName(meta.fillerNames[signer]);
-  const fromFields=fillerNameFromFields(pack.fields||[],signer);
-  if(fromFields) return fromFields;
-  if(cleanPersonName(meta.fillerName)) return cleanPersonName(meta.fillerName);
-  if(meta.fillerNames){
-    const vals=Object.values(meta.fillerNames).map(cleanPersonName).filter(Boolean);
-    if(vals.length&&(!signer||vals.length===1)) return vals[0];
+  /* the signed copy can arrive wrapped: {pack}, {signed_pack} or
+     the pack itself, with the name in meta, on the pack, or only
+     inside the filled name field — check every real shape */
+  const inner=pack.signed_pack||pack.signedPack||pack.pack||null;
+  if(inner&&inner!==pack){
+    const nm=fillerNameFromPack(inner,signer);
+    if(nm) return nm;
   }
+  const meta=pack.meta||{};
+  const names=Object.assign({},meta.fillerNames||{},pack.fillerNames||{});
+  if(signer&&cleanPersonName(names[signer]))
+    return cleanPersonName(names[signer]);
+  const fromFields=fillerNameFromFields(
+    sanitizeFields(pack.fields||[]),signer);
+  if(fromFields) return fromFields;
+  if(cleanPersonName(pack.fillerName)) return cleanPersonName(pack.fillerName);
+  if(cleanPersonName(meta.fillerName)) return cleanPersonName(meta.fillerName);
+  const vals=Object.values(names).map(cleanPersonName).filter(Boolean);
+  if(vals.length&&(!signer||vals.length===1)) return vals[0];
   return "";
 }
 function localFillerName(signer){ return fillerNameFromFields(fields,signer); }
@@ -7467,16 +7484,21 @@ function childrenHtml(rec){
     {empty:"עדיין אף אחד לא פתח את הקישור. ברגע שמישהו יפתח — הוא יופיע כאן בטבלה, בעותק נפרד משלו."});
 }
 /* a completed many-child's name lives in its signed copy's name
-   field: fetch it once (owner token), remember it on the record,
-   and the table shows «נבו» instead of «ממלא 1» from then on */
-const childNameBusy=new Set(), childNameTried=new Set();
-async function enrichChildNames(rec){
+   field: fetch that copy (owner token), remember the name on the
+   record, and the table shows «נבו הללי» instead of «ממלא 1».
+   A failed or name-less attempt never blocks the next check for
+   good: the 8s poll retries at most once a minute per child, and
+   «בדוק עכשיו» (force) always re-extracts right away. */
+const childNameBusy=new Set(), childNameTriedAt=new Map();
+async function enrichChildNames(rec,force){
   if(!rec||rec.mode!=="many"||!API_BASE) return false;
   let changed=false;
   for(const c of (Array.isArray(rec.children)?rec.children:[])){
     if(c.status!=="completed"||childFillerName(c)) continue;
-    if(childNameBusy.has(c.id)||childNameTried.has(c.id)) continue;
+    if(childNameBusy.has(c.id)) continue;
+    if(!force&&Date.now()-(childNameTriedAt.get(c.id)||0)<60000) continue;
     childNameBusy.add(c.id);
+    childNameTriedAt.set(c.id,Date.now());
     try{
       let nm="";
       const copy=await fetchSignedCopy(c.id,rec.ownerToken).catch(()=>null);
@@ -7484,12 +7506,11 @@ async function enrichChildNames(rec){
       if(!nm){
         const data=await apiJson("/api/forms/"+encodeURIComponent(c.id))
           .catch(()=>null);
-        if(data&&data.pack) nm=fillerNameFromPack(data.pack,null);
-        if(!nm&&data) nm=cleanPersonName(data.fillerName||data.name||"");
+        if(data) nm=fillerNameFromPack(data,null)||
+          cleanPersonName(data.fillerName||data.name||"");
       }
-      childNameTried.add(c.id);
       if(nm){ c.fillerName=nm; changed=true; }
-    }catch(e){ childNameTried.add(c.id); }
+    }catch(e){ /* next poll / «בדוק עכשיו» tries again */ }
     finally{ childNameBusy.delete(c.id); }
   }
   if(changed){
@@ -7504,7 +7525,7 @@ function wireChildDownloads(root,rec){
   root.querySelectorAll("[data-child-dl]").forEach(b=>
     b.addEventListener("click",()=>
       downloadFormPdf(b.dataset.childDl,rec.ownerToken,rec.title,b,
-        b.dataset.childName||"")));
+        b.dataset.childName||"",{rec:rec,childId:b.dataset.childDl})));
 }
 function apiUrl(path){ return API_BASE.replace(/\/+$/,"")+path; }
 async function apiJson(path,opts){
@@ -8024,6 +8045,12 @@ async function openOwnerFinalView(rec){
         if(pdfDoc&&mergePackIntoLocal(copy.pack)){
           renderFields(); refreshSignerUI(); updateHint();
         }
+        if(copy.pack.signedPdfBase64){
+          await renderFinalPdfBlob(new Blob(
+            [b64ToBytes(copy.pack.signedPdfBase64)],
+            {type:"application/pdf"}));
+          return;
+        }
         if(copy.pack.pdfBase64&&Array.isArray(copy.pack.fields)&&
            sanitizeFields(copy.pack.fields).some(f=>f.value)){
           const blob=await buildSignedPdfBlob(
@@ -8145,7 +8172,8 @@ async function refreshTrackStatus(rec,silent){
       if(data&&data[k]) rec[k]=data[k];
     saveTracked();
     if(rec.mode==="many"){
-      await enrichChildNames(rec);
+      /* «בדוק עכשיו» (not silent) re-extracts names immediately */
+      await enrichChildNames(rec,!silent);
       if(rec.id===currentTrackId&&$("#manyTrack")&&
          JSON.stringify(rec.children||[])!==prevKids&&
          !downloadingIds.size)
@@ -8200,7 +8228,7 @@ async function downloadTrackedPdf(rec){
    between. For קישור לרבים this is called per child, with the
    template owner's token. The bytes are verified (%PDF) before
    the download is triggered. */
-async function downloadFormPdf(id,ownerToken,title,btn,suffix){
+async function downloadFormPdf(id,ownerToken,title,btn,suffix,ctx){
   closeFinishPop();
   if(!API_BASE){ toast("השרת עדיין לא חובר."); return false; }
   if(downloadingIds.has(id)) return false;
@@ -8210,13 +8238,16 @@ async function downloadFormPdf(id,ownerToken,title,btn,suffix){
            btn.textContent="מוריד…"; }
   toast("מוריד את ה־PDF החתום…");
   const base=String(title||"טופס").replace(/\.pdf$/i,"");
-  const name=base+"-חתום"+(suffix?"-"+suffix:"")+".pdf";
   try{
-    let blob=null;
+    let blob=null, packName="";
     const copy=await fetchSignedCopy(id,ownerToken);
     if(copy&&copy.blob) blob=copy.blob;
     else if(copy&&copy.pack){
       const pack=copy.pack;
+      /* the filler's real name, from the signed copy itself —
+         read BEFORE naming the file, so «אישור הורים-חתום-נבו-הללי»
+         replaces the generic «ממלא 1» the row was rendered with */
+      packName=fillerNameFromPack(pack,null);
       if(pack.signedPdfBase64)
         blob=new Blob([b64ToBytes(pack.signedPdfBase64)],
           {type:"application/pdf"});
@@ -8229,8 +8260,24 @@ async function downloadFormPdf(id,ownerToken,title,btn,suffix){
     const head=new Uint8Array(await blob.slice(0,5).arrayBuffer());
     if(String.fromCharCode.apply(null,head).indexOf("%PDF")!==0)
       throw new Error("not_pdf");
+    const generic=!suffix||/^ממלא\s*\d+$/.test(String(suffix).trim());
+    const who=packName&&(generic||!cleanPersonName(suffix))
+      ? packName : String(suffix||"");
+    const safeWho=who.replace(/[\\/:*?"<>|]/g,"").trim()
+      .replace(/\s+/g,"-");
+    const name=base+"-חתום"+(safeWho?"-"+safeWho:"")+".pdf";
     downloadBlob(blob,name);
     downloadedIds.add(id);
+    /* the table row learns the name from this same signed copy */
+    if(packName&&ctx&&ctx.rec&&ctx.childId){
+      const child=(ctx.rec.children||[]).find(c=>c.id===ctx.childId);
+      if(child&&child.fillerName!==packName){
+        child.fillerName=packName; saveTracked();
+        updateControlLive(ctx.rec);
+        if(ctx.rec.id===currentTrackId&&$("#manyTrack"))
+          renderManyTrackScreen(ctx.rec,{});
+      }
+    }
     toast("ה־PDF החתום ירד ✓ "+name);
     if(btn) btn.textContent="ירד ✓ הורד שוב";
     return true;
@@ -8365,9 +8412,17 @@ async function saveRemoteProgress(){
        optionalSigners:optionalSigners(),
        fillerNames:myNames,fillerName:myName,
        filledBy:confirmedSigners.slice()})});
+    /* the signed PDF rides INSIDE the pack, never as a top-level
+       signedPdfBase64: with a top-level one the server's /download
+       returns the bare PDF binary and the signed pack — the filled
+       fields and the filler's name — becomes unreachable, so the
+       owner's table stayed on «ממלא 1». Embedded, /download returns
+       the signed pack and the owner extracts name + PDF from it. */
+    if(signedPdfBase64) pack.signedPdfBase64=signedPdfBase64;
+    if(myName) pack.fillerName=myName;
     await apiJson("/api/forms/"+encodeURIComponent(remoteFormId)+"/complete",
       {method:"POST",headers:{"Content-Type":"application/json"},
-       body:JSON.stringify({pack:pack,signedPdfBase64:signedPdfBase64,
+       body:JSON.stringify({pack:pack,
          progress:false,filledBy:confirmedSigners.slice(),
          fillerName:myName,fillerNames:myNames})});
     remoteSaveState="done";
