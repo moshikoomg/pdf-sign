@@ -1413,6 +1413,66 @@ try{if(new URLSearchParams(location.search).get("form"))
     .ownerTable .whoCell{text-align:end}
     .ownerTable .whenCell{white-space:normal}
   }
+
+  /* ---- v30.12ז: form title, filler name from the form, and a
+     small precise V square that is still easy to catch, drag and
+     arrange. The visible square sits ON the printed box (about
+     14-18pt, not 32); the grab area around it stays finger-sized,
+     the corner discs move above it only while it is selected (or
+     in review), and fine-position arrows live in the bars below. */
+  .field.checkField{border-radius:4px}
+  .field.checkField::before{inset:-20px;border-radius:16px}
+  .field.checkField .tag,.field.checkField .fieldX,
+  .field.checkField .fieldDup{display:none}
+  .field.checkField.selected .tag{display:flex;top:-34px;left:22px;
+    inset-inline-start:auto;transform:none}
+  .field.checkField.selected .fieldX,.field.checkField.review .fieldX{
+    display:inline-flex;top:-34px;left:-40px}
+  .field.checkField.selected .fieldDup{display:inline-flex;top:-34px;left:-10px}
+  .field.checkField.selected::before{border:1.5px dashed rgba(37,99,235,.55);
+    background:rgba(37,99,235,.07)}
+  .field.checkField.dragging::before{border-color:rgba(21,101,52,.75);
+    background:rgba(34,197,94,.10)}
+  .field.checkField.dragging::after{content:"";position:absolute;left:50%;top:50%;
+    width:5px;height:5px;border-radius:50%;background:#14532d;
+    transform:translate(-50%,-50%);pointer-events:none}
+  .field.checkField.selected .handle{right:-26px;bottom:-26px}
+  body.fillMode .field.checkField .fieldX,body.fillMode .field.checkField .fieldDup,
+  body.fillMode .field.checkField .tag{display:none!important}
+  body.finalPreview .field.checkField .tag,body.finalPreview .field.checkField .fieldX,
+  body.finalPreview .field.checkField .fieldDup{display:none!important}
+  .stageField.checkField{border-radius:4px}
+  .stageField.cur.checkField::before{content:"";position:absolute;inset:-20px;
+    border-radius:16px;border:1.5px dashed rgba(37,99,235,.5);
+    background:rgba(37,99,235,.06)}
+  .stageField.cur.checkField .sHandle{right:-28px;bottom:-28px}
+  #checkMagnifier{position:fixed;z-index:96;width:140px;pointer-events:none;
+    background:#fff;border:2px solid #14532d;border-radius:16px;
+    box-shadow:0 10px 28px rgba(20,60,35,.28);padding:6px 8px 8px;
+    text-align:center;font-size:12.5px;font-weight:800;color:#14532d;line-height:1.3}
+  #checkMagnifier .magCheck{display:block;font-size:44px;line-height:1.05;font-weight:800}
+  #miniBar{flex-wrap:wrap}
+  #miniNudge{display:none;width:100%;align-items:center;gap:6px}
+  #miniBar.checkSel #miniNudge{display:flex}
+  #miniNudge .nudgeLbl{flex:1;font-size:13.5px;font-weight:800;color:var(--muted);
+    line-height:1.25}
+  #miniNudge button{min-width:52px;min-height:52px;font-size:21px;font-weight:800;
+    border-radius:12px;background:var(--panel2);touch-action:manipulation}
+  #propsBar.checkSel .advRow.nudgeAdv{display:flex!important}
+  .checkNudge{display:flex;gap:4px;align-items:center;margin-top:4px}
+  .checkNudge .nudgeLbl{flex:1.2;font-size:13.5px;font-weight:800;color:var(--muted);
+    line-height:1.25}
+  .checkNudge button{flex:1;min-width:44px;min-height:46px;font-size:21px;
+    font-weight:800;border-radius:11px;background:var(--panel2);
+    touch-action:manipulation}
+  .titleRow{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;text-align:start}
+  .titleRow label{font-size:13.5px;font-weight:800;color:var(--muted)}
+  .titleRow input{width:100%;min-height:52px;font-size:17px;font-weight:700;
+    border:1.5px solid var(--line);border-radius:13px;padding:8px 12px;
+    background:#fff;color:var(--ink)}
+  .finishBox .titleRow{margin-bottom:4px}
+  #ctlTitleBtn,#trackTitleBtn{min-height:48px;border-radius:12px;font-size:15px;
+    font-weight:800;padding:6px 16px}
 </style>
 </head>
 <body>
@@ -1427,7 +1487,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ו · מקבל רואה רק את הצד שלו · טבלת מי מילא ליוצר</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ז · שם ממלא מהטופס · כותרת לטופס · V קטן ומדויק</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1442,6 +1502,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="saveSendBtn" class="signerChip" title="סיום" data-i18n="saveSendOther">סיום ✓</button>
     <button id="downloadBtn" class="signerChip" title="הורדת PDF — חתום אם מולא, מקורי אם עדיין לא">⬇ הורדה</button>
     <button id="trackBtn" class="signerChip" title="מעקב: מי מילא, מי בטיפול, מי פתח">📊 מעקב</button>
+    <button id="formTitleBtn" class="signerChip" title="כותרת לטופס — כדי להבדיל בין כמה טפסים">✎ כותרת</button>
   </div>
   <div class="bar" id="hintRow"><span class="hint" id="hint"></span></div>
 </header>
@@ -1452,6 +1513,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <div class="deskFile" id="deskFile"></div></div>
   </div>
   <button type="button" id="deskWaBtn" class="deskWa">סיום ✓</button>
+  <button type="button" id="deskTitleBtn" class="deskGhost">✎ כותרת לטופס</button>
   <button type="button" id="deskFillBtn" class="deskGhost">✍️ מלא את החלק שלי</button>
   <div id="deskLinkBox"></div>
   <div id="deskWho" aria-live="polite"></div>
@@ -1512,6 +1574,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   <button id="miniDup" title="שכפול השדה — העותק נבחר ומוכן לגרירה" aria-label="שכפול השדה">⧉ שכפול</button>
   <button id="miniDel" title="מחיקת השדה" aria-label="מחיקת השדה">✕</button>
   <button id="miniClose" title="סיום" aria-label="סיום עריכת השדה">✓</button>
+  <div id="miniNudge" role="group" aria-label="מיקום מדויק של ריבוע ה־V"><span class="nudgeLbl">מיקום מדויק על הריבוע המודפס:</span><button type="button" data-mini-nudge="0,-1" aria-label="הזז את ה־V למעלה">↑</button><button type="button" data-mini-nudge="0,1" aria-label="הזז את ה־V למטה">↓</button><button type="button" data-mini-nudge="1,0" aria-label="הזז את ה־V ימינה">→</button><button type="button" data-mini-nudge="-1,0" aria-label="הזז את ה־V שמאלה">←</button></div>
 </div>
 
 <div id="quickBar" role="toolbar" aria-label="אייקוני בחירה ליד הסימון"></div>
@@ -1557,12 +1620,12 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="propDel" style="color:var(--accent)" data-i18n="delete">מחיקה</button>
     <button id="propClose" data-i18n="doneCheck">סיום ✓</button>
   </div>
-  <div class="nudgeRow advRow">
-    <span class="hint" data-i18n="nudgeLabel">הזזה מדויקת בלי גרירה:</span>
-    <button data-nudge="0,-3" aria-label="הזז למעלה">↑</button>
-    <button data-nudge="0,3" aria-label="הזז למטה">↓</button>
-    <button data-nudge="3,0" aria-label="הזז ימינה">→</button>
-    <button data-nudge="-3,0" aria-label="הזז שמאלה">←</button>
+  <div class="nudgeRow advRow nudgeAdv">
+    <span class="hint">מיקום מדויק על הריבוע המודפס (צעד קטן):</span>
+    <button data-nudge="0,-1" aria-label="הזז למעלה">↑</button>
+    <button data-nudge="0,1" aria-label="הזז למטה">↓</button>
+    <button data-nudge="1,0" aria-label="הזז ימינה">→</button>
+    <button data-nudge="-1,0" aria-label="הזז שמאלה">←</button>
   </div>
   <div class="nudgeRow advRow">
     <span class="hint" data-i18n="sizeLabel">גודל המסגרת:</span>
@@ -1644,7 +1707,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ו · מקבל רואה רק את הצד שלו · טבלת מי מילא ליוצר</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ז · שם ממלא מהטופס · כותרת לטופס · V קטן ומדויק</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1706,7 +1769,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 30.12.2026ו · מקבל רואה רק את הצד שלו, ליוצר טבלה פשוטה</p>
+  <p class="privacy">גרסה 30.12.2026ז · שם ממלא מהטופס, כותרת לטופס, V קטן ומדויק</p>
  </div>
 </section>
 
@@ -1903,7 +1966,7 @@ function applyLang(l){
   if(activeTool!=="select") setTool(activeTool);
   updateHint();
 }
-const TYPE_SIZE  = {signature:{w:200,h:50}, text:{w:200,h:30}, date:{w:130,h:30}, check:{w:32,h:32}};
+const TYPE_SIZE  = {signature:{w:200,h:50}, text:{w:200,h:30}, date:{w:130,h:30}, check:{w:18,h:18}};
 
 let pdfBytes = null, pdfDoc = null, fileName = "מסמך";
 let pages = [];
@@ -2193,8 +2256,8 @@ function growField(f,dir){
   const p=pages[f.page-1]; if(!p) return;
   f.sizeSet=true;
   if(f.type==="signature"||f.type==="check"){
-    const k=dir>0?1.18:1/1.18;
-    const nw=clamp(Math.round(f.w*k),24,p.wPt);
+    const k=f.type==="check"?(dir>0?1.15:1/1.15):(dir>0?1.18:1/1.18);
+    const nw=clamp(Math.round(f.w*k),f.type==="check"?10:24,p.wPt);
     const nh=f.type==="check"?nw:clamp(Math.round(f.h*k),18,p.hPt);
     f.x=clamp(f.x-(nw-f.w)/2,0,Math.max(0,p.wPt-nw));
     f.y=clamp(f.y-(nh-f.h),0,Math.max(0,p.hPt-nh));
@@ -2218,6 +2281,29 @@ function growField(f,dir){
     const wantH=clamp(Math.round(f.fontSize*1.45),18,90);
     if(f.h>wantH){ const bottom=f.y+f.h; f.h=wantH; f.y=Math.max(0,bottom-f.h); }
   }
+}
+/* fine positioning without dragging: one small step per tap
+   (hold to repeat) — how a small V square is arranged exactly on
+   the printed box after a rough drag */
+function nudgeField(f,dx,dy){
+  const p=pages[f.page-1]; if(!p||!f) return;
+  f.x=clamp(f.x+dx,0,Math.max(0,p.wPt-f.w));
+  f.y=clamp(f.y+dy,0,Math.max(0,p.hPt-f.h));
+}
+function wireNudgeRepeat(btn,step,done){
+  let timer=null,delay=null,held=false;
+  const stop=()=>{ if(delay)clearTimeout(delay); if(timer)clearInterval(timer);
+    delay=timer=null; if(held&&done)done(); held=false; };
+  btn.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse"&&e.button!==0) return;
+    held=true; step();
+    delay=setTimeout(()=>{ timer=setInterval(step,90); },380);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>
+    btn.addEventListener(ev,stop));
+  btn.addEventListener("click",e=>{
+    if(e.detail===0){ step(); if(done)done(); }
+  });
 }
 /* ---- data kind: text / number / date / V / signature ----
    One icon row in the fill panel switches what kind of datum this
@@ -2266,7 +2352,8 @@ function setFieldKind(f,kind){
     if(oldKind==="signature") f.h=clamp(f.h,28,40);
   }else if(kind==="check"){
     f.type="check"; f.format="text"; f.value=null;
-    const s=clamp(Math.min(f.w,f.h)||32,28,44); f.w=f.h=s;
+    const cx=f.x+f.w/2, cy=f.y+f.h/2; f.w=f.h=18;
+    f.x=cx-9; f.y=cy-9;
   }else if(kind==="signature"){
     f.type="signature"; f.format="text"; f.value=null;
     f.w=Math.max(f.w,160); f.h=Math.max(f.h,44);
@@ -2290,12 +2377,21 @@ function kindMenuItems(f){
     .map(d=>["kind:"+d[0],"שינוי סוג ל"+d[1]]);
 }
 function ctlHtml(idp,f){
-  return '<div class="fillTools">'+
+  let html='<div class="fillTools">'+
     '<div class="sizeCtl" role="group" aria-label="גודל הנתון">'+
       '<button type="button" data-ctl="'+idp+'size" data-d="-1" aria-label="הקטן את הנתון">−</button>'+
       '<span class="ctlSize" id="'+idp+'Size" aria-label="גודל נוכחי">'+esc(sizeReadout(f))+'</span>'+
       '<button type="button" data-ctl="'+idp+'size" data-d="1" aria-label="הגדל את הנתון">+</button>'+
-    '</div></div>';
+    '</div>';
+  if(f.type==="check")
+    html+='<div class="checkNudge" role="group" aria-label="מיקום מדויק של ריבוע ה־V">'+
+      '<span class="nudgeLbl">מיקום מדויק על הריבוע:</span>'+
+      '<button type="button" data-ctl="'+idp+'nudge" data-dx="0" data-dy="-1" aria-label="הזז את ה־V למעלה">↑</button>'+
+      '<button type="button" data-ctl="'+idp+'nudge" data-dx="0" data-dy="1" aria-label="הזז את ה־V למטה">↓</button>'+
+      '<button type="button" data-ctl="'+idp+'nudge" data-dx="1" data-dy="0" aria-label="הזז את ה־V ימינה">→</button>'+
+      '<button type="button" data-ctl="'+idp+'nudge" data-dx="-1" data-dy="0" aria-label="הזז את ה־V שמאלה">←</button>'+
+      '</div>';
+  return html+'</div>';
 }
 /* wire the panel row; onChange(f) repaints the datum after a size
    change, onKind(f) re-renders the panel after a kind switch */
@@ -2308,6 +2404,13 @@ function wireCtl(idp,getF,onChange,onKind){
       const ro=$("#"+idp+"Size"); if(ro) ro.textContent=sizeReadout(f);
       onChange(f);
     });
+  });
+  document.querySelectorAll('[data-ctl="'+idp+'nudge"]').forEach(b=>{
+    wireNudgeRepeat(b,()=>{
+      const f=getF(); if(!f) return;
+      nudgeField(f,+b.dataset.dx,+b.dataset.dy);
+      onChange(f);
+    },()=>commitHistory());
   });
   document.querySelectorAll('[data-kindbtn="'+idp+'"]').forEach(b=>{
     b.addEventListener("click",()=>{
@@ -2408,6 +2511,129 @@ function cleanFormTitle(raw){
   const letters=(s.match(/[A-Za-z\u0590-\u05ff\u0600-\u06ff\u0400-\u04ff0-9]/g)||[]).length;
   if(!s||letters<Math.max(1,s.length*0.35)) return "טופס ללא שם";
   return s.slice(0,90);
+}
+/* ---- who filled, from the form itself ----
+   The filler's name is read from their own name field (שם מלא /
+   שם הילד/ה / שם ההורה / שם פרטי+משפחה …), never guessed from
+   anything else. No name field, or it is still empty: no name —
+   the table keeps «ממלא 1» until a real name exists. */
+function cleanPersonName(raw){
+  const s=String(raw==null?"":raw).replace(/\s+/g," ").trim().slice(0,60);
+  if(s.length<2) return "";
+  if(/@|https?:|www\./i.test(s)) return "";
+  if(/^[\d\s.\/-]+$/.test(s)) return "";
+  const letters=(s.match(/[A-Za-z\u0590-\u05ff\u0600-\u06ff\u0400-\u04ff]/g)||[]).length;
+  if(letters<2||letters<s.length*0.5) return "";
+  if(/טקסט לדוגמה|sample|example/i.test(s)) return "";
+  return s;
+}
+function nameLabelScore(label){
+  const t=String(label||"").trim();
+  if(!t) return 0;
+  if(/בית ספר|גן ילדים|מוסד|חברה|עסק|בנק|סניף|רחוב|עיר|כתובת|school|company|bank|branch|street|city|address/i.test(t)) return 0;
+  if(/שם מלא|full name/i.test(t)) return 100;
+  if(/שם הילד|שם הילדה|שם התלמיד|שם התלמידה|שם ההורה|שם האב|שם האם|שם החותם|שם הממלא|שם בעל|שם לקוח/i.test(t)) return 95;
+  if(/(^|\s)שם(\s|:|$)|(^|\s)name(\s|:|$)/i.test(t)) return 90;
+  if(/שם פרטי|first name/i.test(t)) return 80;
+  if(/שם משפחה|last name|surname/i.test(t)) return 79;
+  if(/שם/.test(t)) return 70;
+  return 0;
+}
+function fillerNameFromFields(list,signer){
+  const arr=(Array.isArray(list)?list:[]).filter(f=>f&&f.type==="text"&&
+    f.format!=="number"&&f.format!=="date"&&f.value&&
+    typeof f.value.text==="string"&&cleanPersonName(f.value.text));
+  const use=signer?arr.filter(f=>f.signer===signer):arr;
+  if(!use.length) return "";
+  const first=use.find(f=>/שם פרטי|first name/i.test(f.label||""));
+  const last=use.find(f=>/שם משפחה|last name|surname/i.test(f.label||""));
+  if(first&&last)
+    return cleanPersonName(first.value.text+" "+last.value.text);
+  let best="",bs=0;
+  for(const f of use){
+    const sc=nameLabelScore(f.label);
+    if(sc>bs){ bs=sc; best=cleanPersonName(f.value.text); }
+  }
+  return best;
+}
+function fillerNamesFromFields(list){
+  const out={};
+  const signers=[...new Set((Array.isArray(list)?list:[])
+    .map(f=>f&&f.signer).filter(Boolean))];
+  for(const n of signers){
+    const nm=fillerNameFromFields(list,n);
+    if(nm) out[n]=nm;
+  }
+  return out;
+}
+function fillerNameFromPack(pack,signer){
+  if(!pack||typeof pack!=="object") return "";
+  const meta=pack.meta||{};
+  if(signer&&meta.fillerNames&&cleanPersonName(meta.fillerNames[signer]))
+    return cleanPersonName(meta.fillerNames[signer]);
+  const fromFields=fillerNameFromFields(pack.fields||[],signer);
+  if(fromFields) return fromFields;
+  if(cleanPersonName(meta.fillerName)) return cleanPersonName(meta.fillerName);
+  if(meta.fillerNames){
+    const vals=Object.values(meta.fillerNames).map(cleanPersonName).filter(Boolean);
+    if(vals.length&&(!signer||vals.length===1)) return vals[0];
+  }
+  return "";
+}
+function localFillerName(signer){ return fillerNameFromFields(fields,signer); }
+function recFillerName(rec,signer){
+  if(rec&&rec.fillerNames&&cleanPersonName(rec.fillerNames[signer]))
+    return cleanPersonName(rec.fillerNames[signer]);
+  if(rec&&deskLinkId&&rec.id===deskLinkId) return localFillerName(signer);
+  return "";
+}
+/* ---- form title: the creator names the form so several forms
+   are easy to tell apart in the table / control. The title IS the
+   form name everywhere (pack, link, table, download). ---- */
+function setFormTitle(raw){
+  const clean=cleanFormTitle(String(raw==null?"":raw).trim());
+  if(!clean||clean==="טופס ללא שם") return false;
+  if(clean===fileName) return true;
+  fileName=clean;
+  try{
+    const rec=(typeof trackedForms!=="undefined"&&deskLinkId)
+      ? trackedForms.find(r=>r.id===deskLinkId) : null;
+    if(rec){ rec.title=clean; saveTracked(); }
+  }catch(e){}
+  if(pdfDoc){ updateFieldCount(true); renderDeskSide(); }
+  return true;
+}
+function askFormTitle(after){
+  askText("כותרת לטופס — ככה תזהו אותו בטבלה",fileName,name=>{
+    if(setFormTitle(name)){
+      toast("הכותרת נשמרה ✓ «"+fileName+"»");
+      if(after) after();
+    }
+  });
+}
+/* renaming a tracked form from its own table: only that record's
+   title changes — the document currently open keeps its own */
+function askRecTitle(rec,after){
+  askText("כותרת לטופס — ככה תזהו אותו בטבלה",rec.title,name=>{
+    const clean=cleanFormTitle(name);
+    if(!clean||clean==="טופס ללא שם") return;
+    rec.title=clean;
+    if(deskLinkId&&rec.id===deskLinkId) fileName=clean;
+    saveTracked();
+    toast("הכותרת נשמרה ✓ «"+clean+"»");
+    if(after) after();
+  });
+}
+function titleInputHtml(){
+  return '<div class="titleRow"><label for="formTitleInput">'+
+    'כותרת לטופס — ככה תזהו אותו בטבלה (אפשר לשנות):</label>'+
+    '<input id="formTitleInput" type="text" value="'+esc(fileName)+
+    '" autocomplete="off" /></div>';
+}
+function wireTitleInput(){
+  const inp=$("#formTitleInput"); if(!inp) return;
+  inp.addEventListener("input",()=>setFormTitle(inp.value));
+  inp.addEventListener("blur",()=>{ inp.value=fileName; });
 }
 let toastTimer;
 function toastEl(){
@@ -2902,7 +3128,7 @@ function assignSigners(list){
   return plannedSigners.length;
 }
 function candidateField(type,p,x,y,w,h,label,rule,nearTxt){
-  if(type==="check"){ w=Math.max(w,32); h=Math.max(h,32); }
+  if(type==="check"){ const cs=clamp(Math.max(w,h),12,32); w=cs; h=cs; }
   const format=type==="date"?"date":(rule&&rule.format?rule.format:"text");
   /* digits must fit the frame they were given: a short ת״ז line gets
      a smaller font, never clipped/overflowing digits */
@@ -3161,9 +3387,12 @@ async function detectFieldsInner(){
       }
       if(!near) continue;
       const rule=ruleForText(near);
-      /* a real 32pt frame centred on the printed square — not a
-         tiny sliver at the edge of the row */
-      push(p,candidateField("check",p,b.x+b.w/2-16,b.y+b.h/2-16,32,32,
+      /* the frame IS the printed square (plus a hair), centred on
+         it — a 32pt frame buried the box and the words beside it.
+         Catching it stays easy: the grab area around the small
+         square is finger-sized, and arrows fine-position it. */
+      const bs=clamp(Math.max(b.w,b.h)+2,14,30);
+      push(p,candidateField("check",p,b.x+b.w/2-bs/2,b.y+b.h/2-bs/2,bs,bs,
         near.replace(/[:：]\s*$/,"").slice(0,40),rule,near));
     }
     /* underscore / dotted blanks in the text itself — EVERY blank in
@@ -3203,7 +3432,7 @@ async function detectFieldsInner(){
       if(/[☐□▢]/.test(str)){
         const near=textNear(p,it.x,it.y+it.h/2,260,22);
         if(near&&isFixedText(near)) continue;
-        push(p,candidateField("check",p,it.x-4,it.y-6,32,32,
+        push(p,candidateField("check",p,it.x-1,it.y+it.h/2-8,16,16,
           near?near.replace(/[☐□▢]/g,"").replace(/[:：]\s*$/,"").trim().slice(0,40)||"סימון V":"סימון V",
           null,near));
       }
@@ -3253,7 +3482,7 @@ async function detectFieldsInner(){
         return rtlSide ? (c.x+c.w<=it.x+34) : (c.x>=it.x+it.w-34);
       });
       if(served) continue;
-      const fh=type==="signature"?34:(type==="check"?32:24);
+      const fh=type==="signature"?34:(type==="check"?18:24);
       /* 1) a printed line on the blank side of this label (or right
          under it) is the field, exactly: signature over its line,
          date small on its line. This guarantees «חתימה» gets its
@@ -3293,7 +3522,7 @@ async function detectFieldsInner(){
          compact, signature wide), capped so the frame stops 10pt
          before the neighbouring label on the same row — never
          overlapping it, never a huge date box */
-      let fw=type==="signature"?165:(type==="date"?122:(type==="check"?32:
+      let fw=type==="signature"?165:(type==="date"?122:(type==="check"?18:
         (rule&&rule.format==="number"?122:175)));
       const sides=rtlSide?[-1,1]:[1,-1];
       for(const dir of sides){
@@ -3308,7 +3537,7 @@ async function detectFieldsInner(){
         if(dir<0){ x=it.x-10-w; if(x<limit){ w-=limit-x; x=limit; } }
         else{ x=it.x+it.w+10; if(x+w>limit) w=limit-x; }
         const y=base-fh+2;
-        if(w<(type==="check"?24:56)||y<10||y+fh>p.hPt-14) continue;
+        if(w<(type==="check"?12:56)||y<10||y+fh>p.hPt-14) continue;
         const rect={x:x,y:y,w:w,h:fh};
         /* only same-row print blocks the blank; the row above
            (שם/ת״ז over תאריך/חתימה) must not veto a signature */
@@ -3533,7 +3762,8 @@ function renderFields(){
     const s=pageScale(p), color=signerColor(f.signer);
     const el=document.createElement("div");
     el.className="field"+(f.id===selectedId?" selected":"")+(f.value?" filled":"")+
-      (reviewMode?" review":"")+(f.w*s<92?" narrow":"");
+      (reviewMode?" review":"")+(f.w*s<92?" narrow":"")+
+      (f.type==="check"?" checkField":"");
     el.dataset.id=f.id;
     el.title=displaySigner(f.signer)+" · "+f.label;
     el.setAttribute("aria-label","שדה "+f.label+" — "+displaySigner(f.signer));
@@ -3923,7 +4153,7 @@ function labelNear(p,cx,cy){
 function smartSize(type,rule){
   if(type==="signature") return {w:210,h:48};
   if(type==="date") return {w:140,h:34};
-  if(type==="check") return {w:30,h:30};
+  if(type==="check") return {w:18,h:18};
   if(rule&&rule.format==="number") return {w:rule.maxLength>=10?180:165,h:34};
   if(rule&&/דוא|מייל/.test(rule.label)) return {w:235,h:34};
   if(rule&&/כתובת/.test(rule.label)) return {w:300,h:34};
@@ -3965,7 +4195,11 @@ async function placeSmart(p,tap,drag){
     if(existing){ selectField(existing.id); toast("כבר מסומן כאן ✓ "+existing.label); return; }
     const f=Object.assign({},cand,{id:uid++,value:null});
     delete f._near;
-    if(drag&&drag.w>=40&&drag.h>=20){ f.x=drag.x; f.y=drag.y; f.w=drag.w; f.h=f.type==="check"?drag.w:drag.h; }
+    if(drag&&drag.w>=40&&drag.h>=20){
+      if(f.type==="check"){ const cs=clamp(Math.max(drag.w,drag.h),12,36);
+        f.w=f.h=cs; f.x=drag.x+drag.w/2-cs/2; f.y=drag.y+drag.h/2-cs/2; }
+      else{ f.x=drag.x; f.y=drag.y; f.w=drag.w; f.h=drag.h; }
+    }
     addField(f);
     return;
   }
@@ -3975,8 +4209,8 @@ async function placeSmart(p,tap,drag){
   let type=rule?rule.type:null;
   if(!type) type=(p.num===pages.length&&cy>p.hPt*0.72)?"signature":"text";
   const size=drag&&drag.w>=24&&drag.h>=16
-    ? {w:type==="check"?Math.max(drag.w,drag.h):drag.w,
-       h:type==="check"?Math.max(drag.w,drag.h):drag.h}
+    ? {w:type==="check"?clamp(Math.max(drag.w,drag.h),12,36):drag.w,
+       h:type==="check"?clamp(Math.max(drag.w,drag.h),12,36):drag.h}
     : smartSize(type,rule);
   let x=drag?drag.x:tap.x-size.w/2, y=drag?drag.y:tap.y-size.h/2;
   if(!drag&&near){
@@ -4035,6 +4269,20 @@ function addField(f){
    candidates), to other fields' edges/centres and to page margins.
    Returns the snapped position plus guide-line coordinates to draw. */
 function snapDragPosition(f,nx,ny,p){
+  /* a V square snaps centre-on-centre onto a detected printed
+     checkbox nearby — exact placement without pixel-hunting */
+  if(f.type==="check"&&smartCache){
+    let best=null,bd=17;
+    for(const c of smartCache){
+      if(c.page!==p.num||c.type!=="check") continue;
+      if(fields.some(o=>o.id!==f.id&&o.page===c.page&&overlaps(o,c))) continue;
+      const d=Math.hypot((nx+f.w/2)-(c.x+c.w/2),(ny+f.h/2)-(c.y+c.h/2));
+      if(d<bd){ bd=d; best=c; }
+    }
+    if(best) return {x:clamp(best.x+(best.w-f.w)/2,0,p.wPt-f.w),
+      y:clamp(best.y+(best.h-f.h)/2,0,p.hPt-f.h),
+      gx:best.x+best.w/2,gy:best.y+best.h/2};
+  }
   let gx=null, gy=null;
   /* 1) a detected blank/line nearby wins: sit exactly on its line.
         Candidates already occupied by another field are skipped, so a
@@ -4245,8 +4493,11 @@ function onPagePointerDown(ev){
     }
     let f;
     if(w>=24&&h>=16){
-      f=makeField(type,p.num,Math.min(start.x,cur.x),Math.min(start.y,cur.y),
-        type==="check"?Math.max(w,h):w, type==="check"?Math.max(w,h):h);
+      const cs=type==="check"?clamp(Math.max(w,h),12,36):0;
+      f=makeField(type,p.num,
+        type==="check"?Math.min(start.x,cur.x)+w/2-cs/2:Math.min(start.x,cur.x),
+        type==="check"?Math.min(start.y,cur.y)+h/2-cs/2:Math.min(start.y,cur.y),
+        type==="check"?cs:w, type==="check"?cs:h);
     }else{
       const size=TYPE_SIZE[type];
       f=makeField(type,p.num,start.x-size.w/2,start.y-size.h/2,size.w,size.h);
@@ -4294,7 +4545,20 @@ function onFieldPointerDown(ev,f,el){
   const el2=document.querySelector('.field[data-id="'+f.id+'"]');
   const startX=ev.clientX, startY=ev.clientY;
   const orig={x:f.x,y:f.y,w:f.w,h:f.h};
-  let moved=false, panX=0, panY=0, lastE=null;
+  let moved=false, panX=0, panY=0, lastE=null, mag=null;
+  /* while a small V square is dragged, a magnified copy floats
+     above it: the square itself stays true-size on the printed
+     box, but the eye gets a big ✓ and the real size to aim with */
+  const showMag=()=>{
+    if(f.type!=="check"||isHandle||!el2) return;
+    if(!mag){ mag=document.createElement("div"); mag.id="checkMagnifier";
+      document.body.appendChild(mag); }
+    mag.innerHTML='<span class="magCheck" style="color:'+f.color+'">✓</span>'+
+      Math.round(f.w)+'×'+Math.round(f.h)+' · על הריבוע המודפס';
+    const r=el2.getBoundingClientRect();
+    mag.style.left=clamp(r.left+r.width/2-70,8,Math.max(8,window.innerWidth-148))+"px";
+    mag.style.top=Math.max(8,r.top-112)+"px";
+  };
   centerFieldNow(f,el2);   /* grabbed = centred, before the first move */
   const guides=[];
   function showGuide(kind,pos){
@@ -4309,11 +4573,12 @@ function onFieldPointerDown(ev,f,el){
     if(Math.abs(dx)+Math.abs(dy)>1.5&&!moved){
       moved=true;
       $("#quickBar").classList.remove("on");   /* finger busy dragging */
+      if(el2) el2.classList.add("dragging");
     }
     hideGuides();
     if(isHandle){
-      f.w=clamp(orig.w+dx,24,p.wPt-f.x);
-      f.h=clamp(orig.h+dy,18,p.hPt-f.y);
+      f.w=clamp(orig.w+dx,f.type==="check"?10:24,p.wPt-f.x);
+      f.h=clamp(orig.h+dy,f.type==="check"?10:18,p.hPt-f.y);
       if(f.type==="check"){ f.h=f.w; }
       /* the corner handle sizes the datum itself, not only its
          frame: taller frame = bigger digits, immediately */
@@ -4338,12 +4603,14 @@ function onFieldPointerDown(ev,f,el){
        at screen centre and the result is always in view — dragging
        to a page corner pans the page, never loses the field */
     centerFieldNow(f,el2);
+    if(moved) showMag();
   }
   const stopPan=startEdgePan(()=>lastE,visibleBand,(px,py,e)=>{
     if(!moved) return; panX+=px; panY+=py; move(e);
   });
   function up(){
     stopPan();
+    if(mag){ mag.remove(); mag=null; }
     window.removeEventListener("pointermove",move);
     window.removeEventListener("pointerup",up);
     window.removeEventListener("pointercancel",up);
@@ -4398,6 +4665,8 @@ function updateProps(){
      next field. The sheet opens only from the bar / second tap. */
   mini.classList.toggle("on",!propsExpanded);
   bar.classList.toggle("on",propsExpanded);
+  mini.classList.toggle("checkSel",f.type==="check");
+  bar.classList.toggle("checkSel",f.type==="check");
   $("#miniDot").style.background=signerColor(f.signer);
   $("#miniTxt").textContent=displaySigner(f.signer)+" · "+f.label;
   $("#propSizeReadout").textContent=sizeReadout(f);
@@ -4490,7 +4759,7 @@ function setFieldType(f,newType){
   if(f.label===TYPE_LABEL[old]) f.label=TYPE_LABEL[newType];
   f.type=newType;
   const size=TYPE_SIZE[f.type];
-  if(f.type==="check"){ f.w=f.h=Math.max(28,Math.min(f.w,f.h)); }
+  if(f.type==="check"){ const cx=f.x+f.w/2,cy=f.y+f.h/2; f.w=f.h=18; f.x=cx-9; f.y=cy-9; }
   else{ f.w=Math.max(f.w,Math.min(size.w,150)); f.h=Math.max(f.h,size.h); }
   f.x=clamp(f.x,0,p.wPt-f.w); f.y=clamp(f.y,0,p.hPt-f.h);
   f.format=f.type==="date"?"date":(f.format==="date"?"text":f.format);
@@ -4536,6 +4805,14 @@ function miniGrow(dir){
   const f=getField(selectedId); if(!f) return;
   growField(f,dir); commitHistory(); renderFields(); ensureFieldVisible(f);
 }
+document.querySelectorAll("[data-mini-nudge]").forEach(b=>{
+  const d=b.dataset.miniNudge.split(",").map(Number);
+  wireNudgeRepeat(b,()=>{
+    const f=getField(selectedId); if(!f) return;
+    nudgeField(f,d[0],d[1]);
+    renderFields(); ensureFieldVisible(f);
+  },()=>commitHistory());
+});
 $("#miniSizeDown").addEventListener("click",()=>miniGrow(-1));
 $("#miniSizeUp").addEventListener("click",()=>miniGrow(1));
 $("#propSizeDown").addEventListener("click",()=>miniGrow(-1));
@@ -4549,7 +4826,7 @@ document.querySelectorAll("[data-nudge]").forEach(b=>b.addEventListener("click",
 document.querySelectorAll("[data-resize]").forEach(b=>b.addEventListener("click",()=>{
   const f=getField(selectedId); if(!f) return;
   const p=pages[f.page-1], d=b.dataset.resize.split(",");
-  if(d[0]==="w") f.w=clamp(f.w+ +d[1],24,p.wPt-f.x);
+  if(d[0]==="w") f.w=clamp(f.w+ +d[1],f.type==="check"?10:24,p.wPt-f.x);
   else f.h=clamp(f.h+ +d[1],18,p.hPt-f.y);
   if(f.type==="check") f.h=f.w;
   if(d[0]==="h"&&(f.type==="text"||f.type==="date")){
@@ -5060,6 +5337,7 @@ let linkBusy=false;
 function showFinishPop(html){
   $("#finishBox").innerHTML=
     '<button type="button" class="finishX" id="finishX" aria-label="סגירה">✕</button>'+html;
+  wireTitleInput();
   $("#finishPop").classList.add("on");
   document.body.classList.add("popOpen");
   $("#finishX").addEventListener("click",closeFinishPop);
@@ -5108,7 +5386,7 @@ function finishForm(){
     refreshSignerUI(); updateHint();
     if(remoteFormId&&remoteCompleteState!=="done") completeRemoteForm();
     if(used.length>1){ openSignStart(); return; }
-    showFinishPop('<h2>הושלם ✓</h2><div class="sub">צד אחד · '+esc(displaySigner(used[0]))+' · הכול מולא.</div>'+
+    showFinishPop('<h2>הושלם ✓</h2><div class="sub">צד אחד · '+esc(displaySigner(used[0]))+' · הכול מולא.</div>'+titleInputHtml()+
       '<button id="popDownload" class="primary choiceBtn"><span class="choiceTtl">הורד PDF חתום</span></button>'+
       '<button id="popFinalView" class="choiceBtn"><span class="choiceTtl">👁 תצוגה סופית</span></button>'+
       '<button id="popMany" class="choiceBtn"><span class="choiceTtl">קישור לרבים</span>'+
@@ -5125,7 +5403,7 @@ function finishForm(){
        a lone red field is a red side — say so): fill it myself, or
        send straight a link for many. No forcing, no guessing. */
     const only=used[0];
-    showFinishPop('<h2>סיום</h2><div class="sub">צד אחד · '+esc(displaySigner(only))+'. שתי אפשרויות:</div>'+
+    showFinishPop('<h2>סיום</h2><div class="sub">צד אחד · '+esc(displaySigner(only))+'. שתי אפשרויות:</div>'+titleInputHtml()+
       '<button id="popFillMine" class="primary choiceBtn"><span class="choiceTtl">✍️ מלא בעצמי</span>'+
       '<small>ממלאים עכשיו את ה'+esc(colorName(only))+', ובסוף מורידים PDF חתום.</small></button>'+
       '<button id="popMany" class="choiceBtn"><span class="choiceTtl">שלח ישר — קישור לרבים</span>'+
@@ -5148,7 +5426,7 @@ function finishForm(){
   const mine=used[0], nextUser=used[1];
   showFinishPop('<h2>סיום</h2><div class="sub">'+
     esc(used.map(displaySigner).join(" · "))+
-    '. לא חייבים למלא קודם — שתי אפשרויות:</div>'+
+    '. לא חייבים למלא קודם — שתי אפשרויות:</div>'+titleInputHtml()+
     '<button id="popFillMine" class="primary choiceBtn"><span class="choiceTtl">✍️ מלא את החלק שלי עכשיו</span>'+
     '<small>ה'+esc(colorName(mine))+' שלי. בסוף קופץ קישור למשתמש הבא.</small></button>'+
     '<button id="popSendStraight" class="choiceBtn"><span class="choiceTtl">שלח ישר למשתמש הבא</span>'+
@@ -5255,7 +5533,7 @@ function openLinkScreen(state){
         ? "כל מי שפותח רואה רק את הטופס וממלא בעותק נפרד משלו. אצלך בטבלה רואים מי מילא ומי לא."
         : "מקבל הקישור רואה רק את הטופס וממלא רק את ה"+
           esc(colorName(rec.next||state.next||"חותם 2"))+
-          " שלו. אצלך בטבלה רואים מי מילא ומי לא.")+'</div>'+
+          " שלו. אצלך בטבלה רואים מי מילא ומי לא.")+'</div>'+titleInputHtml()+
       '<textarea id="linkInput" class="linkInput" readonly rows="2" aria-label="הקישור">'+esc(rec.link)+'</textarea>'+
       '<button id="linkShare" class="primary choiceBtn"><span class="choiceTtl">העבר ישר לוואטסאפ</span></button>'+
       '<button id="linkCopy" class="choiceBtn"><span class="choiceTtl">העתק קישור</span></button>'+
@@ -5611,6 +5889,18 @@ document.addEventListener("keydown",e=>{
     deleteField(selectedId);
   }
   if(e.key==="Escape"&&quickPlace) hideQuickBar();
+  /* arrow keys fine-position the selected field (Shift = bigger
+     step) — precise arrangement of a small V square on desktop */
+  if(selectedId!=null&&pdfDoc&&!$("#signMode").classList.contains("on")&&
+     ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
+    const f=getField(selectedId);
+    if(f){ e.preventDefault();
+      const st=e.shiftKey?5:1;
+      nudgeField(f,e.key==="ArrowRight"?st:e.key==="ArrowLeft"?-st:0,
+                   e.key==="ArrowDown"?st:e.key==="ArrowUp"?-st:0);
+      commitHistory(); renderFields(); ensureFieldVisible(f);
+    }
+  }
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); undo(); }
   /* Ctrl +/−/0 zoom the document only, never the whole screen */
   if((e.ctrlKey||e.metaKey)&&pdfDoc&&!$("#signMode").classList.contains("on")){
@@ -5644,6 +5934,8 @@ $("#addSignerBtn").addEventListener("click",()=>{
     toast("עכשיו ממקמים שדות עבור "+name);
   });
 });
+$("#formTitleBtn").addEventListener("click",()=>askFormTitle());
+$("#deskTitleBtn").addEventListener("click",()=>askFormTitle());
 $("#renameSignerBtn").addEventListener("click",()=>{
   askText("שם החותם", currentSigner, name=>{
     if(name===currentSigner) return;
@@ -5760,8 +6052,11 @@ function ctlLiveSig(rec){
     .map(n=>{ const st=signerStatus(n);
       return n+":"+st.done+"/"+st.total+":"+(st.confirmed?1:0); }).join(",");
   const kids=rec&&Array.isArray(rec.children)
-    ? rec.children.map(c=>c.id+":"+(c.status||"")).join(",") : "";
-  return counts+"|"+(rec?rec.id+":"+rec.status+":"+kids+":"+
+    ? rec.children.map(c=>c.id+":"+(c.status||"")+":"+
+        (cleanPersonName(c.fillerName||c.name||"")||"")).join(",") : "";
+  const names=signersList().filter(n=>fields.some(f=>f.signer===n))
+    .map(n=>localFillerName(n)).join(",");
+  return counts+"|"+names+"|"+fileName+"|"+(rec?rec.id+":"+rec.status+":"+kids+":"+
       (rec.opened_at||rec.openedAt||"")+":"+(rec.completed_at||rec.completedAt||""):"")+
     "|"+(allSignersDone()?1:0);
 }
@@ -5797,11 +6092,13 @@ function openControlScreen(){
   const manyRec=curRec&&curRec.mode==="many"?curRec:null;
   let html='<div class="signTop"><button id="ctlClose">→ עריכה</button>'+
     '<span class="who">שליטה</span></div>'+
-    '<div class="card ctlCard"><h2>מי מילא</h2>'+
-    '<div class="sub">«'+esc(cleanFormTitle(fileName))+'» · '+
+    '<div class="card ctlCard"><h2>מי מילא — «'+esc(cleanFormTitle(fileName))+'»</h2>'+
+    '<div class="sub">'+
     (manyRec?"קישור לרבים — כל פותח בעותק נפרד משלו"
       :curRec?"קישור למשתמש הבא"
-      :"עדיין לא נשלח קישור")+'</div>';
+      :"עדיין לא נשלח קישור")+'</div>'+
+    '<div style="margin:0 0 12px"><button id="ctlTitleBtn">✎ כותרת לטופס: «'+
+    esc(cleanFormTitle(fileName))+'»</button></div>';
   if(manyRec){
     html+='<div id="ctlStatus"><div id="ctlChildren">'+
       childrenHtml(manyRec)+'</div></div>';
@@ -5813,8 +6110,10 @@ function openControlScreen(){
       const done=st.filled&&(st.confirmed||signerFilledActual(n));
       const wait=!done&&(st.done>0||
         (curRec&&curRec.status==="opened"&&curRec.next===n));
-      return {who:displaySigner(n),
-        sub:(i===0?"הצד שלך — אפשר למלא, לא חייב":"ממלא")+
+      const nm=localFillerName(n)||recFillerName(curRec,n);
+      return {who:nm||displaySigner(n),
+        sub:(nm?displaySigner(n)+" · ":"")+
+            (i===0?"הצד שלך — אפשר למלא, לא חייב":"ממלא")+
             " · מולאו "+st.done+" מתוך "+st.total,
         kind:done?"done":wait?"wait":"todo",
         status:done?"מילא ✓":wait?"בטיפול":"לא מילא",
@@ -5844,6 +6143,8 @@ function openControlScreen(){
   $("#signInner").innerHTML=html;
   lastCtlSig=ctlLiveSig(curRec);
   $("#ctlClose").addEventListener("click",closeSign);
+  const ctb=$("#ctlTitleBtn");
+  if(ctb) ctb.addEventListener("click",()=>askFormTitle(()=>openControlScreen()));
   document.querySelectorAll("[data-signer]").forEach(b=>b.addEventListener("click",()=>{
     startCards(b.dataset.signer);
   }));
@@ -5994,7 +6295,8 @@ function stageValueHtml(f,scale){
 }
 function stageFieldHtml(f,cur,scale){
   const color=signerColor(f.signer);
-  return '<div class="stageField'+(cur?" cur":" other")+(f.value?" filled":"")+'" data-stageid="'+f.id+'"'+
+  return '<div class="stageField'+(cur?" cur":" other")+(f.value?" filled":"")+
+    (f.type==="check"?" checkField":"")+'" data-stageid="'+f.id+'"'+
     ' style="left:'+(f.x*scale)+'px;top:'+(f.y*scale)+'px;width:'+(f.w*scale)+'px;height:'+(f.h*scale)+'px;'+
     'border-color:'+color+';background:'+color+(cur?"26":"14")+'"'+
     (cur?' role="button" aria-label="הנתון במסמך — גררו אותו למקום המדויק על השורה"':"")+'>'+
@@ -6177,8 +6479,8 @@ function wireStageField(f){
       const dx=(e.clientX-startX+panX)/s, dy=(e.clientY-startY+panY)/s;
       if(Math.abs(dx)+Math.abs(dy)>1) moved=true;
       if(isHandle){
-        f.w=clamp(orig.w+dx,24,p.wPt-f.x);
-        f.h=clamp(orig.h+dy,18,p.hPt-f.y);
+        f.w=clamp(orig.w+dx,f.type==="check"?10:24,p.wPt-f.x);
+        f.h=clamp(orig.h+dy,f.type==="check"?10:18,p.hPt-f.y);
         if(f.type==="check") f.h=f.w;
         if(f.type==="text"||f.type==="date"){
           f.fontSize=clamp(Math.round(f.h*0.75),6,72); f.sizeSet=true;
@@ -6817,11 +7119,17 @@ function docIdFor(bytes){
 }
 function packObject(over){
   over=over||{};
+  const cleanFields=sanitizeFields(over.fields||fields);
+  const names=fillerNamesFromFields(cleanFields);
+  let meta=over.meta!==undefined?over.meta:docMeta;
+  if(Object.keys(names).length)
+    meta=Object.assign({},meta||{},{fillerNames:
+      Object.assign({},(meta&&meta.fillerNames)||{},names)});
   return {app:"vrk-pdf",version:2,name:over.name||fileName,docId:docIdFor(pdfBytes),
     pdfBase64:bytesToB64(pdfBytes),
-    fields:sanitizeFields(over.fields||fields),
+    fields:cleanFields,
     confirmed:over.confirmed||confirmedSigners,
-    meta:over.meta!==undefined?over.meta:docMeta};
+    meta:meta};
 }
 function exportPackage(){
   if(!fields.length){ toast("קודם מקמו שדות על המסמך, ואז אפשר לשלוח לחותם."); return; }
@@ -6846,7 +7154,8 @@ function buildStandaloneHtml(pack){
   const th=q("#trackHomeBtn"); if(th) th.hidden=true;
   q("#modal").className=""; q("#toast").className=""; q("#toast").textContent="";
   const fa=q("#finalApproval"); if(fa){ fa.className=""; q("#finalPages").innerHTML=""; }
-  q("#propsBar").className=""; q("#miniBar").className=""; q("#quickBar").className=""; q("#quickBar").innerHTML="";
+  q("#propsBar").className=""; q("#miniBar").className="";
+  const cm=q("#checkMagnifier"); if(cm) cm.remove(); q("#quickBar").className=""; q("#quickBar").innerHTML="";
   const fsh=q("#fillSheet"); if(fsh){ fsh.className=""; q("#fillSheetInner").innerHTML=""; }
   const fpb2=q("#finalPreviewBtn"); if(fpb2){ fpb2.textContent="👁 איך ייראה סופי"; fpb2.setAttribute("aria-pressed","false"); }
   q("#fileInfo").textContent=""; q("#hint").textContent="";
@@ -7012,7 +7321,13 @@ function loadTracked(){
       if(clean!==r.title){ r.title=clean; changed=true; }
       for(const c of (Array.isArray(r.children)?r.children:[]))
         for(const k of ["name","signerName","fillerName"])
-          if(c[k]&&cleanFormTitle(c[k])!==c[k]){ c[k]=cleanFormTitle(c[k]); changed=true; }
+          if(c[k]&&cleanPersonName(c[k])!==c[k]){
+            c[k]=cleanPersonName(c[k]); changed=true; }
+      if(r.fillerNames&&typeof r.fillerNames==="object")
+        for(const k of Object.keys(r.fillerNames)){
+          const nm=cleanPersonName(r.fillerNames[k]);
+          if(nm!==r.fillerNames[k]){ r.fillerNames[k]=nm; changed=true; }
+        }
     }
     trackedForms.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
     if(changed) saveTracked();
@@ -7084,9 +7399,13 @@ function fmtWhen(ts){
   return d.toLocaleDateString("he-IL")+" "+
     d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"});
 }
+function childFillerName(c){
+  return cleanPersonName(c.fillerName||c.name||c.signerName||"")||
+    fillerNameFromPack(c.pack||c,null)||
+    fillerNameFromFields(c.fields||[],null);
+}
 function childName(c,i){
-  const raw=c.name||c.signerName||c.fillerName;
-  return raw?cleanFormTitle(raw):("ממלא "+(i+1));
+  return childFillerName(c)||("ממלא "+(i+1));
 }
 const downloadingIds=new Set(), downloadedIds=new Set();
 /* ---- the creator's one simple table, per form ----
@@ -7129,7 +7448,9 @@ function childrenRows(rec){
     const done=c.status==="completed", opened=c.status==="opened"||done;
     const when=done?fmtWhen(c.completed_at||c.completedAt)
               :opened?fmtWhen(c.opened_at||c.openedAt):"";
-    return {who:childName(c,i),sub:"עותק אישי",
+    const nm=childFillerName(c);
+    return {who:nm||("ממלא "+(i+1)),
+      sub:nm?("ממלא "+(i+1)+" · עותק אישי"):"עותק אישי",
       kind:done?"done":opened?"wait":"todo",
       status:done?"מילא ✓":opened?"בטיפול · נפתח":"לא מילא",
       when:when,
@@ -7144,6 +7465,39 @@ function childrenRows(rec){
 function childrenHtml(rec){
   return ownerTableHtml(childrenRows(rec),
     {empty:"עדיין אף אחד לא פתח את הקישור. ברגע שמישהו יפתח — הוא יופיע כאן בטבלה, בעותק נפרד משלו."});
+}
+/* a completed many-child's name lives in its signed copy's name
+   field: fetch it once (owner token), remember it on the record,
+   and the table shows «נבו» instead of «ממלא 1» from then on */
+const childNameBusy=new Set(), childNameTried=new Set();
+async function enrichChildNames(rec){
+  if(!rec||rec.mode!=="many"||!API_BASE) return false;
+  let changed=false;
+  for(const c of (Array.isArray(rec.children)?rec.children:[])){
+    if(c.status!=="completed"||childFillerName(c)) continue;
+    if(childNameBusy.has(c.id)||childNameTried.has(c.id)) continue;
+    childNameBusy.add(c.id);
+    try{
+      let nm="";
+      const copy=await fetchSignedCopy(c.id,rec.ownerToken).catch(()=>null);
+      if(copy&&copy.pack) nm=fillerNameFromPack(copy.pack,null);
+      if(!nm){
+        const data=await apiJson("/api/forms/"+encodeURIComponent(c.id))
+          .catch(()=>null);
+        if(data&&data.pack) nm=fillerNameFromPack(data.pack,null);
+        if(!nm&&data) nm=cleanPersonName(data.fillerName||data.name||"");
+      }
+      childNameTried.add(c.id);
+      if(nm){ c.fillerName=nm; changed=true; }
+    }catch(e){ childNameTried.add(c.id); }
+    finally{ childNameBusy.delete(c.id); }
+  }
+  if(changed){
+    saveTracked(); renderDeskSide(); updateControlLive(rec);
+    if(rec.id===currentTrackId&&$("#manyTrack"))
+      renderManyTrackScreen(rec,{});
+  }
+  return changed;
 }
 function wireChildDownloads(root,rec){
   if(!root) return;
@@ -7185,6 +7539,7 @@ async function sendViaServer(pack,sender,next,mode){
       requiredSigners:Array.isArray(meta.requiredSigners)?meta.requiredSigners:[],
       optionalSigners:Array.isArray(meta.optionalSigners)?meta.optionalSigners:[],
       doneSigners:orderedSigners().filter(n=>signerFilledActual(n)),
+      fillerNames:fillerNamesFromFields(fields),
       signerCounts:orderedSigners().map(n=>{
         const mine=fields.filter(f=>f.signer===n);
         return {name:n,total:mine.length,
@@ -7277,8 +7632,12 @@ function trackListHtml(excludeId){
     const done=r.mode==="many"?manyDoneCount(r)>0:recRequiredDone(r);
     const wait=!done&&(r.mode==="many"?(r.children||[]).length>0
       :r.status==="opened"||r.status==="completed");
+    const names=r.mode==="many"
+      ? (r.children||[]).map(c=>childFillerName(c)).filter(Boolean)
+      : Object.values(r.fillerNames||{}).map(cleanPersonName).filter(Boolean);
     return {who:cleanFormTitle(r.title),
-      sub:r.mode==="many"?"קישור לרבים · "+manyStatusText(r):"קישור למשתמש הבא",
+      sub:(r.mode==="many"?"קישור לרבים · "+manyStatusText(r):"קישור למשתמש הבא")+
+        (names.length?" · "+names.join(", "):""),
       kind:done?"done":wait?"wait":"todo",
       status:done?"מילא ✓":wait?"בטיפול":"לא מילא",
       when:r.createdAt?fmtWhen(r.createdAt):"",
@@ -7326,7 +7685,8 @@ function renderManyTrackScreen(rec,opts){
     esc(rec.link)+'</textarea><button id="trackCopy">העתק קישור</button></div>'+
     '<div class="trackBtns">'+
     '<button id="trackWa" class="primary">💬 שלח בוואטסאפ</button>'+
-    '<button id="trackRefresh">↻ בדוק עכשיו מי מילא</button></div>'+
+    '<button id="trackRefresh">↻ בדוק עכשיו מי מילא</button>'+
+    '<button id="trackTitleBtn">✎ כותרת לטופס</button></div>'+
     childrenHtml(rec)+
     trackListHtml(rec.id)+'</div>';
   $("#sendInner").innerHTML=html;
@@ -7336,13 +7696,17 @@ function renderManyTrackScreen(rec,opts){
   $("#trackCopy").addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
   $("#trackWa").addEventListener("click",()=>shareLink(rec));
   $("#trackRefresh").addEventListener("click",()=>refreshTrackStatus(rec,false));
+  const ttb=$("#trackTitleBtn");
+  if(ttb) ttb.addEventListener("click",()=>
+    askRecTitle(rec,()=>renderManyTrackScreen(rec,{})));
+  enrichChildNames(rec);
 }
 function renderTrackScreen(rec,opts){
   opts=opts||{};
   if(rec&&rec.mode==="many"&&!opts.notice){ renderManyTrackScreen(rec,opts); return; }
   let html='<div class="signTop"><button id="trackClose">→ חזרה</button>'+
     '<span class="who">📊 מעקב</span></div><div class="card">'+
-    '<h2>מעקב</h2>';
+    '<h2>'+(rec?"מי מילא — «"+esc(cleanFormTitle(rec.title))+"»":"מעקב")+'</h2>';
   if(opts.notice) html+=noticeHtml(opts.notice,opts.detail);
   if(pendingFallback&&opts.notice)
     html+='<div class="trackBtns">'+
@@ -7365,8 +7729,10 @@ function renderTrackScreen(rec,opts){
       const sideDone=recSideDone(rec,c);
       const isNext=c.name===rec.next;
       const wait=!sideDone&&((c.done||0)>0||(isNext&&opened));
-      return {who:displaySigner(c.name),
-        sub:(i===0?"הצד שלך — אפשר למלא, לא חייב":"ממלא")+
+      const nm=recFillerName(rec,c.name);
+      return {who:nm||displaySigner(c.name),
+        sub:(nm?displaySigner(c.name)+" · ":"")+
+          (i===0?"הצד שלך — אפשר למלא, לא חייב":"ממלא")+
           (c.total?" · מולאו "+recSideDoneCount(rec,c)+" מתוך "+c.total:""),
         kind:sideDone?"done":wait?"wait":"todo",
         status:sideDone?"מילא ✓":wait?"בטיפול · נפתח":"לא מילא",
@@ -7387,6 +7753,7 @@ function renderTrackScreen(rec,opts){
       '<button id="trackWa" class="primary">💬 שלח בוואטסאפ</button></div>'+
       '<div class="trackBtns">'+
       '<button id="trackRefresh">↻ בדוק עכשיו אם מילא</button>'+
+      '<button id="trackTitleBtn">✎ כותרת לטופס</button>'+
       '<button id="trackDl" class="'+(done?"primary":"")+'" '+(done?"":"disabled")+'>⬇ הורדת PDF חתום</button></div>'+
       '<div class="linkRow"><input id="trackEmail" inputmode="email" placeholder="מייל לשליחת הטופס החתום" '+
       'value="'+esc(rec.toEmail||"")+'" aria-label="מייל לשליחת הטופס החתום" style="direction:rtl;text-align:start" />'+
@@ -7431,6 +7798,9 @@ function renderTrackScreen(rec,opts){
     }
   });
   $("#trackRefresh").addEventListener("click",()=>refreshTrackStatus(rec,false));
+  const ttb2=$("#trackTitleBtn");
+  if(ttb2) ttb2.addEventListener("click",()=>
+    askRecTitle(rec,()=>renderTrackScreen(rec,{})));
   $("#trackDl").addEventListener("click",()=>downloadTrackedPdf(rec));
   const rowDl=$("#trackRowDl");
   if(rowDl) rowDl.addEventListener("click",()=>downloadTrackedPdf(rec));
@@ -7560,6 +7930,14 @@ async function syncTrackedCounts(rec){
           rec.signerCounts=nextCounts; changed=true;
         }
         const meta=copy.pack.meta||{};
+        const packNames=Object.assign({},meta.fillerNames||{},
+          fillerNamesFromFields(packFields));
+        if(Object.keys(packNames).length&&
+           JSON.stringify(Object.assign({},rec.fillerNames||{},packNames))!==
+             JSON.stringify(rec.fillerNames||{})){
+          rec.fillerNames=Object.assign({},rec.fillerNames||{},packNames);
+          changed=true;
+        }
         if(Array.isArray(meta.requiredSigners)&&meta.requiredSigners.length)
           rec.requiredSigners=meta.requiredSigners;
         if(Array.isArray(meta.optionalSigners))
@@ -7702,6 +8080,13 @@ async function syncOwnerFields(rec){
             :mine.filter(f=>f.value).length};
       });
     }
+    const localNames=fillerNamesFromFields(fields);
+    if(Object.keys(localNames).length&&
+       JSON.stringify(Object.assign({},rec.fillerNames||{},localNames))!==
+         JSON.stringify(rec.fillerNames||{})){
+      rec.fillerNames=Object.assign({},rec.fillerNames||{},localNames);
+      changed=true;
+    }
     if(changed){
       saveTracked();
       renderFields(); refreshSignerUI(); updateHint();
@@ -7738,18 +8123,29 @@ async function refreshTrackStatus(rec,silent){
   const prev=rec.status;
   const prevKids=JSON.stringify(rec.children||[]);
   const prevSig=JSON.stringify([rec.status,rec.signerCounts||[],
-    rec.doneSigners||[]]);
+    rec.doneSigners||[],rec.fillerNames||{},
+    (rec.children||[]).map(c=>c.id+":"+(c.fillerName||""))]);
   try{
     const data=await apiJson("/api/forms/"+encodeURIComponent(rec.id)+"/status",
       {headers:{"X-Owner-Token":rec.ownerToken}});
     if(data&&data.status) rec.status=data.status;
     if(data&&data.mode) rec.mode=data.mode;
-    if(data&&Array.isArray(data.children)) rec.children=data.children;
+    if(data&&Array.isArray(data.children)){
+      /* the server list replaces ours every poll — a filler name
+         we already learned from a signed copy must survive it */
+      const known={};
+      for(const c of (rec.children||[]))
+        if(childFillerName(c)) known[c.id]=childFillerName(c);
+      rec.children=data.children;
+      for(const c of rec.children)
+        if(!childFillerName(c)&&known[c.id]) c.fillerName=known[c.id];
+    }
     for(const k of ["opened_at","completed_at","created_at","updated_at",
                     "openedAt","completedAt","createdAt"])
       if(data&&data[k]) rec[k]=data[k];
     saveTracked();
     if(rec.mode==="many"){
+      await enrichChildNames(rec);
       if(rec.id===currentTrackId&&$("#manyTrack")&&
          JSON.stringify(rec.children||[])!==prevKids&&
          !downloadingIds.size)
@@ -7769,7 +8165,8 @@ async function refreshTrackStatus(rec,silent){
        and summary are right even with no document open */
     if(await syncTrackedCounts(rec)) merged=true;
     const sigChanged=prevSig!==JSON.stringify([rec.status,
-      rec.signerCounts||[],rec.doneSigners||[]]);
+      rec.signerCounts||[],rec.doneSigners||[],rec.fillerNames||{},
+      (rec.children||[]).map(c=>c.id+":"+(c.fillerName||""))]);
     if(rec.id===currentTrackId&&$("#sendMode").classList.contains("on")&&
        $("#trackMsg")&&(prev!==rec.status||sigChanged)&&!downloadingIds.size)
       renderTrackScreen(rec,{});
@@ -7959,15 +8356,20 @@ async function saveRemoteProgress(){
   try{
     const blob=await buildSignedPdfBlob();
     const signedPdfBase64=blob?bytesToB64(new Uint8Array(await blob.arrayBuffer())):null;
+    const myNames=fillerNamesFromFields(fields);
+    const myName=requiredSigners().map(n=>myNames[n]).find(Boolean)||
+      Object.values(myNames)[0]||"";
     const pack=packObject({meta:Object.assign({},docMeta||{},
       {mode:(docMeta&&docMeta.mode)||remoteMode||"chain",formId:remoteFormId,
        requiredSigners:requiredSigners(),
        optionalSigners:optionalSigners(),
+       fillerNames:myNames,fillerName:myName,
        filledBy:confirmedSigners.slice()})});
     await apiJson("/api/forms/"+encodeURIComponent(remoteFormId)+"/complete",
       {method:"POST",headers:{"Content-Type":"application/json"},
        body:JSON.stringify({pack:pack,signedPdfBase64:signedPdfBase64,
-         progress:false,filledBy:confirmedSigners.slice()})});
+         progress:false,filledBy:confirmedSigners.slice(),
+         fillerName:myName,fillerNames:myNames})});
     remoteSaveState="done";
     remoteCompleteState="done";
     remoteStatus="completed";
@@ -8369,8 +8771,10 @@ function renderDeskSide(){
       const counts=list.map(n=>{ const st=signerStatus(n);
         return n+":"+st.done+"/"+st.total+":"+(st.confirmed?1:0); }).join(",");
       const kids=rec&&rec.mode==="many"
-        ? (rec.children||[]).map(c=>c.id+":"+(c.status||"")).join(",") : "";
-      const sig=(rec?rec.mode+":"+rec.status:"")+"|"+counts+"|"+kids+"|"+[...downloadingIds].join(",")+
+        ? (rec.children||[]).map(c=>c.id+":"+(c.status||"")+":"+
+            (cleanPersonName(c.fillerName||c.name||"")||"")).join(",") : "";
+      const deskNames=list.map(n=>localFillerName(n)).join(",");
+      const sig=(rec?rec.mode+":"+rec.status:"")+"|"+counts+"|"+deskNames+"|"+kids+"|"+[...downloadingIds].join(",")+
         "|"+[...downloadedIds].join(",");
       if(who.dataset.sig!==sig){
         who.dataset.sig=sig;
@@ -8388,8 +8792,10 @@ function renderDeskSide(){
             const done=st.filled&&(st.confirmed||signerFilledActual(n));
             const wait=!done&&(st.done>0||
               (rec&&(rec.status==="opened"||rec.status==="completed")&&rec.next===n));
-            return {who:displaySigner(n),
-              sub:(i===0?"הצד שלך — לא חייב למלא":"ממלא")+
+            const nm=localFillerName(n)||recFillerName(rec,n);
+            return {who:nm||displaySigner(n),
+              sub:(nm?displaySigner(n)+" · ":"")+
+                  (i===0?"הצד שלך — לא חייב למלא":"ממלא")+
                   " · מולאו "+st.done+" מתוך "+st.total,
               kind:done?"done":wait?"wait":"todo",
               status:done?"מילא ✓":wait?"בטיפול":"לא מילא",
