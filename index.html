@@ -1473,6 +1473,36 @@ try{if(new URLSearchParams(location.search).get("form"))
   .finishBox .titleRow{margin-bottom:4px}
   #ctlTitleBtn,#trackTitleBtn{min-height:48px;border-radius:12px;font-size:15px;
     font-weight:800;padding:6px 16px}
+  /* ---- v30.12ט: a link never fills a field; finish lives by the thumb ----
+     Creating / copying a link changes NO field and marks nothing filled.
+     Today's date appears only when the filler actually reaches their
+     own date field, labelled as automatic and changeable, and it counts
+     only after they move on with Next. The finish / pass-on button sits
+     in one fixed spot above the dock, thumb-reach, never to be searched
+     for; the link popup leads with the one action (WhatsApp / copy). */
+  #finishFab{position:fixed;z-index:47;right:12px;left:auto;
+    bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    min-height:60px;padding:10px 26px;border-radius:999px;
+    font-size:18px;font-weight:800;display:none;
+    box-shadow:0 10px 26px rgba(21,128,61,.42)}
+  body.hasDoc:not(.appHome) #finishFab{display:inline-flex}
+  body.fillMode #finishFab,body.finalPreview #finishFab,body.popOpen #finishFab,
+  body.hasSelection #finishFab,body.recipientOnly #finishFab{display:none!important}
+  body:has(#smartBanner.on) #finishFab,body:has(#reviewBar.on) #finishFab,
+  body:has(#quiz.on) #finishFab,body:has(#propsBar.on) #finishFab{display:none!important}
+  @media (min-width:1024px){
+    /* clear of the side panel; the dock is a side rail there */
+    #finishFab{right:408px;bottom:22px}
+  }
+  .autoDateNote{grid-column:1/-1;background:#e8f7ee;border:1.5px solid #22c55e;
+    color:#14532d;border-radius:12px;padding:8px 12px;font-size:14px;
+    font-weight:700;line-height:1.45;text-align:center}
+  .finishBox{max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain}
+  .finishBox .choiceBtn{align-items:center;text-align:center;min-height:64px}
+  .finishBox .choiceBtn small{text-align:center}
+  .finishBox .linkGhost{width:100%;min-height:52px;margin-top:10px;border:none;
+    background:none;box-shadow:none;color:var(--muted);font-size:15.5px;font-weight:700}
+  .finishBox .titleRow{margin:16px 0 0}
 </style>
 </head>
 <body>
@@ -1487,7 +1517,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ח · שם ממלא מהעותק החתום · כותרת לטופס · V קטן ומדויק</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ט · קישור לא ממלא שדות · תאריך רק בהגעה לשדה · כפתור סיום ליד האגודל</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1541,6 +1571,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>
     <span class="deskLbl">סימון V</span></button>
 </div></div>
+<button type="button" id="finishFab" class="primary" aria-label="סיום — מעבר לשלב הבא">סיום ✓</button>
 <div id="placePill"></div>
 <div id="smartBanner">
   <div class="txt" id="smartBannerTxt"></div>
@@ -1707,7 +1738,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ח · שם ממלא מהעותק החתום · כותרת לטופס · V קטן ומדויק</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12ט · קישור לא ממלא שדות · תאריך רק בהגעה לשדה · כפתור סיום ליד האגודל</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1769,7 +1800,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 30.12.2026ח · שם ממלא מהעותק החתום, כותרת לטופס, V קטן ומדויק</p>
+  <p class="privacy">גרסה 30.12.2026ט · קישור לא ממלא שדות, תאריך רק בהגעה לשדה, כפתור סיום ליד האגודל</p>
  </div>
 </section>
 
@@ -2085,7 +2116,11 @@ function applyDateInput(f,inp){
   if(inp.value!==masked) inp.value=masked;
   const digits=masked.replace(/\D/g,"");
   const iso=parseDateText(masked);
+  const prevIso=f.value&&f.value.iso;
   f.value=iso?{text:formatDate(iso),iso:iso}:null;
+  /* typing a different date is the user's own choice; re-rendering
+     the same automatic date must not silently confirm it */
+  if(iso!==prevIso) f.autoDate=false;
   const bad=digits.length>0&&!iso;
   inp.setAttribute("aria-invalid",bad?"true":"false");
   const msg=document.getElementById(inp.id+"Msg");
@@ -2108,15 +2143,34 @@ function dateBlockToast(f,inp){
   if(inp) inp.focus({preventScroll:true});
 }
 /* today by default where it fits (signing date), never for a
-   birth date. Prefilled once when filling opens, so clearing it
-   afterwards stays cleared. */
+   birth date — but ONLY when the filler actually arrives at
+   their own date field, clearly labelled, and it counts as
+   filled only once they move on with Next (confirmAutoDate).
+   Opening the fill screen, creating a link or copying a link
+   must never put a date on the page or mark a side filled:
+   that was the bug — every date of the side was prefilled the
+   moment filling opened, so the link popup sat over a date
+   nobody had entered. Clearing or skipping stays cleared. */
 function dateDefaultApplies(f){
   return !/לידה|birth/i.test(f.label||"");
 }
-function prefillTodayDates(list){
-  for(const f of list||[])
-    if(isDateField(f)&&!f.value&&dateDefaultApplies(f))
-      f.value={text:formatDate(todayIso()),iso:todayIso()};
+function arriveAtDateField(f){
+  if(!f||!isDateField(f)||f.value||f.dateCleared||!dateDefaultApplies(f)) return;
+  f.value={text:formatDate(todayIso()),iso:todayIso()};
+  f.autoDate=true;   /* shown, not yet the user's */
+}
+function confirmAutoDate(f){ if(f) f.autoDate=false; }
+function stripUnconfirmedAutoDates(){
+  let changed=false;
+  for(const f of fields)
+    if(f.autoDate){ f.value=null; f.autoDate=false; changed=true; }
+  if(changed){ renderFields(); refreshSignerUI(); updateHint(); }
+  return changed;
+}
+function autoDateNoteHtml(f){
+  return f&&f.autoDate
+    ? '<div class="autoDateNote" role="status">📅 התאריך של היום מולא בשבילך — אפשר לשנות, או לנקה ב־⋯</div>'
+    : "";
 }
 /* per-field writing style, defined by the preparer */
 function ensureStyle(f){
@@ -2346,8 +2400,7 @@ function setFieldKind(f,kind){
     f.type="date"; f.format="date";
     let iso=validIsoDate(oldIso)?oldIso:parseDateText(oldText);
     f.value=iso?{text:formatDate(iso),iso:iso}:null;
-    if(!f.value&&dateDefaultApplies(f))
-      f.value={text:formatDate(todayIso()),iso:todayIso()};
+    f.autoDate=false; f.dateCleared=false;
     if(oldKind==="check"){ f.w=Math.max(f.w,130); f.h=Math.max(f.h,28); }
     if(oldKind==="signature") f.h=clamp(f.h,28,40);
   }else if(kind==="check"){
@@ -2461,7 +2514,7 @@ function sanitizeFields(list){
       format:f.format, fontSize:f.fontSize, font:f.font, align:f.align,
       color:f.color, maxLength:f.maxLength, sample:f.sample, bold:f.bold, sizeSet:!!f.sizeSet };
     ensureStyle(clean);
-    if(f.value && typeof f.value==="object"){
+    if(f.value && !f.autoDate && typeof f.value==="object"){   /* unconfirmed auto-date never travels */
       if(f.type==="signature"){ const u=safeDataUrl(f.value.dataUrl); if(u) clean.value={dataUrl:u}; }
       else if(f.type==="check"){ if(f.value.checked) clean.value={checked:true}; }
       else if(typeof f.value.text==="string" && f.value.text){
@@ -5001,7 +5054,7 @@ function openFillSheet(signer,fieldId){
     return;
   }
   fillSigner=name; currentSigner=name; fillOrder=null;
-  prefillTodayDates(myQueue(name));
+  /* no prefill here: a date appears only on arrival at its field */
   const q=myQueue(name);
   fillOrder=q.map(f=>f.id);
   const byId=fieldId!=null?q.findIndex(f=>f.id===fieldId):-1;
@@ -5014,6 +5067,7 @@ function openFillSheet(signer,fieldId){
 }
 function closeFillSheet(){
   fillOpen=false; fillWide=false; fillOrder=null;
+  stripUnconfirmedAutoDates();   /* leaving mid-date keeps nothing automatic */
   document.body.classList.remove("fillMode");
   $("#fillSheet").classList.remove("on");
   setZoom(1);   /* back to the whole page, edge to edge */
@@ -5036,11 +5090,12 @@ function renderFillSheet(){
   fillIndex=clamp(fillIndex,0,q.length-1);
   const f=q[fillIndex];
   selectedId=f.id;
+  arriveAtDateField(f);
   autoFitFont(f);
   /* zoom is set after the panel below is in the DOM, so the free
      band it must fit is measured with the real panel height */
-  const done=q.filter(x=>x.value).length;
-  const allDone=done===q.length;
+  const done=q.filter(x=>x.value&&!x.autoDate).length;
+  const allDone=q.every(x=>x.value);   /* pressing it confirms the auto-date */
   let inputHtml="";
   if(f.type==="text"&&f.format!=="date"){
     const isNum=f.format==="number";
@@ -5072,7 +5127,7 @@ function renderFillSheet(){
     moreMenuHtml("fill",menuItems)+
     '<button id="fillClose" aria-label="סגירת המילוי וחזרה לעריכה">✕</button></div>'+
     '<div class="fillProg"><div id="fillProgBar" style="width:'+(done/q.length*100)+'%"></div></div>'+
-    inputHtml+
+    inputHtml+autoDateNoteHtml(f)+
     ctlHtml("fill",f)+
     '<div class="fillNav">'+
     '<button type="button" id="fillBack" class="backBtn" '+(fillIndex===0?"disabled ":"")+
@@ -5097,6 +5152,7 @@ function renderFillSheet(){
   $("#fillFinalBtn").addEventListener("click",()=>toggleFinalPreview());
   wireMore("fill",(act,arg)=>{
     if(act==="skip"){
+      if(isDateField(f)){ if(f.autoDate){ f.value=null; f.autoDate=false; } f.dateCleared=true; }
       const qq=myQueue(fillSigner);
       if(fillIndex<qq.length-1){ fillIndex++; fillFocus=true; renderFillSheet(); }
       else{
@@ -5108,11 +5164,13 @@ function renderFillSheet(){
     else if(act==="signer") openFillSheet(arg);
     else if(act==="today"){
       f.value={text:formatDate(todayIso()),iso:todayIso()};
+      f.autoDate=false; f.dateCleared=false;
       clearConfirmed(f.signer); commitHistory();
       renderFillSheet(); refreshSignerUI(); updateHint();
     }
     else if(act==="clear"){
-      f.value=null; clearConfirmed(f.signer); commitHistory();
+      f.value=null; f.autoDate=false; f.dateCleared=true;
+      clearConfirmed(f.signer); commitHistory();
       renderFillSheet(); refreshSignerUI(); updateHint();
     }
     else if(act==="upload"){ pendingSigField=f; $("#sigImgInput").click(); }
@@ -5132,6 +5190,7 @@ function renderFillSheet(){
     if(cur&&isDateField(cur)&&!cur.value){
       dateBlockToast(cur,$("#fillInput")); return;
     }
+    confirmAutoDate(cur);   /* moving on is accepting today's date */
     const qq=myQueue(fillSigner);
     if(qq.every(x=>x.value)){
       if(nextAfterMe(fillSigner)){
@@ -5193,13 +5252,13 @@ function renderFillSheet(){
 }
 function updateFillProgress(){
   if(!fillOpen) return;
-  const q=myQueue(fillSigner), done=q.filter(x=>x.value).length;
+  const q=myQueue(fillSigner), done=q.filter(x=>x.value&&!x.autoDate).length;
   const bar=$("#fillProgBar"), next=$("#fillNext"), cnt=$("#fillCountTxt");
   if(bar) bar.style.width=(q.length?done/q.length*100:0)+"%";
   if(cnt) cnt.textContent="שדה "+(fillIndex+1)+" מתוך "+q.length+
     " · מולאו "+done+" מתוך "+q.length;
   if(next&&q.length)
-    next.textContent=done===q.length?passLabel(fillSigner):"הבא ←";
+    next.textContent=q.every(x=>x.value)?passLabel(fillSigner):"הבא ←";
 }
 /* signature pad inside the fill sheet: the stroke appears live on the
    document field as soon as the finger lifts */
@@ -5393,6 +5452,7 @@ function finishForm(){
   if(recipientOnly&&remoteFormId) return;
   if(linkBusy) return;
   if(!fields.length){ toast("מקמו שדות קודם"); return; }
+  stripUnconfirmedAutoDates();   /* finish/link never marks a side filled by itself */
   const used=usedSigners();
   const unfilled=unfilledSigners();
   if(!unfilled.length){
@@ -5456,6 +5516,9 @@ function finishForm(){
 function createPassLink(mode){
   if(linkBusy) return;
   if(!fields.length){ toast("מקמו שדות קודם"); return; }
+  /* creating the link changes no field: an automatic date nobody
+     confirmed is dropped, everything the user entered stays */
+  stripUnconfirmedAutoDates();
   const used=orderedSigners();
   if(mode==="many"&&used.length>1){
     toast("קישור לרבים הוא לצד אחד כחול. יש עוד צבע — מעבירים למשתמש הבא.");
@@ -5520,6 +5583,8 @@ function shareLink(rec){
       ". הקישור ישר למילוי: "+rec.link;
   window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
 }
+/* copying / sharing a link is pure: it touches no field, fills
+   no date and marks nothing filled — clipboard only */
 function copyLinkText(link,btn){
   const done=()=>{ if(btn){ const t=btn.textContent; btn.textContent="הועתק ✓";
     setTimeout(()=>{ btn.textContent=t; },1600); } toast("הקישור הועתק ✓"); };
@@ -5547,15 +5612,15 @@ function openLinkScreen(state){
   else if(rec)
     body='<h2>'+(mode==="many"?"קישור לרבים מוכן ✓":"הקישור למשתמש הבא מוכן ✓")+'</h2>'+
       '<div class="sub">'+(mode==="many"
-        ? "כל מי שפותח רואה רק את הטופס וממלא בעותק נפרד משלו. אצלך בטבלה רואים מי מילא ומי לא."
+        ? "כל מי שפותח רואה רק את הטופס וממלא בעותק נפרד, נקי משלו. אצלך בטבלה רואים מי מילא ומי לא."
         : "מקבל הקישור רואה רק את הטופס וממלא רק את ה"+
           esc(colorName(rec.next||state.next||"חותם 2"))+
-          " שלו. אצלך בטבלה רואים מי מילא ומי לא.")+'</div>'+titleInputHtml()+
-      '<textarea id="linkInput" class="linkInput" readonly rows="2" aria-label="הקישור">'+esc(rec.link)+'</textarea>'+
+          " שלו — שום שדה לא מולא בשבילו. אצלך בטבלה רואים מי מילא ומי לא.")+'</div>'+
       '<button id="linkShare" class="primary choiceBtn"><span class="choiceTtl">העבר ישר לוואטסאפ</span></button>'+
       '<button id="linkCopy" class="choiceBtn"><span class="choiceTtl">העתק קישור</span></button>'+
-      (recipientOnly?""
-        : '<button id="linkTable" class="choiceBtn"><span class="choiceTtl">לטבלת מי מילא</span></button>');
+      '<textarea id="linkInput" class="linkInput" readonly rows="2" aria-label="הקישור" style="margin-top:12px">'+esc(rec.link)+'</textarea>'+
+      (recipientOnly?"":titleInputHtml()+
+        '<button id="linkTable" class="linkGhost">לטבלת מי מילא ←</button>');
   showFinishPop(body);
   const cp=$("#linkCopy");
   if(cp) cp.addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
@@ -5641,7 +5706,7 @@ function requiredSigners(){
 }
 function signerFilledActual(name){
   const mine=fields.filter(f=>f.signer===name);
-  return mine.length>0&&mine.every(f=>f.value);
+  return mine.length>0&&mine.every(f=>f.value&&!f.autoDate);
 }
 /* a side whose fields all carry values IS filled, even if an older
    pack lost its confirmed list on the way — routing and the table
@@ -5653,7 +5718,7 @@ function normalizeFilledConfirmed(){
 }
 function signerStatus(name){
   const mine=fields.filter(f=>f.signer===name);
-  let done=mine.filter(f=>f.value).length;
+  let done=mine.filter(f=>f.value&&!f.autoDate).length;
   const rec=currentOwnerRec();
   /* ONLY a side the server pack actually shows as filled counts as
      filled. A completed link never blanket-marks every colour:
@@ -5712,6 +5777,9 @@ function refreshFinishButtons(){
     :"סיום ✓";
   const b=$("#toSignBtn"); if(b) b.textContent=label;
   const d=$("#deskWaBtn"); if(d) d.textContent=label;
+  const fab=$("#finishFab");
+  if(fab){ fab.textContent=label;
+    fab.style.display=fields.length?"":"none"; }
 }
 function updateHint(){
   const h=$("#hint");
@@ -5965,6 +6033,7 @@ $("#renameSignerBtn").addEventListener("click",()=>{
 
 /* ================= sign mode (cards) ================= */
 $("#toSignBtn").addEventListener("click",finishForm);
+$("#finishFab").addEventListener("click",finishForm);
 /* a link (or signing file) opens STRAIGHT into filling: first
    unfilled field, no start screen, no choice, no words. Only the
    signer's own side when the link names one. The simple start
@@ -6227,7 +6296,7 @@ function startCards(filter){
     (Array.isArray(filter)?filter.includes(f.signer):f.signer===filter))
                   .sort((a,b)=>a.page-b.page||(Math.abs(a.y-b.y)>24?a.y-b.y:(rtlQ?b.x-a.x:a.x-b.x)));
   if(!signQueue.length){ toast("אין שדות לחותם הזה."); return; }
-  prefillTodayDates(signQueue);
+  /* no prefill: each date appears only on arrival at its field */
   const firstEmpty=signQueue.findIndex(f=>!f.value);
   signIndex=firstEmpty<0?0:firstEmpty;
   showFullPage=false;
@@ -6637,7 +6706,7 @@ document.addEventListener("wheel",e=>{
 
 let padState=null;
 function updateCardProgress(){
-  const total=signQueue.length, done=signQueue.filter(x=>x.value).length;
+  const total=signQueue.length, done=signQueue.filter(x=>x.value&&!x.autoDate).length;
   const cnt=$("#cardCountTxt"), bar=$("#cardProgBar");
   if(cnt) cnt.textContent="שדה "+(signIndex+1)+" מתוך "+total+
     " · מולאו "+done+" מתוך "+total;
@@ -6647,7 +6716,8 @@ async function renderCard(){
   cardFinal=false; document.body.classList.remove("cardFinal");
   const f=signQueue[signIndex];
   const total=signQueue.length;
-  const filledCount=signQueue.filter(x=>x.value).length;
+  arriveAtDateField(f);
+  const filledCount=signQueue.filter(x=>x.value&&!x.autoDate).length;
   autoFitFont(f);
   /* form on top, one fixed panel below it: input, kind row + size,
      Next. The datum shows live inside the form at real size on its
@@ -6696,7 +6766,7 @@ async function renderCard(){
     '<div class="fillProg"><div id="cardProgBar" style="width:'+(filledCount/total*100)+'%"></div></div>'+
     '<div class="docStage" id="docStage" aria-label="הטופס — גררו את הנתון למקום המדויק על השורה">'+
       '<div class="docStageInner" id="docStageInner"></div></div>'+
-    '<div class="fillPanel">'+inputHtml+
+    '<div class="fillPanel">'+inputHtml+autoDateNoteHtml(f)+
     ctlHtml("card",f)+
     '<div class="fillNav">'+
     '<button type="button" id="cardBack" class="backBtn" '+(signIndex===0?"disabled ":"")+
@@ -6724,15 +6794,18 @@ async function renderCard(){
   });
   wireMore("card",act=>{
     if(act==="skip"){
+      if(isDateField(f)){ if(f.autoDate){ f.value=null; f.autoDate=false; } f.dateCleared=true; }
       if(isLast){ saveCard(f,false); showFinalApproval(cardPassLabel(),()=>renderSummary()); }
       else { signIndex++; renderCard(); }
     }
     else if(act==="today"){
       f.value={text:formatDate(todayIso()),iso:todayIso()};
+      f.autoDate=false; f.dateCleared=false;
       clearConfirmed(f.signer); commitHistory(); renderCard();
     }
     else if(act==="clear"){
-      f.value=null; clearConfirmed(f.signer); commitHistory(); renderCard();
+      f.value=null; f.autoDate=false; f.dateCleared=true;
+      clearConfirmed(f.signer); commitHistory(); renderCard();
     }
     else if(act==="upload"){ pendingSigField=f; $("#sigImgInput").click(); }
     else if(act==="ink"){ inkColor=inkColor==="#16337a"?"#111111":"#16337a"; renderCard(); }
@@ -6748,6 +6821,7 @@ async function renderCard(){
   const sb=$("#signBack"); if(sb) sb.addEventListener("click",openSignStart);
   $("#cardNext").addEventListener("click",()=>{
     if(!saveCard(f,true)) return;
+    confirmAutoDate(f);   /* moving on is accepting today's date */
     if(isLast) showFinalApproval(cardPassLabel(),()=>renderSummary());
     else { signIndex++; renderCard(); }
   });
@@ -7027,6 +7101,7 @@ function dataUrlBytes(u){
   return arr;
 }
 async function buildSignedPdfBlob(optFields,optBytes){
+  if(!optFields) stripUnconfirmedAutoDates();   /* never print an unconfirmed auto-date */
   const useFields=optFields||fields;
   const filled=useFields.filter(f=>f.value);
   if(!filled.length){ toast("עדיין לא מולא אף שדה — אין מה לשלוח."); return null; }
