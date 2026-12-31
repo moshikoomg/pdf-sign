@@ -532,8 +532,44 @@ try{if(new URLSearchParams(location.search).get("form"))
     box-shadow:0 3px 12px rgba(22,163,74,.55)}
   .padWrap{border:2px dashed var(--muted);border-radius:14px;background:#fff;position:relative;overflow:hidden}
   .padWrap canvas{display:block;width:100%;height:92px;touch-action:none;cursor:crosshair}
-  .padWrap .padHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    color:#98a5bb;font-size:16px;pointer-events:none}
+  .padWrap .padHint,.fillPadWrap .padHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#98a5bb;font-size:19px;font-weight:700;pointer-events:none;text-align:center;padding:0 16px}
+  .padHint[hidden]{display:none!important}
+  /* ---- signature step ONLY: the pad takes most of the screen, so
+     it is unmistakable that this is signing and there is room for
+     a real signature. Every other field keeps the slim panel.
+     A clear «נקה חתימה» button sits right above the pad — never
+     hidden in the ⋯ menu — for whoever signed badly. ---- */
+  .sigPadBox{display:grid;gap:6px;grid-column:1;min-width:0}
+  .sigPadHead{display:flex;align-items:center;gap:8px}
+  .sigPadTitle{flex:1;font-size:20px;font-weight:800}
+  .sigClearBtn{min-height:54px;border-radius:13px;font-size:17px;font-weight:800;
+    color:var(--accent);border:2px solid var(--accent);background:#fff;padding:6px 18px;flex:none}
+  .sigClearBtn:active{background:#fef3f2}
+  .fillPadWrap{position:relative}
+  .fillPadWrap::after,.padWrap::after{content:"";position:absolute;left:6%;right:6%;bottom:13%;
+    border-bottom:2px solid #c3cede;pointer-events:none}
+  #fillSheet.sigBig{max-height:94dvh;max-width:min(1100px,100vw)}
+  #fillSheet.sigBig .fillPadWrap canvas{height:min(54dvh,540px)}
+  .fillScreen.sigBig .docStage{flex:0 0 17dvh;min-height:104px}
+  .fillScreen.sigBig .padWrap canvas{height:min(50dvh,520px)}
+  @media (max-width:640px){
+    #fillSheet.sigBig .fillPadWrap canvas{height:52dvh}
+    .fillScreen.sigBig .padWrap canvas{height:48dvh}
+    .sigPadTitle{font-size:18px}
+    .sigClearBtn{min-height:52px;font-size:16px;padding:6px 14px}
+  }
+  /* autosave state, always visible while filling: every filled
+     item saves by itself in the background */
+  .saveState{font-size:12.5px;font-weight:800;color:var(--good);white-space:nowrap;flex:none}
+  .saveState.busy{color:#b54708}
+  .saveState.err{color:var(--accent)}
+  /* link entry: phone first, then fill — so whoever checks can
+     see who is filling and reach them on WhatsApp if needed */
+  .phoneEntryInput{width:100%;font-size:24px;font-weight:800;text-align:center;
+    direction:ltr;padding:14px 12px;min-height:64px;border-radius:14px;letter-spacing:1px}
+  .phoneSkip{background:none;border:none;color:var(--muted);font-weight:700;
+    min-height:48px;font-size:15px}
   .checkBig{width:100%;min-height:56px;border:2px dashed var(--muted);border-radius:14px;background:var(--panel2);
     font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:14px}
   .checkBig .box{width:38px;height:38px;border:3px solid var(--muted);border-radius:9px;background:#fff;
@@ -1580,7 +1616,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ד · הטקסט מתכווץ ונכנס בשלמותו — בלי שלוש נקודות · הממלא לא מזיז ולא משנה גודל</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ה · חתימה על רוב המסך עם נקה חתימה · נשמר אחרי כל מילוי · טלפון בכניסה לקישור ווואטסאפ למי שלא מילא</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1801,7 +1837,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ד · הטקסט מתכווץ ונכנס בשלמותו — בלי שלוש נקודות · הממלא לא מזיז ולא משנה גודל</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ה · חתימה על רוב המסך עם נקה חתימה · נשמר אחרי כל מילוי · טלפון בכניסה לקישור ווואטסאפ למי שלא מילא</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1863,7 +1899,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 31.12.2026ד · הטקסט מתכווץ ונכנס בשלמותו למסגרת — בלי שלוש נקודות · הממלא לא מזיז ולא משנה גודל</p>
+  <p class="privacy">גרסה 31.12.2026ה · חתימה על רוב המסך עם נקה חתימה · נשמר אחרי כל מילוי · טלפון בכניסה לקישור ווואטסאפ למי שלא מילא</p>
  </div>
 </section>
 
@@ -2939,10 +2975,14 @@ async function loadPdf(bytes, name, opts){
   }
   fileName = cleanFormTitle(name||"מסמך");
   fields = sanitizeFields(opts.fields || []);
+  /* reopening my personal link on this device: whatever I already
+     filled (saved after every item) comes back by itself */
+  if(opts.remote) restoreDraftLocal();
   confirmedSigners = Array.isArray(opts.confirmed)
     ? opts.confirmed.filter(n=>typeof n==="string").map(n=>n.slice(0,60))
         .filter(n=>signerFilledActual(n)) : [];
   docMeta = (opts.meta && typeof opts.meta==="object") ? opts.meta : null;
+  if(docMeta&&cleanPhone(docMeta.fillerPhone)) myPhone=cleanPhone(docMeta.fillerPhone);
   chainOrder = docMeta && Array.isArray(docMeta.order)
     ? docMeta.order.filter(n=>typeof n==="string").map(n=>n.slice(0,60)) : [];
   uid = fields.reduce((m,f)=>Math.max(m,f.id+1),1);
@@ -2965,6 +3005,7 @@ async function loadPdf(bytes, name, opts){
      finish popup, pending send, or remote-form identity */
   deskLinkId=null; lastCountSig="";
   preLink={chain:null,many:null}; preLinkReady=false;
+  setSaveState("","");
   if(preLinkTimer){ clearTimeout(preLinkTimer); preLinkTimer=null; }
   /* reopening the SAME form (same bytes, same marked fields) keeps
      its link/status — a just-completed form is never demoted to
@@ -4853,6 +4894,88 @@ function beginFieldDrag(ev,f,isHandle,wasSelected,startPt,handleSide){
   window.addEventListener("pointercancel",up);
 }
 
+/* ---- autosave: EVERY filled item saves by itself, all the time.
+   Creator: the pass-on link re-prepares on the server in the
+   background after each item (also mid-fill), so «סיום» is
+   instant. Recipient: progress saves on this device after each
+   item and is restored if the link is reopened here; the server
+   itself is posted only at completion, because its /complete
+   marks the whole form completed — a partial post would lie. ---- */
+let saveStateTxt="", saveStateCls="";
+function setSaveState(txt,cls){
+  saveStateTxt=txt||""; saveStateCls=cls||"";
+  document.querySelectorAll("[data-save-state]").forEach(el=>{
+    el.textContent=saveStateTxt;
+    el.className="saveState"+(saveStateCls?" "+saveStateCls:"");
+  });
+}
+function saveStateHtml(){
+  return '<span class="saveState'+(saveStateCls?" "+saveStateCls:"")+
+    '" data-save-state role="status">'+esc(saveStateTxt)+'</span>';
+}
+const DRAFT_KEY="vrk-pdf-draft-";
+let autosaveTimer=null;
+/* the filler's phone, written at the link entry: the name is
+   already inside the form, the phone is what lets whoever checks
+   reach them (or their partner) on WhatsApp if something is
+   missing. It travels in the pack meta and in the device draft. */
+let myPhone="", phoneEntryDone=false;
+function cleanPhone(v){
+  let d=String(v||"").replace(/\D/g,"");
+  if(d.startsWith("972")) d="0"+d.slice(3);
+  return /^0\d{8,9}$/.test(d)?d:"";
+}
+function scheduleAutosave(){
+  if(remoteFormId){
+    setSaveState("שומר…","busy");
+    if(autosaveTimer) clearTimeout(autosaveTimer);
+    autosaveTimer=setTimeout(()=>{
+      autosaveTimer=null; saveDraftLocal(); setSaveState("נשמר ✓","");
+    },350);
+    return;
+  }
+  schedulePrecreateLinks();   /* creator: server save in the background */
+}
+function saveDraftLocal(){
+  if(!remoteFormId||remoteCompleteState==="done") return;
+  try{
+    localStorage.setItem(DRAFT_KEY+remoteFormId,JSON.stringify({t:Date.now(),
+      phone:myPhone||"",
+      values:fields.map(f=>[f.id,f.autoDate?null:f.value])}));
+  }catch(e){}
+}
+function restoreDraftLocal(){
+  if(!remoteFormId||remoteStatus==="completed") return;
+  let d=null;
+  try{ d=JSON.parse(localStorage.getItem(DRAFT_KEY+remoteFormId)||"null"); }catch(e){}
+  if(!d||!Array.isArray(d.values)) return;
+  if(cleanPhone(d.phone)) myPhone=cleanPhone(d.phone);
+  const byId=new Map(d.values);
+  /* only into fields the server pack left empty, and only real
+     values: a partner who filled meanwhile is never overwritten */
+  const clean=sanitizeFields(fields.map(f=>
+    Object.assign({},f,{value:byId.has(f.id)?byId.get(f.id):f.value})));
+  const cleanById=new Map(clean.map(f=>[f.id,f.value]));
+  for(const f of fields)
+    if(!f.value&&cleanById.get(f.id)) f.value=cleanById.get(f.id);
+}
+function clearDraftLocal(){
+  if(!remoteFormId) return;
+  try{ localStorage.removeItem(DRAFT_KEY+remoteFormId); }catch(e){}
+}
+/* leaving / switching app mid-fill still saves what is filled */
+function flushAutosave(){
+  if(remoteFormId){ saveDraftLocal(); return; }
+  if(preLinkTimer){
+    clearTimeout(preLinkTimer); preLinkTimer=null;
+    precreateAllLinks(false);
+  }
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) flushAutosave();
+});
+window.addEventListener("pagehide",flushAutosave);
+
 /* history */
 function commitHistory(){
   history=history.slice(0,hIndex+1);
@@ -4860,7 +4983,7 @@ function commitHistory(){
   if(history.length>60) history.shift();
   hIndex=history.length-1;
   $("#undoBtn").disabled = hIndex<=0;
-  schedulePrecreateLinks();   /* link re-prepares in the background */
+  scheduleAutosave();   /* every change saves by itself, right away */
 }
 function undo(){
   if(hIndex<=0) return;
@@ -5219,7 +5342,7 @@ function closeFillSheet(){
   fillOpen=false; fillWide=false; fillOrder=null; userZoom=false;
   stripUnconfirmedAutoDates();   /* leaving mid-date keeps nothing automatic */
   document.body.classList.remove("fillMode");
-  $("#fillSheet").classList.remove("on");
+  $("#fillSheet").classList.remove("on","sigBig");
   setZoom(1);   /* back to the whole page, edge to edge */
   renderFields(); refreshSignerUI(); updateHint();
   ensureFieldVisible(getField(selectedId));   /* centred in the editor band */
@@ -5261,7 +5384,11 @@ function renderFillSheet(){
     inputHtml='<button type="button" class="checkBig'+(on?" on":"")+'" id="fillCheck"><span class="box">'+(on?"✓":"")+
       '</span><span>'+(on?"סומן ✓":"סמן V")+'</span></button>';
   }else if(f.type==="signature"){
-    inputHtml='<div class="fillPadWrap"><canvas id="fillPad" aria-label="חתימה"></canvas></div>';
+    inputHtml='<div class="sigPadBox"><div class="sigPadHead">'+
+      '<span class="sigPadTitle">✍️ חתמו כאן</span>'+
+      '<button type="button" class="sigClearBtn" id="fillSigClear">🗑 נקה חתימה</button></div>'+
+      '<div class="fillPadWrap"><canvas id="fillPad" aria-label="חתימה"></canvas>'+
+      '<div class="padHint"'+(f.value?" hidden":"")+'>חתמו באצבע על כל השטח</div></div></div>';
   }
   const menuItems=[["skip","דלג על השדה"]];   /* one side fills here; passing on is the main button */
   if(kindOf(f)==="date") menuItems.push(["today","היום ("+formatDate(todayIso())+")"]);
@@ -5269,12 +5396,15 @@ function renderFillSheet(){
   if(f.type==="signature") menuItems.push(["upload","העלאת תמונת חתימה"]);
   menuItems.push(["zoom",fillWide?"🔍 קרוב לשדה":"🔍 עמוד מלא"]);
   sheet.classList.add("on");
+  /* signature only: the sheet grows so the pad fills most of the
+     screen; every other field keeps the slim panel */
+  sheet.classList.toggle("sigBig",f.type==="signature");
   document.body.classList.add("fillMode");
   /* form above, panel below: input, kind row + size, Next. Nothing else. */
   $("#fillSheetInner").innerHTML=
     '<div class="fillTop"><span class="ttl">'+esc(f.label)+'</span>'+
     '<span class="cnt" id="fillCountTxt">שדה '+(fillIndex+1)+' מתוך '+q.length+
-    ' · מולאו '+done+' מתוך '+q.length+'</span>'+
+    ' · מולאו '+done+' מתוך '+q.length+'</span>'+saveStateHtml()+
     moreMenuHtml("fill",menuItems)+
     '<button id="fillClose" aria-label="סגירת המילוי וחזרה לעריכה">✕</button></div>'+
     '<div class="fillProg"><div id="fillProgBar" style="width:'+(done/q.length*100)+'%"></div></div>'+
@@ -5379,6 +5509,7 @@ function renderFillSheet(){
       clearConfirmed(f.signer);
       /* typing changes the value only — never the frame or its size */
       renderFields(); refreshSignerUI(); updateHint(); updateFillProgress();
+      scheduleAutosave();   /* saves by itself after every item */
     });
     inp.addEventListener("change",()=>commitHistory());
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#fillNext").click(); } });
@@ -5395,7 +5526,14 @@ function renderFillSheet(){
     clearConfirmed(f.signer); commitHistory();
     renderFillSheet(); refreshSignerUI(); updateHint();
   });
-  if(f.type==="signature") initFillPad(f);
+  if(f.type==="signature"){
+    initFillPad(f);
+    const clr=$("#fillSigClear");
+    if(clr) clr.addEventListener("click",()=>{
+      clearSignaturePad(fillPadState,f);
+      renderFields(); refreshSignerUI(); updateHint(); updateFillProgress();
+    });
+  }
   fillFocus=false;
 }
 function updateFillProgress(){
@@ -5408,6 +5546,19 @@ function updateFillProgress(){
   if(next&&q.length)
     next.textContent=q.every(x=>x.value)?passLabel(fillSigner):"הבא ←";
 }
+/* «נקה חתימה»: whoever signed badly wipes the pad in one tap and
+   signs again. The clearing itself autosaves like every item. */
+function clearSignaturePad(state,f){
+  if(state&&state.ctx){
+    state.ctx.clearRect(0,0,state.w,state.h);
+    state.dirty=false; state.bounds=null; state.drawing=false;
+    const hint=state.canvas.parentElement.querySelector(".padHint");
+    if(hint) hint.hidden=false;
+  }
+  f.value=null;
+  clearConfirmed(f.signer);
+  commitHistory();
+}
 /* signature pad inside the fill sheet: the stroke appears live on the
    document field as soon as the finger lifts */
 let fillPadState=null;
@@ -5418,7 +5569,7 @@ function initFillPad(f){
   const padH=rect.height||150;
   c.width=Math.max(50,rect.width)*dpr; c.height=padH*dpr;
   const ctx=c.getContext("2d");
-  ctx.scale(dpr,dpr); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=2.6;
+  ctx.scale(dpr,dpr); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=3.4;
   ctx.strokeStyle=inkColor; ctx.fillStyle=inkColor;
   fillPadState={canvas:c,ctx,drawing:false,dirty:false,bounds:null,w:rect.width,h:padH,last:null};
   if(f.value&&safeDataUrl(f.value.dataUrl)){
@@ -5442,7 +5593,8 @@ function initFillPad(f){
   c.addEventListener("pointerdown",e=>{
     e.preventDefault(); c.setPointerCapture(e.pointerId);
     fillPadState.drawing=true; fillPadState.last=pos(e);
-    ctx.beginPath(); ctx.arc(fillPadState.last.x,fillPadState.last.y,1.5,0,7); ctx.fill();
+    const hint=c.parentElement.querySelector(".padHint"); if(hint) hint.hidden=true;
+    ctx.beginPath(); ctx.arc(fillPadState.last.x,fillPadState.last.y,2,0,7); ctx.fill();
     mark(fillPadState.last);
   });
   c.addEventListener("pointermove",e=>{
@@ -5772,17 +5924,18 @@ function schedulePrecreateLinks(){
   preLinkGen++; preLinkReady=false;
   if(preLinkTimer){ clearTimeout(preLinkTimer); preLinkTimer=null; }
   if(!preLinkAllowed()) return;
-  /* a short pause in the work is enough: the upload happens then,
-     not after «סיום» */
+  setSaveState("שומר…","busy");
+  /* saves after every filled item, all the time — also mid-fill:
+     a short pause in typing is enough, the upload happens then,
+     not after «סיום», so finishing never waits on a load */
   preLinkTimer=setTimeout(()=>{
     preLinkTimer=null; precreateAllLinks(false);
-  },1200);
+  },700);
 }
 async function precreateAllLinks(force){
   if(!preLinkAllowed()) return;
-  if(!force&&(fillOpen||document.hidden||
-     $("#signMode").classList.contains("on")||
-     $("#sendMode").classList.contains("on"))) return;
+  /* no pause while filling / signing / hidden: saving runs in the
+     background whatever screen is up, that is the whole point */
   const gen=preLinkGen;
   const modes=orderedSigners().length>1?["chain","many"]:["many"];
   preLinkPending++;
@@ -5798,6 +5951,11 @@ async function precreateAllLinks(force){
       });
   }finally{
     preLinkPending--;
+    if(preLinkAllowed()){
+      if(preLinkReady) setSaveState("נשמר ✓","");
+      else if(preLinkPending>0||preLinkTimer) setSaveState("שומר…","busy");
+      else if(gen===preLinkGen) setSaveState("⚠️ לא נשמר","err");
+    }
     if(typeof renderDeskSide==="function") renderDeskSide();
   }
 }
@@ -6576,6 +6734,52 @@ function renderRemoteCompleted(){
   wireWorkspaceBoard();
   wireRemoteRetry();
 }
+/* link entry: write a phone, then fill. The name is already in
+   the form; the phone lets whoever checks see who is filling and
+   reach them on WhatsApp if something is missing or unclear.
+   Skippable — nobody is trapped — and remembered on this device,
+   so exiting and coming back (also to sign together with a
+   partner) never asks twice and never loses what was filled. */
+function phoneGate(next){
+  if(!recipientOnly||!remoteFormId||myPhone||phoneEntryDone) return false;
+  if(remoteStatus==="completed") return false;
+  renderPhoneEntry(next);
+  return true;
+}
+function renderPhoneEntry(next){
+  $("#signInner").classList.remove("fillInner");
+  $("#signMode").classList.add("on");
+  $("#signMode").scrollTop=0;
+  const knownName=Object.values(fillerNamesFromFields(fields))[0]||"";
+  $("#signInner").innerHTML=
+    '<div class="card simpleCard">'+
+    '<h2>למלא ולחתום</h2>'+
+    '<div class="sub">'+esc(fileName)+
+    (knownName?'<br/>שלום '+esc(knownName):"")+
+    '<br/>רשמו מספר טלפון ונכנסים למילוי. ככה מי שבודק רואה מי מילא, '+
+    'ואם משהו חסר הוא יכול לפנות אליכם ישר בוואטסאפ. '+
+    'אפשר לצאת ולחזור — מה שמולא נשמר.</div>'+
+    '<input type="tel" id="phoneEntry" class="phoneEntryInput" inputmode="tel" '+
+    'autocomplete="tel" placeholder="050-0000000" aria-label="מספר טלפון" />'+
+    '<div class="stack">'+
+    '<button id="phoneStart" class="primary bigCopy">התחל למלא ←</button>'+
+    '<button id="phoneSkip" class="phoneSkip">דלג בלי טלפון</button>'+
+    '</div></div>';
+  const inp=$("#phoneEntry");
+  const go=()=>{
+    const p=cleanPhone(inp.value);
+    if(!p){ toast("רשמו מספר טלפון תקין, או דלגו למטה."); inp.focus(); return; }
+    myPhone=p; phoneEntryDone=true;
+    saveDraftLocal();   /* remembered: re-entry never asks again */
+    next();
+  };
+  $("#phoneStart").addEventListener("click",go);
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+  $("#phoneSkip").addEventListener("click",()=>{
+    phoneEntryDone=true; next();
+  });
+  setTimeout(()=>inp.focus({preventScroll:true}),80);
+}
 function openFillDirect(){
   normalizeFilledConfirmed();
   /* reopening a completed chain link: completed, never back to an
@@ -6583,6 +6787,7 @@ function openFillDirect(){
   if(remoteStatus==="completed"){
     renderRemoteCompleted(); return;
   }
+  if(phoneGate(openFillDirect)) return;   /* phone first, then fill */
   const remaining=remainingSigners();
   if(!remaining.length){ openSignStart(); return; }
   /* two sides: the status board comes first — both sides see who
@@ -6598,6 +6803,7 @@ function openSignStart(){
   normalizeFilledConfirmed();
   if(recipientOnly&&remoteStatus==="completed"){
     renderRemoteCompleted(); return; }
+  if(phoneGate(openSignStart)) return;
   $("#signInner").classList.remove("fillInner");
   $("#signMode").classList.add("on");
   $("#signMode").scrollTop=0;
@@ -7214,8 +7420,11 @@ async function renderCard(){
     inputHtml='<button type="button" class="checkBig'+(on?" on":"")+'" id="cardCheck"><span class="box">'+(on?"✓":"")+
       '</span><span>'+(on?"סומן ✓":"סמן V")+'</span></button>';
   }else if(f.type==="signature"){
-    inputHtml='<div class="padWrap"><canvas id="pad"></canvas>'+
-      (f.value?'':'<div class="padHint">חתמו כאן</div>')+'</div>';
+    inputHtml='<div class="sigPadBox"><div class="sigPadHead">'+
+      '<span class="sigPadTitle">✍️ חתמו כאן</span>'+
+      '<button type="button" class="sigClearBtn" id="cardSigClear">🗑 נקה חתימה</button></div>'+
+      '<div class="padWrap"><canvas id="pad" aria-label="חתימה"></canvas>'+
+      '<div class="padHint"'+(f.value?" hidden":"")+'>חתמו באצבע על כל השטח</div></div></div>';
   }
   const isLast=signIndex===total-1;
   const menuItems=[];
@@ -7233,13 +7442,15 @@ async function renderCard(){
   const inner=$("#signInner");
   inner.classList.add("fillInner");
   inner.innerHTML=
-    '<div class="fillScreen">'+
+    /* signature only: pad takes most of the screen, form shrinks
+       to a context strip on top */
+    '<div class="fillScreen'+(f.type==="signature"?" sigBig":"")+'">'+
     '<div class="fillTop">'+(recipientOnly
       ? '<span style="width:38px;flex:none"></span>'
       : '<button id="signBack" aria-label="יציאה">→</button>')+
     '<span class="ttl">'+esc(f.label)+'</span>'+
     '<span class="cnt" id="cardCountTxt">שדה '+(signIndex+1)+' מתוך '+total+
-    ' · מולאו '+filledCount+' מתוך '+total+'</span>'+
+    ' · מולאו '+filledCount+' מתוך '+total+'</span>'+saveStateHtml()+
     moreMenuHtml("card",menuItems)+'</div>'+
     '<div class="fillProg"><div id="cardProgBar" style="width:'+(filledCount/total*100)+'%"></div></div>'+
     '<div class="docStage" id="docStage" aria-label="הטופס — גרירה מזיזה את התצוגה בלבד">'+
@@ -7324,7 +7535,7 @@ async function renderCard(){
       updateStageCur(f);
       updateCardProgress(); refreshSignerUI(); updateHint();
     };
-    inp.addEventListener("input",upd); upd();
+    inp.addEventListener("input",()=>{ upd(); scheduleAutosave(); }); upd();
     /* no auto-advance on a date: a half-typed year must never
        jump to the next field — Next is the only way forward */
     inp.addEventListener("change",()=>commitHistory());
@@ -7353,7 +7564,14 @@ async function renderCard(){
       },280);
     });
   }
-  if(f.type==="signature") initPad(f);
+  if(f.type==="signature"){
+    initPad(f);
+    const clr=$("#cardSigClear");
+    if(clr) clr.addEventListener("click",()=>{
+      clearSignaturePad(padState,f);
+      updateStageCur(f); updateCardProgress(); refreshSignerUI(); updateHint();
+    });
+  }
 }
 function formatDate(iso){
   if(!iso) return "";
@@ -7399,7 +7617,7 @@ function initPad(f){
   const padH=rect.height||190;
   c.width=rect.width*dpr; c.height=padH*dpr;
   const ctx=c.getContext("2d");
-  ctx.scale(dpr,dpr); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=2.6;
+  ctx.scale(dpr,dpr); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=3.4;
   padState={canvas:c,ctx,drawing:false,dirty:false,bounds:null,w:rect.width,h:padH};
   if(f.value&&safeDataUrl(f.value.dataUrl)){
     const im=new Image();
@@ -7415,7 +7633,7 @@ function initPad(f){
   c.addEventListener("pointerdown",e=>{
     e.preventDefault(); c.setPointerCapture(e.pointerId);
     padState.drawing=true; padState.last=pos(e);
-    const hint=c.parentElement.querySelector(".padHint"); if(hint) hint.remove();
+    const hint=c.parentElement.querySelector(".padHint"); if(hint) hint.hidden=true;
     dot(padState.last);
   });
   c.addEventListener("pointermove",e=>{
@@ -7435,7 +7653,7 @@ function initPad(f){
       updateStageCur(f); updateCardProgress(); refreshSignerUI(); updateHint(); }
   };
   c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
-  function dot(p){ ctx.fillStyle=inkColor; ctx.beginPath(); ctx.arc(p.x,p.y,1.5,0,7); ctx.fill(); mark(p); }
+  function dot(p){ ctx.fillStyle=inkColor; ctx.beginPath(); ctx.arc(p.x,p.y,2,0,7); ctx.fill(); mark(p); }
   function mark(p){
     padState.dirty=true;
     if(!padState.bounds) padState.bounds={x1:p.x,y1:p.y,x2:p.x,y2:p.y};
@@ -7728,6 +7946,10 @@ function packObject(over){
   if(Object.keys(names).length)
     meta=Object.assign({},meta||{},{fillerNames:
       Object.assign({},(meta&&meta.fillerNames)||{},names)});
+  /* the filler's phone rides with the pack, so the checker sees
+     who filled and can WhatsApp them (or their partner) directly */
+  const phone=cleanPhone(myPhone)||cleanPhone(meta&&meta.fillerPhone);
+  if(phone) meta=Object.assign({},meta||{},{fillerPhone:phone});
   const b64=pdfBase64();
   return {app:"vrk-pdf",version:2,name:over.name||fileName,docId:pdfB64Cache.docId,
     pdfBase64:b64,
@@ -7947,6 +8169,8 @@ function slimChild(c){
     if(c[k]!=null) out[k]=c[k];
   const nm=cleanPersonName(c.fillerName||c.name||c.signerName||"");
   if(nm) out.fillerName=nm;
+  const ph=cleanPhone(c.fillerPhone||c.phone||"");
+  if(ph) out.fillerPhone=ph;
   const filled=Array.isArray(c.filledBy)?c.filledBy
     :Array.isArray(c.doneSigners)?c.doneSigners:[];
   if(filled.length)
@@ -8022,6 +8246,7 @@ function mergeTrackedLists(stored,memory){
         const oc=old.children.find(x=>x.id===c.id);
         if(!oc) continue;
         if(!c.fillerName&&oc.fillerName) c.fillerName=oc.fillerName;
+        if(!c.fillerPhone&&oc.fillerPhone) c.fillerPhone=oc.fillerPhone;
         if(!(c.filledBy&&c.filledBy.length)&&oc.filledBy)
           c.filledBy=oc.filledBy;
         if(c.status!=="completed"&&oc.status==="completed")
@@ -8088,6 +8313,7 @@ function noteLocalSlotProgress(allDone){
         const nm=filled.map(n=>names[n]).find(Boolean)||
           Object.values(names)[0]||"";
         if(nm&&c.fillerName!==nm){ c.fillerName=nm; changed=true; }
+        if(myPhone&&c.fillerPhone!==myPhone){ c.fillerPhone=myPhone; changed=true; }
         if(Object.keys(names).length){
           c.fillerNames=Object.assign({},c.fillerNames||{},names);
           changed=true;
@@ -8184,6 +8410,17 @@ function childFillerName(c){
     fillerNameFromPack(c.pack||c,null)||
     fillerNameFromFields(c.fields||[],null);
 }
+function fillerPhoneFromPack(pack){
+  if(!pack||typeof pack!=="object") return "";
+  const inner=pack.pack&&typeof pack.pack==="object"?pack.pack:null;
+  return cleanPhone(pack.fillerPhone)||
+    cleanPhone(pack.meta&&pack.meta.fillerPhone)||
+    (inner?fillerPhoneFromPack(inner):"");
+}
+function childFillerPhone(c){
+  return cleanPhone(c.fillerPhone||c.phone||"")||
+    fillerPhoneFromPack(c.pack||c);
+}
 function childName(c,i){
   return childFillerName(c)||("ממלא "+(i+1));
 }
@@ -8242,9 +8479,11 @@ function childrenRows(rec){
       ? " · "+filledSides.map(n=>displaySigner(n)+" מילא ✓").join(", ")+
         " · ממתין: "+waitingSides.map(displaySigner).join(", ")
       : "";
+    const phone=childFillerPhone(c);
     return {who:nm||(multi?("משבצת "+(i+1)):("ממלא "+(i+1))),
       sub:(multi?"משבצת אישית · שני צדדים — הושלם רק כששניהם מילאו"+sideNote
-            :nm?("ממלא "+(i+1)+" · משבצת אישית"):"משבצת אישית"),
+            :nm?("ממלא "+(i+1)+" · משבצת אישית"):"משבצת אישית")+
+        (phone?" · 📱 "+phone:""),
       kind:done?"done":opened||partial?"wait":"todo",
       status:done?(multi?"הושלם לכולם ✓":"מילא ✓")
         :partial?"צד אחד מילא · ממתין לצד השני"
@@ -8255,7 +8494,14 @@ function childrenRows(rec){
         (downloadingIds.has(c.id)?' disabled aria-busy="true"':"")+'>'+
         (downloadingIds.has(c.id)?"מוריד…"
           :downloadedIds.has(c.id)?"ירד ✓ הורד שוב":"⬇ הורד PDF חתום")+
-        '</button>':""};
+        '</button>'
+        /* not finished yet and we have their (or their partner's)
+           phone from the link entry: straight to their WhatsApp
+           with a ready note and their personal slot link */
+        :phone?'<button class="rowBtn" data-child-wa="'+esc(phone)+
+          '" data-child-id="'+esc(c.id)+
+          '" data-child-name="'+esc(nm||"")+'">💬 וואטסאפ</button>'
+        :""};
   });
 }
 function childrenHtml(rec){
@@ -8273,22 +8519,34 @@ async function enrichChildNames(rec,force){
   if(!rec||rec.mode!=="many"||!API_BASE) return false;
   let changed=false;
   for(const c of (Array.isArray(rec.children)?rec.children:[])){
-    if(c.status!=="completed"||childFillerName(c)) continue;
+    /* name AND phone: the checker sees who filled and can WhatsApp
+       whoever has not finished (or their partner) directly */
+    if(childFillerName(c)&&childFillerPhone(c)) continue;
+    if(c.status!=="completed"&&c.status!=="opened") continue;
     if(childNameBusy.has(c.id)) continue;
     if(!force&&Date.now()-(childNameTriedAt.get(c.id)||0)<60000) continue;
     childNameBusy.add(c.id);
     childNameTriedAt.set(c.id,Date.now());
     try{
-      let nm="";
-      const copy=await fetchSignedCopy(c.id,rec.ownerToken).catch(()=>null);
-      if(copy&&copy.pack) nm=fillerNameFromPack(copy.pack,null);
-      if(!nm){
+      let nm="", ph="";
+      if(c.status==="completed"){
+        const copy=await fetchSignedCopy(c.id,rec.ownerToken).catch(()=>null);
+        if(copy&&copy.pack){
+          nm=fillerNameFromPack(copy.pack,null);
+          ph=fillerPhoneFromPack(copy.pack);
+        }
+      }
+      if(!nm||!ph){
         const data=await apiJson("/api/forms/"+encodeURIComponent(c.id))
           .catch(()=>null);
-        if(data) nm=fillerNameFromPack(data,null)||
-          cleanPersonName(data.fillerName||data.name||"");
+        if(data){
+          if(!nm) nm=fillerNameFromPack(data,null)||
+            cleanPersonName(data.fillerName||data.name||"");
+          if(!ph) ph=fillerPhoneFromPack(data)||cleanPhone(data.fillerPhone||data.phone||"");
+        }
       }
-      if(nm){ c.fillerName=nm; changed=true; }
+      if(nm&&c.fillerName!==nm){ c.fillerName=nm; changed=true; }
+      if(ph&&c.fillerPhone!==ph){ c.fillerPhone=ph; changed=true; }
     }catch(e){ /* next poll / «בדוק עכשיו» tries again */ }
     finally{ childNameBusy.delete(c.id); }
   }
@@ -8306,6 +8564,22 @@ function wireChildDownloads(root,rec){
     b.addEventListener("click",()=>
       downloadFormPdf(b.dataset.childDl,rec.ownerToken,rec.title,b,
         b.dataset.childName||"",{rec:rec,childId:b.dataset.childDl})));
+  root.querySelectorAll("[data-child-wa]").forEach(b=>
+    b.addEventListener("click",()=>{
+      const phone=waPhone(b.dataset.childWa);
+      if(!phone) return;
+      /* their personal slot link, derived from the template link */
+      let link=rec.link||"";
+      if(link&&b.dataset.childId)
+        link=/[?&]form=[^&]*/.test(link)
+          ? link.replace(/([?&]form=)[^&]*/,"$1"+encodeURIComponent(b.dataset.childId))
+          : link+(link.includes("?")?"&":"?")+"form="+encodeURIComponent(b.dataset.childId);
+      const nm=b.dataset.childName||"";
+      const text="שלום"+(nm?" "+nm:"")+", הטופס «"+cleanFormTitle(rec.title)+
+        "» עדיין לא הושלם. אפשר להיכנס ולסיים כאן — מה שכבר מולא נשמר"+
+        (link?": "+link:"")+". תודה!";
+      window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank");
+    }));
 }
 function apiUrl(path){ return API_BASE.replace(/\/+$/,"")+path; }
 async function apiJson(path,opts){
@@ -9002,6 +9276,8 @@ async function refreshTrackStatus(rec,silent){
         if(oc){
           if(!childFillerName(c)&&childFillerName(oc))
             c.fillerName=childFillerName(oc);
+          if(!childFillerPhone(c)&&childFillerPhone(oc))
+            c.fillerPhone=childFillerPhone(oc);
           if(!(Array.isArray(c.filledBy)&&c.filledBy.length)&&
              Array.isArray(oc.filledBy)&&oc.filledBy.length)
             c.filledBy=oc.filledBy;
@@ -9291,6 +9567,8 @@ async function saveRemoteProgress(){
     remoteSaveState="done";
     remoteCompleteState="done";
     remoteStatus="completed";
+    clearDraftLocal();   /* on the server now; the device draft is done */
+    setSaveState("נשמר ✓","");
     noteLocalSlotProgress(true);   /* admin table here: slot completed for everyone */
     updateRemoteBanner();
     return true;
