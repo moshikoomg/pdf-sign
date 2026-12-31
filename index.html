@@ -72,7 +72,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   header.on{display:flex}
   .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .bar .spacer{flex:1}
-  .fileinfo{font-size:13px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fileinfo{font-size:13px;color:var(--muted);max-width:220px;overflow-wrap:anywhere;line-height:1.3}
   .hint{font-size:13.5px;color:var(--muted)}
   .hint b{color:var(--ink)}
   /* signer chips: one tap chooses whose fields you place */
@@ -172,7 +172,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   #miniBar button{min-height:52px;border-radius:12px;font-size:15px}
   #miniLabel{flex:1;min-width:0;justify-content:flex-start;font-weight:800;overflow:hidden}
   #miniLabel .dot{width:11px;height:11px;border-radius:50%;flex:none}
-  #miniLabel .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #miniLabel .txt{overflow-wrap:anywhere;line-height:1.25}
   #miniDel{color:var(--accent);font-size:19px;min-width:48px}
   /* duplicate also lives in the bottom bar, labelled in words, so it
      is findable even before looking at the field corners */
@@ -197,7 +197,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   #propsBar.on{display:flex;flex-direction:column;gap:10px;align-items:stretch}
   .sheetHead{display:flex;align-items:center;gap:8px;position:sticky;top:-8px;background:var(--panel);
     padding:8px 0 4px;z-index:2}
-  .sheetHead .ttl{flex:1;font-weight:800;font-size:16.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sheetHead .ttl{flex:1;font-weight:800;font-size:16.5px;overflow-wrap:anywhere;line-height:1.3}
   .sheetHead button{min-height:46px;border-radius:12px}
   .nudgeRow{display:flex;gap:6px;align-items:center}
   .nudgeRow .hint{flex:1}
@@ -360,8 +360,10 @@ try{if(new URLSearchParams(location.search).get("form"))
   .field.selected{z-index:6}
   .field .inner svg{display:block}
   .field{overflow:visible}
+  /* a filled value is NEVER cut with … — fitFontSize shrinks it to
+     the frame, and overflow stays visible so the whole text shows */
   .field .inner{font-weight:700;font-size:14px;pointer-events:none;text-align:center;padding:0 4px;line-height:1.05;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;line-height:1.1}
+    overflow:visible;white-space:nowrap;max-width:100%;line-height:1.1}
   .field img{max-width:100%;max-height:100%;pointer-events:none}
   .field.selected{border-style:solid;box-shadow:0 0 0 3px rgba(37,99,235,.35)}
   /* two drag circles, one on EACH bottom corner of the selected
@@ -426,8 +428,8 @@ try{if(new URLSearchParams(location.search).get("form"))
     background:#e8f7ee;border:1.5px solid #22c55e;color:#14532d;padding:6px 8px}
   .finalBtn[aria-pressed="true"]{background:#14532d;border-color:#14532d;color:#fff}
   .fillTop{display:flex;align-items:center;gap:5px}
-  .fillTop .ttl{flex:1;min-width:0;font-weight:800;font-size:15.5px;overflow:hidden;
-    text-overflow:ellipsis;white-space:nowrap}
+  .fillTop .ttl{flex:1;min-width:0;font-weight:800;font-size:15.5px;
+    overflow-wrap:anywhere;line-height:1.3}
   .fillTop .cnt{color:var(--muted);font-size:13px;font-weight:700;flex:none}
   .fillTop>button{min-width:38px;min-height:38px;border-radius:11px;font-size:17px;padding:3px;flex:none}
   .fillProg{height:3px;background:var(--line);overflow:hidden}
@@ -516,7 +518,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     box-shadow:0 0 0 3px rgba(37,99,235,.35)}
   .stageField.cur:active{cursor:grabbing}
   .stageField .inner{font-weight:700;pointer-events:none;text-align:center;padding:0 4px;line-height:1.05;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;line-height:1.15}
+    overflow:visible;white-space:nowrap;max-width:100%;line-height:1.15}
   .stageField img.sig{max-width:100%;max-height:100%;pointer-events:none}
   /* same two drag circles on the current datum in the signer card:
      either side widens/narrows the writing area, down = taller */
@@ -749,9 +751,9 @@ try{if(new URLSearchParams(location.search).get("form"))
     margin:0 auto 18px;container-type:inline-size;direction:ltr}
   .finalPage img.pageImg{display:block;width:100%;height:auto}
   .finalVal{position:absolute;display:flex;align-items:center;justify-content:center;
-    overflow:hidden;pointer-events:none}
+    overflow:visible;pointer-events:none}
   .finalVal .inner{width:100%;box-sizing:border-box;padding:0 4px;white-space:nowrap;
-    overflow:hidden;line-height:1.05}
+    overflow:visible;line-height:1.05}
   .finalVal img.sig{max-width:100%;max-height:100%}
   .finalActions{position:sticky;bottom:0;display:grid;grid-template-columns:.85fr 1.2fr;gap:8px;
     background:var(--bg);padding:10px 0 calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -843,7 +845,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   .actionCard[hidden]{display:none!important}
   .resumeCard{background:#14532d;border-color:#14532d;color:#fff}
   .resumeCard .aIcon{background:rgba(255,255,255,.18);color:#fff}
-  .resumeCard small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .resumeCard small{overflow-wrap:anywhere;line-height:1.35}
   .dropHint{color:var(--muted);font-size:13.5px;text-align:center;margin:4px 0 16px}
   .homeBadges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 14px}
   .homeVer{text-align:center}
@@ -1578,7 +1580,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ג · הממלא לא מזיז ולא משנה גודל — מה שהיוצר קבע נשאר · הקישור מוכן אוטומטית בזמן העבודה</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ד · הטקסט מתכווץ ונכנס בשלמותו — בלי שלוש נקודות · הממלא לא מזיז ולא משנה גודל</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1799,7 +1801,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ג · הממלא לא מזיז ולא משנה גודל — מה שהיוצר קבע נשאר · הקישור מוכן אוטומטית בזמן העבודה</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ד · הטקסט מתכווץ ונכנס בשלמותו — בלי שלוש נקודות · הממלא לא מזיז ולא משנה גודל</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1861,7 +1863,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 31.12.2026ג · הממלא לא מזיז ולא משנה גודל — מה שהיוצר קבע נשאר · הקישור מוכן אוטומטית בזמן העבודה, בלי המתנה בסיום</p>
+  <p class="privacy">גרסה 31.12.2026ד · הטקסט מתכווץ ונכנס בשלמותו למסגרת — בלי שלוש נקודות · הממלא לא מזיז ולא משנה גודל</p>
  </div>
 </section>
 
@@ -2261,7 +2263,7 @@ function ensureStyle(f){
   if(!["text","number","date"].includes(f.format)) f.format = f.type==="date" ? "date" : "text";
   if(f.type==="date") f.format="date";
   const fs=+f.fontSize;
-  f.fontSize = Number.isFinite(fs)&&fs>0 ? clamp(Math.round(fs),6,72) : 14;
+  f.fontSize = Number.isFinite(fs)&&fs>0 ? clamp(Math.round(fs),1,72) : 14;
   if(!FONT_STACK[f.font]) f.font="heebo";
   if(!["right","center","left"].includes(f.align)) f.align="right";
   if(!/^#[0-9a-fA-F]{6}$/.test(f.color||"")) f.color="#16337a";
@@ -2299,13 +2301,16 @@ const measureCtx=document.createElement("canvas").getContext("2d");
    so they can never disagree. */
 function fitFontSize(f,text){
   ensureStyle(f);
-  /* a size the user chose with − / + is the size that shows, in the
-     live preview and in the final PDF alike — the frame follows it
-     (fitFrameToFont), it never silently shrinks the datum back */
-  if(f.sizeSet) return f.fontSize;
-  const byHeight=Math.max(6,f.h*0.72);
-  const byWidth=widthFitSize(f,text||"");
-  return Math.max(6,Math.min(byHeight,byWidth));
+  /* the text ALWAYS fits its frame whole — there is no such thing
+     as a value cut off with … . A size the creator chose by hand
+     is the size that shows only while the actual text fits the
+     frame width at that size; a longer value (a 9-digit ID in a
+     narrow blank) shrinks until every character is inside, in the
+     editor, while filling, in the final view and in the PDF alike.
+     Deleting characters grows it back to the chosen size. No
+     minimum-size floor may push it wider than the frame again. */
+  const target=f.sizeSet?f.fontSize:Math.max(6,f.h*0.72);
+  return Math.max(1,Math.min(target,widthFitSize(f,text||"")));
 }
 /* the webfont can land after the first paint; measuring / drawing
    with the fallback font first must not freeze a wrong size on
@@ -2338,10 +2343,10 @@ function sizeReadout(f){
 function autoFontTarget(f){ return clamp(Math.round(f.h*0.75),14,34); }
 /* largest size at which this text still fits the frame width */
 function widthFitSize(f,text){
-  const avail=Math.max(10,f.w-10);
+  const avail=Math.max(4,f.w-12);
   measureCtx.font=(f.bold?800:600)+" 100px "+FONT_STACK[f.font];
   const w100=measureCtx.measureText(text||"").width;
-  return w100>0?Math.floor(100*avail/w100):72;
+  return w100>0?Math.max(1,Math.floor(100*avail/w100)):72;
 }
 function autoFitFont(f,hugFrame){
   ensureStyle(f);
@@ -2592,6 +2597,10 @@ function sanitizeFields(list){
           if(iso) clean.value={text:formatDate(iso),iso:iso};
         }else clean.value={text:f.value.text.slice(0,300)};
       }
+    }
+    if(clean.value&&(clean.type==="text"||clean.type==="date")){
+      const fit=fitFontSize(clean,fieldValueText(clean));
+      if(fit<clean.fontSize){ clean.fontSize=Math.max(1,Math.floor(fit)); clean.sizeSet=true; }
     }
     out.push(clean);
   }
@@ -4948,7 +4957,7 @@ function renderPropPreview(f){
   let note="ככה זה ייראה במסמך הסופי";
   if(f.type!=="check"){
     note+=" · גודל כתב "+(Math.round(fit*10)/10)+"pt";
-    if(!f.sizeSet&&fit<f.h*0.72-0.5) note+=" (מותאם לרוחב המסגרת)";
+    if(fit<(f.sizeSet?f.fontSize:f.h*0.72)-0.5) note+=" (הטקסט מתכווץ כדי להיכנס בשלמותו למסגרת)";
     if(f.maxLength) note+=" · עד "+f.maxLength+(f.format==="number"?" ספרות":" תווים");
     if(!f.value) note+=" · הדוגמה לא תופיע במסמך";
   }
