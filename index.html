@@ -1575,7 +1575,7 @@ html.recipientLink .field .tag,html.recipientLink .field .handle{display:none!im
   #fontSpectrum{height:170px}
 }
 
-/* ---- v31.12ו: no smart marking, centre-place + approve, loupe,
+/* ---- v31.12ז: no smart marking, centre-place + approve, loupe,
    size/type in toolbox only, signer minimum friction ---- */
 #smartBanner,#reviewBar,#quickBar,#miniBar,.field .handle,.stageField .sHandle,
 .fieldX,.fieldDup{display:none!important}
@@ -1651,7 +1651,7 @@ body.recipientOnly .field.filled,body.fillMode .field.filled,.stageField.filled{
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ו · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ז · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1882,7 +1882,7 @@ body.recipientOnly .field.filled,body.fillMode .field.filled,.stageField.filled{
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ו · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ז · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -7014,23 +7014,21 @@ async function renderCard(){
     '<span class="ttl">'+esc(f.label)+'</span>'+
     '<span class="cnt" id="cardCountTxt">שדה '+(signIndex+1)+' מתוך '+total+
     ' · מולאו '+filledCount+' מתוך '+total+'</span>'+
-    moreMenuHtml("card",menuItems)+'</div>'+
+    (recipientOnly?'':moreMenuHtml("card",menuItems))+'</div>'+
     '<div class="fillProg"><div id="cardProgBar" style="width:'+(filledCount/total*100)+'%"></div></div>'+
     '<div class="docStage" id="docStage" aria-label="הטופס">'+
       '<div class="docStageInner" id="docStageInner"></div></div>'+
     '<div class="fillPanel">'+inputHtml+autoDateNoteHtml(f)+
-    ctlHtml("card",f)+
+    (recipientOnly?'':ctlHtml("card",f))+
     '<div class="fillNav'+(fillRequiredMode()?"":" freeNav")+'">'+
-    '<button type="button" id="cardBack" class="backBtn" '+(signIndex===0?"disabled ":"")+
-      'aria-label="אחורה — חזרה לשדה הקודם">→ אחורה</button>'+
-    (fillRequiredMode()?"":'<button type="button" id="cardSkip" class="skipBtn">דלג</button>')+
-    '<button type="button" id="cardFinalBtn" class="finalBtn" aria-pressed="false" '+
-      'aria-label="תצוגה סופית — בלי מסגרות, בדיוק כמו ב־PDF הסופי">👁 סופי</button>'+
+    (recipientOnly?"":'<button type="button" id="cardBack" class="backBtn" '+(signIndex===0?"disabled ":"")+'aria-label="אחורה">→ אחורה</button>')+
+    (recipientOnly||fillRequiredMode()?"":'<button type="button" id="cardSkip" class="skipBtn">דלג</button>')+
+    (recipientOnly?"":'<button type="button" id="cardFinalBtn" class="finalBtn" aria-pressed="false">👁 סופי</button>')+
     '<button id="cardNext" class="primary nextBtn">'+(isLast?cardPassLabel():"הבא ←")+'</button>'+
     '</div></div></div>';
   $("#signMode").scrollTop=0;
   buildStage(f);
-  $("#cardBack").addEventListener("click",()=>{
+  const cb=$("#cardBack"); if(cb)cb.addEventListener("click",()=>{
     if(signIndex<=0) return;
     saveCard(f,false);   /* keep what was typed/drawn, lose nothing */
     signIndex--; renderCard();
@@ -7041,7 +7039,7 @@ async function renderCard(){
     if(isLast) showFinalApproval(cardPassLabel(),()=>renderSummary());
     else { signIndex++; renderCard(); }
   });
-  $("#cardFinalBtn").addEventListener("click",ev=>{
+  const cf=$("#cardFinalBtn"); if(cf)cf.addEventListener("click",ev=>{
     cardFinal=!cardFinal;
     document.body.classList.toggle("cardFinal",cardFinal);
     if(cardFinal){ cardPrevFull=showFullPage; showFullPage=true; }
