@@ -1535,6 +1535,13 @@ try{if(new URLSearchParams(location.search).get("form"))
   .finishBox .linkGhost{width:100%;min-height:52px;margin-top:10px;border:none;
     background:none;box-shadow:none;color:var(--muted);font-size:15.5px;font-weight:700}
   .finishBox .titleRow{margin:16px 0 0}
+/* creator toolbox: fixed left rail, icons always visible */
+body.hasDoc:not(.fillMode):not(.recipientOnly) #dock{display:block!important;left:8px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%);width:76px;border-radius:20px;padding:8px 6px;border:1px solid var(--line);z-index:60}
+#dock .dockInner{grid-template-columns:1fr!important;gap:7px;max-width:none}
+#dock .tool{display:flex!important;min-height:56px;touch-action:none;cursor:grab}
+#dock .tool .deskLbl,#dock .tool .toolLbl{display:block!important;font-size:12px;font-weight:800}
+.toolDragGhost{position:fixed;z-index:999;pointer-events:none;background:var(--navy);color:#fff;border-radius:14px;padding:10px 14px;font-weight:800;transform:translate(-50%,-50%);box-shadow:var(--shadow)}
+body.recipientOnly .field,body.fillMode .field{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1549,7 +1556,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12יב · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12 · ארגז כלים שמאל · גרירה ונעילה · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -4646,6 +4653,7 @@ function onPagePointerDown(ev){
 
 function onFieldPointerDown(ev,f,el){
   if(!ev.isPrimary) return;
+  if(recipientOnly||document.body.classList.contains("fillMode")){ ev.stopPropagation(); selectField(f.id); syncFillToField(f); return; }
   ev.stopPropagation();
   const isHandle=!!ev.target.closest(".handle");
   const wasSelected=selectedId===f.id;
@@ -5800,6 +5808,38 @@ function setTool(tool){
 $("#tools").addEventListener("click",e=>{
   const b=e.target.closest(".tool[data-tool]");
   if(b) setTool(activeTool===b.dataset.tool?"select":b.dataset.tool);
+});
+
+/* drag a tool icon from the left toolbox onto the page */
+document.querySelectorAll("#tools .tool[data-tool]").forEach(btn=>{
+  btn.addEventListener("pointerdown",ev=>{
+    const type=btn.dataset.tool; if(type==="smart") return;
+    const sx=ev.clientX, sy=ev.clientY; let ghost=null, moved=false;
+    const move=e=>{
+      if(Math.hypot(e.clientX-sx,e.clientY-sy)>12) moved=true;
+      if(!moved) return;
+      if(!ghost){ ghost=document.createElement("div"); ghost.className="toolDragGhost"; ghost.textContent=typeLabel(type); document.body.appendChild(ghost); }
+      ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px";
+    };
+    const up=e=>{
+      window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up);
+      if(ghost) ghost.remove();
+      if(!moved) return;
+      ev.preventDefault();
+      for(const pg of pages){
+        if(!pg.wrap) continue;
+        const r=pg.wrap.getBoundingClientRect();
+        if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+          const sc=pageScale(pg), size=TYPE_SIZE[type];
+          const x=(e.clientX-r.left)/sc-size.w/2, y=(e.clientY-r.top)/sc-size.h/2;
+          addField(makeField(type,pg.num,x,y,size.w,size.h));
+          toast("המיקום נקבע וננעל לחותם ✓");
+          break;
+        }
+      }
+    };
+    window.addEventListener("pointermove",move); window.addEventListener("pointerup",up);
+  });
 });
 /* the link created for THIS document session (never a previous
    form's link) — owner counters/status follow it live */
