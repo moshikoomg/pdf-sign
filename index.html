@@ -364,10 +364,20 @@ try{if(new URLSearchParams(location.search).get("form"))
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;line-height:1.1}
   .field img{max-width:100%;max-height:100%;pointer-events:none}
   .field.selected{border-style:solid;box-shadow:0 0 0 3px rgba(37,99,235,.35)}
-  .field .handle{position:absolute;right:-20px;bottom:-20px;width:42px;height:42px;border-radius:50%;
-    background:rgba(255,255,255,.001);cursor:nwse-resize;display:none;touch-action:none;z-index:3}
-  .field .handle::after{content:"";position:absolute;inset:9px;border-radius:50%;
-    background:#fff;border:2.5px solid #2563eb;box-shadow:0 2px 8px rgba(23,35,59,.3)}
+  /* two drag circles, one on EACH bottom corner of the selected
+     field: drag either side out/in to widen/narrow the writing
+     area (the opposite edge stays put), drag down for height.
+     Big filled green discs with a white ring + ↔ so they can
+     never be missed on the white page; the 48px box is the
+     finger-sized grab area around the 30px visible circle. */
+  .field .handle{position:absolute;bottom:-24px;width:48px;height:48px;border-radius:50%;
+    background:rgba(255,255,255,.001);display:none;touch-action:none;z-index:7}
+  .field .handleR{right:-24px;cursor:nwse-resize}
+  .field .handleL{left:-24px;cursor:nesw-resize}
+  .field .handle::after{content:"↔";position:absolute;inset:9px;border-radius:50%;
+    background:#16a34a;border:3px solid #fff;color:#fff;font-size:15px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+    box-shadow:0 3px 10px rgba(22,163,74,.55)}
   .field.selected .handle{display:block}
   .field.filled{border-style:solid}
   /* final preview: only the filled values on the document, exactly as
@@ -454,7 +464,9 @@ try{if(new URLSearchParams(location.search).get("form"))
   .moreMenu button:hover,.moreMenu button:active{background:var(--panel2)}
   /* while filling, the current field's resize handle is unmissable,
      and the editor clutter (✕ / ⧉ / tags) leaves the form clean */
-  body.fillMode .field.selected .handle{right:-24px;bottom:-24px;width:50px;height:50px}
+  body.fillMode .field.selected .handle{bottom:-26px;width:52px;height:52px}
+  body.fillMode .field.selected .handleR{right:-26px}
+  body.fillMode .field.selected .handleL{left:-26px}
   body.fillMode .field.selected .handle::after{inset:8px;border-width:3.5px;background:#2563eb;
     box-shadow:0 3px 12px rgba(37,99,235,.55)}
   body.fillMode #dock{display:none}
@@ -506,10 +518,16 @@ try{if(new URLSearchParams(location.search).get("form"))
   .stageField .inner{font-weight:700;pointer-events:none;text-align:center;padding:0 4px;line-height:1.05;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;line-height:1.15}
   .stageField img.sig{max-width:100%;max-height:100%;pointer-events:none}
-  .stageField .sHandle{position:absolute;right:-22px;bottom:-22px;width:48px;height:48px;border-radius:50%;
-    background:rgba(255,255,255,.001);cursor:nwse-resize;touch-action:none;z-index:6}
-  .stageField .sHandle::after{content:"";position:absolute;inset:8px;border-radius:50%;
-    background:#2563eb;border:3px solid #fff;box-shadow:0 3px 12px rgba(37,99,235,.55)}
+  /* same two drag circles on the current datum in the signer card:
+     either side widens/narrows the writing area, down = taller */
+  .stageField .sHandle{position:absolute;bottom:-24px;width:48px;height:48px;border-radius:50%;
+    background:rgba(255,255,255,.001);touch-action:none;z-index:6}
+  .stageField .sHandleR{right:-24px;cursor:nwse-resize}
+  .stageField .sHandleL{left:-24px;cursor:nesw-resize}
+  .stageField .sHandle::after{content:"↔";position:absolute;inset:9px;border-radius:50%;
+    background:#16a34a;border:3px solid #fff;color:#fff;font-size:15px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+    box-shadow:0 3px 12px rgba(22,163,74,.55)}
   .padWrap{border:2px dashed var(--muted);border-radius:14px;background:#fff;position:relative;overflow:hidden}
   .padWrap canvas{display:block;width:100%;height:92px;touch-action:none;cursor:crosshair}
   .padWrap .padHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -1468,7 +1486,10 @@ try{if(new URLSearchParams(location.search).get("form"))
   .field.checkField.dragging::after{content:"";position:absolute;left:50%;top:50%;
     width:5px;height:5px;border-radius:50%;background:#14532d;
     transform:translate(-50%,-50%);pointer-events:none}
-  .field.checkField.selected .handle{right:-26px;bottom:-26px}
+  .field.checkField.selected .handle{bottom:-26px}
+  .field.checkField.selected .handleR{right:-26px}
+  .field.checkField.selected .handleL{left:-26px}
+  .field.checkField .handle::after{inset:13px;font-size:12px}
   body.fillMode .field.checkField .fieldX,body.fillMode .field.checkField .fieldDup,
   body.fillMode .field.checkField .tag{display:none!important}
   body.finalPreview .field.checkField .tag,body.finalPreview .field.checkField .fieldX,
@@ -1477,7 +1498,10 @@ try{if(new URLSearchParams(location.search).get("form"))
   .stageField.cur.checkField::before{content:"";position:absolute;inset:-20px;
     border-radius:16px;border:1.5px dashed rgba(37,99,235,.5);
     background:rgba(37,99,235,.06)}
-  .stageField.cur.checkField .sHandle{right:-28px;bottom:-28px}
+  .stageField.cur.checkField .sHandle{bottom:-28px}
+  .stageField.cur.checkField .sHandleR{right:-28px}
+  .stageField.cur.checkField .sHandleL{left:-28px}
+  .stageField.cur.checkField .sHandle::after{inset:13px;font-size:12px}
   #miniBar{flex-wrap:wrap}
   #miniNudge{display:none;width:100%;align-items:center;gap:6px}
   #miniBar.checkSel #miniNudge{display:flex}
@@ -1544,7 +1568,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12א · בלי מוגדל · אתה שולט בגודל המסמך עם − % + (עד 500%)</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ב · בלי מוגדל · עיגולי גרירה בשני צידי השדה לשליטה בגודל אזור הכתיבה · גודל מסמך − % + עד 500%</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1765,7 +1789,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12א · בלי מוגדל · אתה שולט בגודל המסמך עם − % + (עד 500%)</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ב · בלי מוגדל · עיגולי גרירה בשני צידי השדה לשליטה בגודל אזור הכתיבה · גודל מסמך − % + עד 500%</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1827,7 +1851,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 31.12.2026א · בלי מוגדל, אתה שולט בגודל המסמך · קישור כללי לקבוצה, משבצת אישית לכל זוג, הושלם רק כשכל הצדדים מילאו</p>
+  <p class="privacy">גרסה 31.12.2026ב · בלי מוגדל, עיגולי גרירה בשני צידי השדה לשליטה בגודל אזור הכתיבה · קישור כללי לקבוצה, משבצת אישית לכל זוג, הושלם רק כשכל הצדדים מילאו</p>
  </div>
 </section>
 
@@ -3910,7 +3934,8 @@ function renderFields(){
       '<button class="fieldDup" title="שכפול השדה — הקישו וגררו את העותק למקום הנכון" aria-label="שכפול שדה '+esc(f.label)+' וגרירת העותק">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'+
       '<button class="fieldX" title="הסרת השדה" aria-label="הסרת שדה '+esc(f.label)+'">✕</button>'+
-      '<span class="handle"></span>';
+      '<span class="handle handleL" data-side="l" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>'+
+      '<span class="handle handleR" data-side="r" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>';
     el.addEventListener("pointerdown", ev=>onFieldPointerDown(ev,f,el));
     const xBtn=el.querySelector(".fieldX");
     xBtn.addEventListener("pointerdown",ev=>{ ev.stopPropagation(); ev.preventDefault(); });
@@ -4644,7 +4669,9 @@ function onPagePointerDown(ev){
 function onFieldPointerDown(ev,f,el){
   if(!ev.isPrimary) return;
   ev.stopPropagation();
-  const isHandle=!!ev.target.closest(".handle");
+  const handleEl=ev.target.closest(".handle");
+  const isHandle=!!handleEl;
+  const handleSide=handleEl?handleEl.dataset.side:null;
   const wasSelected=selectedId===f.id;
   /* touch on an unselected field: a tap selects it; moving past a
      small threshold starts dragging it in the SAME gesture.
@@ -4679,9 +4706,9 @@ function onFieldPointerDown(ev,f,el){
     window.addEventListener("pointercancel",up);
     return;
   }
-  beginFieldDrag(ev,f,isHandle,wasSelected);
+  beginFieldDrag(ev,f,isHandle,wasSelected,null,handleSide);
 }
-function beginFieldDrag(ev,f,isHandle,wasSelected,startPt){
+function beginFieldDrag(ev,f,isHandle,wasSelected,startPt,handleSide){
   const p=pages[f.page-1], s=pageScale(p);
   ev.preventDefault();
   selectedId=f.id; renderFields();
@@ -4713,11 +4740,30 @@ function beginFieldDrag(ev,f,isHandle,wasSelected,startPt){
     }
     hideGuides();
     if(isHandle){
-      f.w=clamp(orig.w+dx,f.type==="check"?10:24,p.wPt-f.x);
-      f.h=clamp(orig.h+dy,f.type==="check"?10:18,p.hPt-f.y);
-      clampFieldSizeToBand(f,p,s);
+      const minW=f.type==="check"?10:24, minH=f.type==="check"?10:18;
+      if(handleSide==="l"){
+        /* left circle: the RIGHT edge stays put, the left edge
+           follows the finger — drag left to widen, right to narrow */
+        const rightEdge=orig.x+orig.w;
+        let lo=0;
+        if(!pageFixed()){
+          const r=p.wrap.getBoundingClientRect(), band=visibleBand();
+          lo=Math.min(orig.x,Math.max(0,(band.left+6-r.left)/s));
+        }
+        f.x=clamp(orig.x+dx,lo,Math.max(lo,rightEdge-minW));
+        f.w=rightEdge-f.x;
+        f.h=clamp(orig.h+dy,minH,p.hPt-f.y);
+        clampFieldSizeToBand(f,p,s);
+        /* band clamp may have shrunk the width from the right;
+           keep the right edge anchored instead */
+        if(f.x+f.w!==rightEdge&&f.w>=minW) f.x=rightEdge-f.w;
+      }else{
+        f.w=clamp(orig.w+dx,minW,p.wPt-f.x);
+        f.h=clamp(orig.h+dy,minH,p.hPt-f.y);
+        clampFieldSizeToBand(f,p,s);
+      }
       if(f.type==="check"){ f.h=f.w; }
-      /* the corner handle sizes the datum itself, not only its
+      /* either circle sizes the datum itself, not only its
          frame: taller frame = bigger digits, immediately */
       if(f.type==="text"||f.type==="date"){
         f.fontSize=clamp(Math.round(f.h*0.75),6,72); f.sizeSet=true;
@@ -6712,7 +6758,8 @@ function stageFieldHtml(f,cur,scale){
     'border-color:'+color+';background:'+color+(cur?"26":"14")+'"'+
     (cur?' role="button" aria-label="הנתון במסמך — גררו אותו למקום המדויק על השורה"':"")+'>'+
     stageValueHtml(f,scale)+
-    (cur?'<span class="sHandle" aria-hidden="true"></span>':"")+'</div>';
+    (cur?'<span class="sHandle sHandleL" data-side="l" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>'+
+         '<span class="sHandle sHandleR" data-side="r" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>':"")+'</div>';
 }
 async function buildStage(f){
   const stage=$("#docStage"), inner=$("#docStageInner");
@@ -6868,7 +6915,9 @@ function updateStageCur(f,keepView){
   el.style.left=(f.x*s)+"px"; el.style.top=(f.y*s)+"px";
   el.style.width=(f.w*s)+"px"; el.style.height=(f.h*s)+"px";
   el.classList.toggle("filled",!!f.value);
-  el.innerHTML=stageValueHtml(f,s)+'<span class="sHandle" aria-hidden="true"></span>';
+  el.innerHTML=stageValueHtml(f,s)+
+    '<span class="sHandle sHandleL" data-side="l" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>'+
+    '<span class="sHandle sHandleR" data-side="r" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>';
   wireStageField(f);
   if(!keepView) centerStageOn(f);
   const ro=$("#cardSize"); if(ro) ro.textContent=sizeReadout(f);
@@ -6881,7 +6930,9 @@ function wireStageField(f){
     if(!ev.isPrimary||!stageView) return;
     ev.stopPropagation(); ev.preventDefault();
     const p=pages[f.page-1], s=stageView.scale;
-    const isHandle=!!ev.target.closest(".sHandle");
+    const handleEl=ev.target.closest(".sHandle");
+    const isHandle=!!handleEl;
+    const handleSide=handleEl?handleEl.dataset.side:null;
     const startX=ev.clientX, startY=ev.clientY;
     const orig={x:f.x,y:f.y,w:f.w,h:f.h};
     let moved=false;
@@ -6893,13 +6944,29 @@ function wireStageField(f){
       if(Math.abs(dx)+Math.abs(dy)>1) moved=true;
       const stage=$("#docStage");
       if(isHandle){
-        f.w=clamp(orig.w+dx,f.type==="check"?10:24,p.wPt-f.x);
-        f.h=clamp(orig.h+dy,f.type==="check"?10:18,p.hPt-f.y);
-        if(stage&&stageView){
-          const maxW=stageView.rx+stage.clientWidth/s-6/s-f.x;
-          const maxH=stageView.ry+stage.clientHeight/s-6/s-f.y;
-          if(maxW>=24) f.w=Math.min(f.w,maxW);
-          if(maxH>=18) f.h=Math.min(f.h,maxH);
+        const minW=f.type==="check"?10:24, minH=f.type==="check"?10:18;
+        if(handleSide==="l"){
+          /* left circle: right edge anchored, left edge follows */
+          const rightEdge=orig.x+orig.w;
+          let lo=0;
+          if(stage&&stageView)
+            lo=Math.min(orig.x,Math.max(0,stageView.rx+6/s));
+          f.x=clamp(orig.x+dx,lo,Math.max(lo,rightEdge-minW));
+          f.w=rightEdge-f.x;
+          f.h=clamp(orig.h+dy,minH,p.hPt-f.y);
+          if(stage&&stageView){
+            const maxH=stageView.ry+stage.clientHeight/s-6/s-f.y;
+            if(maxH>=18) f.h=Math.min(f.h,maxH);
+          }
+        }else{
+          f.w=clamp(orig.w+dx,minW,p.wPt-f.x);
+          f.h=clamp(orig.h+dy,minH,p.hPt-f.y);
+          if(stage&&stageView){
+            const maxW=stageView.rx+stage.clientWidth/s-6/s-f.x;
+            const maxH=stageView.ry+stage.clientHeight/s-6/s-f.y;
+            if(maxW>=24) f.w=Math.min(f.w,maxW);
+            if(maxH>=18) f.h=Math.min(f.h,maxH);
+          }
         }
         if(f.type==="check") f.h=f.w;
         if(f.type==="text"||f.type==="date"){
