@@ -1554,6 +1554,16 @@ try{if(new URLSearchParams(location.search).get("form"))
   .finishBox .linkGhost{width:100%;min-height:52px;margin-top:10px;border:none;
     background:none;box-shadow:none;color:var(--muted);font-size:15.5px;font-weight:700}
   .finishBox .titleRow{margin:16px 0 0}
+  /* ---- filler lock: what the creator set is what stays ----
+     While filling (fill sheet or signer card) there is no dragging
+     the datum, no resize circles and no − size + row. Dragging on
+     the form only pans/scrolls the view; position and size change
+     in the creator's editor alone. */
+  body.fillMode .field{cursor:default;touch-action:auto}
+  body.fillMode .field .handle{display:none!important}
+  .stageField.cur{cursor:default;touch-action:auto}
+  .stageField.cur:active{cursor:default}
+  .stageField .sHandle{display:none!important}
 </style>
 </head>
 <body>
@@ -1568,7 +1578,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ב · בלי מוגדל · עיגולי גרירה בשני צידי השדה לשליטה בגודל אזור הכתיבה · גודל מסמך − % + עד 500%</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ג · הממלא לא מזיז ולא משנה גודל — מה שהיוצר קבע נשאר · הקישור מוכן אוטומטית בזמן העבודה</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1787,9 +1797,9 @@ try{if(new URLSearchParams(location.search).get("form"))
   <div class="homeBadges">
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeFree">חינם לגמרי</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
-    <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
+    <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ב · בלי מוגדל · עיגולי גרירה בשני צידי השדה לשליטה בגודל אזור הכתיבה · גודל מסמך − % + עד 500%</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ג · הממלא לא מזיז ולא משנה גודל — מה שהיוצר קבע נשאר · הקישור מוכן אוטומטית בזמן העבודה</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1849,9 +1859,9 @@ try{if(new URLSearchParams(location.search).get("form"))
     <div class="use"><h3 data-i18n="use2t">עורכי דין ומשרדים</h3><p data-i18n="use2d">שליחת מסמכים לחתימת לקוחות בלי הדפסה, בלי סריקה ובלי תוכנה בתשלום.</p></div>
     <div class="use"><h3 data-i18n="use3t">טפסים ועסקים</h3><p data-i18n="use3d">טפסי הצטרפות, אישורים והצהרות — הלקוח ממלא מהטלפון תוך דקה.</p></div>
   </div>
-  <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
+  <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 31.12.2026ב · בלי מוגדל, עיגולי גרירה בשני צידי השדה לשליטה בגודל אזור הכתיבה · קישור כללי לקבוצה, משבצת אישית לכל זוג, הושלם רק כשכל הצדדים מילאו</p>
+  <p class="privacy">גרסה 31.12.2026ג · הממלא לא מזיז ולא משנה גודל — מה שהיוצר קבע נשאר · הקישור מוכן אוטומטית בזמן העבודה, בלי המתנה בסיום</p>
  </div>
 </section>
 
@@ -1954,7 +1964,7 @@ const I18N={
 he:{dir:"rtl",brand:"חתימת PDF חינם",brandSub:"טפסים וחתימות",
 heroTitle:"מעלים חוזה או טופס PDF, מסמנים איפה חותמים — ושולחים לחתימה מהטלפון.",
 heroLead:"הזיהוי החכם מסמן את מקומות המילוי בכחול — צד אחד כברירת מחדל, בלי לנחש. רוצים עוד משתמש? מקישים על שדה ובוחרים צבע אחר ליד הסימון, ורק אז הוא נוסף. כל השדות כחולים: ממלאים ומורידים PDF חתום, או שולחים קישור לרבים. נוסף אדום: אחרי הכחול קופץ קישור למשתמש הבא.",
-badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה",badgePrivate:"בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה",
+badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה",badgePrivate:"בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה",
 dropTitle:"גררו לכאן קובץ PDF",dropSub:"או בחרו קובץ מהמכשיר. קיבלתם קובץ לחתימה? פתחו אותו כאן ותיכנסו ישר למסך החתימה.",
 appHello:"מה חותמים היום?",appHelloSub:"ברירת המחדל: צד אחד, כחול. רוצים עוד משתמש? בוחרים צבע אחר ליד הסימון — ורק אז הוא נוסף.",newFormSub:"בחירת PDF",installApp:"התקנה למסך הבית",tabHome:"בית",tabNew:"טופס חדש",tabSend:"שליטה",tabMore:"עוד",resumeDoc:"המשך במסמך",moreTitle:"עוד",pickPdf:"טופס חדש",pickPack:"פתיחת קובץ לחתימה",sample:"טופס לדוגמה",
 howTitle:"איך זה עובד",step1t:"מעלים קובץ",step1d:"חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.",
@@ -1964,7 +1974,7 @@ step4t:"מקבלים PDF חתום",step4d:"כשכל הצבעים שסימנתם 
 useTitle:"למי זה מתאים",use1t:"חוזים והסכמים",use1d:"שכירות, עבודה, שירותים ומכירה — צד אחד כחול, ועוד משתמש רק אם בחרתם לו צבע.",
 use2t:"עורכי דין ומשרדים",use2d:"שליחת מסמכים לחתימת לקוחות בלי הדפסה, בלי סריקה ובלי תוכנה בתשלום.",
 use3t:"טפסים ועסקים",use3d:"טפסי הצטרפות, אישורים והצהרות — הלקוח ממלא מהטלפון תוך דקה.",
-privacy:"עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.",
+privacy:"עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.",
 footer:"שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב",
 sendToSigner:"שליטה",toSign:"סיום ✓",placingFor:"צבע:",addSigner:"＋ חותם",rename:"שם…",fillMine:"✍️ מלא את החלק שלי",finalPreview:"👁 איך ייראה סופי",saveSendOther:"סיום ✓",
 type_signature:"חתימה",type_text:"טקסט",type_date:"תאריך",type_check:"סימון V",smart:"זיהוי חכם",
@@ -1977,7 +1987,7 @@ hintTail:"למשתמש נוסף: מקישים על שדה ובוחרים צבע 
 en:{dir:"ltr",brand:"Free PDF Signing",brandSub:"Contracts & forms — from your phone, no sign-up",
 heroTitle:"Upload a contract or PDF form, mark where to sign — and send it for signing from your phone.",
 heroLead:"Smart detection finds the fill-in spots by itself, or mark an area with your finger. Fill your own side inside the document, see exactly how it will look in the final form, and drag each entry precisely onto its line. When you finish, save and send it to the other side — they fill only theirs. When everyone has signed, you get one final PDF.",
-badgeFree:"Completely free",badgeNoSignup:"No sign-up",badgePrivate:"No sign-up — sent to the server only when you share a link",
+badgeFree:"Completely free",badgeNoSignup:"No sign-up",badgePrivate:"No sign-up — the link is prepared automatically while you work",
 dropTitle:"Drop a PDF file here",dropSub:"Or choose a file from your device. Received a file to sign? Open it here and go straight to the signing screen.",
 appHello:"What are we signing today?",appHelloSub:"A new form or a file you received to sign — all from your phone, no sign-up.",newFormSub:"Choose a PDF from your device",installApp:"Install to home screen",tabHome:"Home",tabNew:"New form",tabSend:"Send",tabMore:"More",resumeDoc:"Continue document",moreTitle:"More",pickPdf:"Choose PDF",pickPack:"Open a file I received to sign",sample:"Try a sample form",
 howTitle:"How it works",step1t:"Upload a file",step1d:"A contract, a form or any PDF — from phone or computer, no account and no password.",
@@ -1987,7 +1997,7 @@ step4t:"Get the signed PDF",step4d:"See who signed and who is left. When all par
 useTitle:"Who it is for",use1t:"Contracts & agreements",use1d:"Rent, work, services and sales — one blue side by default — another user only if you pick another colour beside a field.",
 use2t:"Lawyers & offices",use2d:"Send documents for client signing with no printing, no scanning and no paid software.",
 use3t:"Forms & businesses",use3d:"Joining forms, approvals and declarations — the client fills them from their phone in a minute.",
-privacy:"Works on any phone or computer with a browser. Filling happens on your device; only when you send a personal link to the other side is the form stored on the server so they can open it and you can track it.",
+privacy:"Works on any phone or computer with a browser. Once fields are marked, the link is prepared automatically on the server while you work, so it appears instantly at the end and you can track who filled it.",
 footer:"Free service for signing contracts and PDF forms · No sign-up · Phone or computer",
 sendToSigner:"Control",toSign:"Finish ✓",placingFor:"Placing for:",addSigner:"＋ Signer",rename:"Name…",fillMine:"✍️ Fill my side",finalPreview:"👁 Final look",saveSendOther:"Finish ✓",
 type_signature:"Signature",type_text:"Text",type_date:"Date",type_check:"Check ✓",smart:"Smart detect",
@@ -2000,7 +2010,7 @@ hintTail:"Tap a field to edit, drag a selected field to move it, ⧉ beside the 
 ar:{dir:"rtl",brand:"توقيع PDF مجانًا",brandSub:"عقود ونماذج — من الهاتف، بدون تسجيل",
 heroTitle:"ارفع عقدًا أو نموذج PDF، حدّد أين يوقّع كل طرف — وأرسله للتوقيع من هاتفك.",
 heroLead:"الاكتشاف الذكي يجد أماكن التعبئة بنفسه، أو حدّد منطقة بإصبعك. كل موقّع يحصل على حقوله فقط، يعبّئها واحدًا تلو الآخر ويوافق باسمه — وعندما يوقّع الجميع تحصل على PDF نهائي واحد.",
-badgeFree:"مجاني تمامًا",badgeNoSignup:"بدون تسجيل",badgePrivate:"بدون تسجيل — يُرسل إلى الخادم فقط عند مشاركة رابط",
+badgeFree:"مجاني تمامًا",badgeNoSignup:"بدون تسجيل",badgePrivate:"بدون تسجيل — يُجهَّز الرابط تلقائيًا أثناء العمل",
 dropTitle:"اسحب ملف PDF إلى هنا",dropSub:"أو اختر ملفًا من جهازك. وصلك ملف للتوقيع؟ افتحه هنا وادخل مباشرة إلى شاشة التوقيع.",
 appHello:"ماذا نوقّع اليوم؟",appHelloSub:"نموذج جديد أو ملف وصلك للتوقيع — كل شيء من الهاتف، بدون تسجيل.",newFormSub:"اختيار PDF من الجهاز",installApp:"التثبيت على الشاشة الرئيسية",tabHome:"الرئيسية",tabNew:"نموذج جديد",tabSend:"إرسال",tabMore:"المزيد",resumeDoc:"متابعة المستند",moreTitle:"المزيد",pickPdf:"اختيار PDF",pickPack:"فتح ملف وصلني للتوقيع",sample:"جرّب نموذجًا تجريبيًا",
 howTitle:"كيف يعمل",step1t:"رفع الملف",step1d:"عقد أو نموذج أو أي PDF — من الهاتف أو الحاسوب، بدون حساب وبدون كلمة مرور.",
@@ -2010,7 +2020,7 @@ step4t:"استلام PDF موقّع",step4d:"ترى من وقّع ومن تبق�
 useTitle:"لمن يناسب",use1t:"العقود والاتفاقيات",use1d:"إيجار وعمل وخدمات وبيع — طرفان أو أكثر، كل واحد يوقّع في منطقته.",
 use2t:"المحامون والمكاتب",use2d:"إرسال المستندات لتوقيع العملاء بدون طباعة وبدون مسح وبدون برامج مدفوعة.",
 use3t:"النماذج والأعمال",use3d:"نماذج انضمام وموافقات وإقرارات — العميل يعبّئها من هاتفه خلال دقيقة.",
-privacy:"يعمل على أي هاتف أو حاسوب فيه متصفح. التعبئة تتم على جهازك؛ فقط عند إرسال رابط شخصي للطرف الثاني يُحفظ النموذج على الخادم ليفتحه ولتتابع إن عبّأه.",
+privacy:"يعمل على أي هاتف أو حاسوب فيه متصفح. بعد تحديد الحقول يُجهَّز الرابط تلقائيًا على الخادم أثناء العمل، فيظهر فورًا في النهاية ويمكنك متابعة من عبّأه.",
 footer:"خدمة مجانية لتوقيع العقود ونماذج PDF · بدون تسجيل · من الهاتف أو الحاسوب",
 sendToSigner:"إرسال إلى الموقّع",toSign:"للتوقيع ←",placingFor:"أضع من أجل:",addSigner:"＋ موقّع",rename:"الاسم…",fillMine:"✍️ عبّئ جانبي",finalPreview:"👁 الشكل النهائي",saveSendOther:"حفظ وإرسال إلى الطرف الثاني 📤",
 type_signature:"توقيع",type_text:"نص",type_date:"تاريخ",type_check:"علامة ✓",smart:"اكتشاف ذكي",
@@ -2023,7 +2033,7 @@ hintTail:"انقر على حقل لتحريره، واسحب الحقل المح
 ru:{dir:"ltr",brand:"Бесплатная подпись PDF",brandSub:"Договоры и формы — с телефона, без регистрации",
 heroTitle:"Загрузите договор или PDF-форму, отметьте, где подписывать, — и отправьте на подпись с телефона.",
 heroLead:"Умное распознавание само находит места для заполнения, или отметьте область пальцем. Каждый подписант получает только свои поля, заполняет их по одному и подтверждает от своего имени — когда все подписали, вы получаете один итоговый PDF.",
-badgeFree:"Полностью бесплатно",badgeNoSignup:"Без регистрации",badgePrivate:"Без регистрации — на сервер только при отправке ссылки",
+badgeFree:"Полностью бесплатно",badgeNoSignup:"Без регистрации",badgePrivate:"Без регистрации — ссылка готовится автоматически во время работы",
 dropTitle:"Перетащите сюда PDF-файл",dropSub:"Или выберите файл на устройстве. Получили файл на подпись? Откройте его здесь — и сразу на экран подписания.",
 appHello:"Что подписываем сегодня?",appHelloSub:"Новая форма или полученный на подпись файл — всё с телефона, без регистрации.",newFormSub:"Выбрать PDF на устройстве",installApp:"Установить на главный экран",tabHome:"Главная",tabNew:"Новая форма",tabSend:"Отправка",tabMore:"Ещё",resumeDoc:"Продолжить документ",moreTitle:"Ещё",pickPdf:"Выбрать PDF",pickPack:"Открыть файл, полученный на подпись",sample:"Попробовать образец формы",
 howTitle:"Как это работает",step1t:"Загрузите файл",step1d:"Договор, форма или любой PDF — с телефона или компьютера, без аккаунта и пароля.",
@@ -2033,7 +2043,7 @@ step4t:"Получите подписанный PDF",step4d:"Видно, кто 
 useTitle:"Кому подходит",use1t:"Договоры и соглашения",use1d:"Аренда, работа, услуги и продажа — две стороны и больше, каждая подписывает в своей области.",
 use2t:"Юристы и офисы",use2d:"Отправка документов клиентам на подпись без печати, сканирования и платного софта.",
 use3t:"Формы и бизнес",use3d:"Анкеты, согласия и заявления — клиент заполняет с телефона за минуту.",
-privacy:"Работает на любом телефоне или компьютере с браузером. Заполнение происходит на вашем устройстве; только при отправке личной ссылки второй стороне форма сохраняется на сервере, чтобы её открыли и вы могли отслеживать.",
+privacy:"Работает на любом телефоне или компьютере с браузером. После разметки полей ссылка автоматически готовится на сервере во время работы, поэтому в конце появляется сразу, а вы видите, кто заполнил.",
 footer:"Бесплатный сервис подписания договоров и PDF-форм · Без регистрации · Телефон или компьютер",
 sendToSigner:"Отправить подписанту",toSign:"Подписать →",placingFor:"Ставлю для:",addSigner:"＋ Подписант",rename:"Имя…",fillMine:"✍️ Заполнить мою сторону",finalPreview:"👁 Итоговый вид",saveSendOther:"Сохранить и отправить второй стороне 📤",
 type_signature:"Подпись",type_text:"Текст",type_date:"Дата",type_check:"Флажок ✓",smart:"Умный поиск",
@@ -2081,6 +2091,14 @@ let confirmedSigners = [];   /* names that filled their fields and approved in t
 let smartCache = null, smartBusy = false, smartDismissed = false, smartPromise = null;
 let rtlCache = null;         /* cached docIsRtl() for the loaded document */
 let deskLinkId = null;       /* link created for THIS document session only */
+/* the link is prepared automatically while the creator works, so
+   «סיום» shows it instantly instead of uploading then. preLink
+   holds the silently-created chain/many links for the CURRENT
+   content signature; any edit changes the signature and the next
+   pause re-prepares. Nothing is promoted to the owner's table
+   until the creator actually chooses that link. */
+let preLink={chain:null,many:null};
+let preLinkTimer=null, preLinkGen=0, preLinkReady=false, preLinkPending=0;
 let lastCountSig = "";       /* header field counter signature */
 let plannedSigners = ["חותם 1"]; /* colours actually chosen: blue only, by default */
 let quizStep = 0, quizAnswers = {};
@@ -2300,12 +2318,11 @@ if(document.fonts&&document.fonts.ready){
       layoutStage(cur,true);
   }).catch(()=>{});
 }
-/* ---- size control while filling (both fill screens) ----
-   Drag the datum itself on the form to place it, drag its corner
-   handle to resize, or use − / + in the panel below the form.
-   For text/date the buttons change the font size and the frame
-   follows as needed so the datum always sits inside its frame;
-   for signature/check they scale the frame itself. */
+/* ---- size readout (creator's editor only) ----
+   The filler never changes position or size: what the creator set
+   in the editor is exactly what stays while filling. − / + and the
+   drag circles live in the editor (mini bar / props sheet / field
+   corners), never on a fill screen. */
 function sizeReadout(f){
   ensureStyle(f);
   if(f.type==="signature"||f.type==="check")
@@ -2486,31 +2503,17 @@ function setFieldKind(f,kind){
   commitHistory();
   return true;
 }
-/* the fill panel control row: − size + only. The data kind is set
-   by the field itself; changing it (rare) lives in the ⋯ menu via
-   kindMenuItems. Position needs no buttons — the datum itself is
-   dragged on the form, and its corner handle resizes it. */
+/* the data kind, position and size are the creator's to set in
+   the editor; a fill screen offers none of them */
 function kindMenuItems(f){
   const cur=kindOf(f);
   return KIND_DEFS.filter(d=>d[0]!==cur)
     .map(d=>["kind:"+d[0],"שינוי סוג ל"+d[1]]);
 }
 function ctlHtml(idp,f){
-  let html='<div class="fillTools">'+
-    '<div class="sizeCtl" role="group" aria-label="גודל הנתון">'+
-      '<button type="button" data-ctl="'+idp+'size" data-d="-1" aria-label="הקטן את הנתון">−</button>'+
-      '<span class="ctlSize" id="'+idp+'Size" aria-label="גודל נוכחי">'+esc(sizeReadout(f))+'</span>'+
-      '<button type="button" data-ctl="'+idp+'size" data-d="1" aria-label="הגדל את הנתון">+</button>'+
-    '</div>';
-  if(f.type==="check")
-    html+='<div class="checkNudge" role="group" aria-label="מיקום מדויק של ריבוע ה־V">'+
-      '<span class="nudgeLbl">מיקום מדויק על הריבוע:</span>'+
-      '<button type="button" data-ctl="'+idp+'nudge" data-dx="0" data-dy="-1" aria-label="הזז את ה־V למעלה">↑</button>'+
-      '<button type="button" data-ctl="'+idp+'nudge" data-dx="0" data-dy="1" aria-label="הזז את ה־V למטה">↓</button>'+
-      '<button type="button" data-ctl="'+idp+'nudge" data-dx="1" data-dy="0" aria-label="הזז את ה־V ימינה">→</button>'+
-      '<button type="button" data-ctl="'+idp+'nudge" data-dx="-1" data-dy="0" aria-label="הזז את ה־V שמאלה">←</button>'+
-      '</div>';
-  return html+'</div>';
+  /* filler lock: no − size + row and no position arrows while
+     filling — the panel is input + back / final / next only */
+  return "";
 }
 /* wire the panel row; onChange(f) repaints the datum after a size
    change, onKind(f) re-renders the panel after a kind switch */
@@ -2737,6 +2740,7 @@ function setFormTitle(raw){
     if(rec){ rec.title=clean; saveTracked(); }
   }catch(e){}
   if(pdfDoc){ updateFieldCount(true); renderDeskSide(); }
+  schedulePrecreateLinks();   /* title is part of the link */
   return true;
 }
 function askFormTitle(after){
@@ -2951,6 +2955,8 @@ async function loadPdf(bytes, name, opts){
   /* a new document never inherits the previous form's link panel,
      finish popup, pending send, or remote-form identity */
   deskLinkId=null; lastCountSig="";
+  preLink={chain:null,many:null}; preLinkReady=false;
+  if(preLinkTimer){ clearTimeout(preLinkTimer); preLinkTimer=null; }
   /* reopening the SAME form (same bytes, same marked fields) keeps
      its link/status — a just-completed form is never demoted to
      «טופס קודם». A fresh PDF with no fields never inherits a link. */
@@ -2973,7 +2979,7 @@ async function loadPdf(bytes, name, opts){
   /* values that arrive already filled (the other side's file, a
      resumed draft) are re-fitted to their frames on load, so the
      first paint already shows the final proportional size */
-  fields.forEach(f=>{ if(f.value) autoFitFont(f); });
+  if(!recipientOnly) fields.forEach(f=>{ if(f.value) autoFitFont(f); });
   $("#empty").style.display="none";
   $("#toolbar").classList.add("on");
   $("#workspace").classList.add("on");
@@ -3797,6 +3803,7 @@ $("#reviewDone").addEventListener("click",()=>{
   toast(fields.length?"מוכן ✓ לחצו «סיום» למעלה.":"לא נשארו שדות.");
 });
 function deleteField(id){
+  if(fillOpen) return;   /* filling never removes a field */
   fields=fields.filter(f=>f.id!==id);
   if(fields.length&&!fields.some(f=>f.signer===currentSigner))
     currentSigner=usedSigners()[0]||"חותם 1";
@@ -3927,7 +3934,10 @@ function renderFields(){
     /* unfilled: the frame stays empty — the type symbol already sits
        in the tag (number + one icon), never shown a second time
        inside the frame */
-    el.innerHTML=
+    /* filler lock: while filling the field is just its frame and
+       value — no tag, no ✕, no duplicate, no resize circles.
+       Those are the creator's editor tools and return on exit. */
+    el.innerHTML=fillOpen?inner:
       '<span class="tag" style="background:'+color+'" title="'+esc(displaySigner(f.signer))+' · '+esc(f.label)+' — הקשה לבחירת צבע ליד הסימון">'+
         TYPE_ICON[f.type]+'</span>'+
       inner+
@@ -3938,19 +3948,25 @@ function renderFields(){
       '<span class="handle handleR" data-side="r" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>';
     el.addEventListener("pointerdown", ev=>onFieldPointerDown(ev,f,el));
     const xBtn=el.querySelector(".fieldX");
-    xBtn.addEventListener("pointerdown",ev=>{ ev.stopPropagation(); ev.preventDefault(); });
-    xBtn.addEventListener("click",ev=>{ ev.stopPropagation(); deleteField(f.id); });
+    if(xBtn){
+      xBtn.addEventListener("pointerdown",ev=>{ ev.stopPropagation(); ev.preventDefault(); });
+      xBtn.addEventListener("click",ev=>{ ev.stopPropagation(); deleteField(f.id); });
+    }
     const dupBtn=el.querySelector(".fieldDup");
-    dupBtn.addEventListener("pointerdown",ev=>onFieldDupPointerDown(ev,f));
-    dupBtn.addEventListener("click",ev=>{
-      ev.stopPropagation();
-      /* pointer taps already duplicated on pointerdown; a click with
-         no pointer (keyboard) still needs its one-click duplicate */
-      if(ev.detail===0) duplicateField(f);
-    });
+    if(dupBtn){
+      dupBtn.addEventListener("pointerdown",ev=>onFieldDupPointerDown(ev,f));
+      dupBtn.addEventListener("click",ev=>{
+        ev.stopPropagation();
+        /* pointer taps already duplicated on pointerdown; a click with
+           no pointer (keyboard) still needs its one-click duplicate */
+        if(ev.detail===0) duplicateField(f);
+      });
+    }
     const tag=el.querySelector(".tag");
-    tag.addEventListener("pointerdown",ev=>ev.stopPropagation());
-    tag.addEventListener("click",ev=>{ ev.stopPropagation(); cycleSigner(f); });
+    if(tag){
+      tag.addEventListener("pointerdown",ev=>ev.stopPropagation());
+      tag.addEventListener("click",ev=>{ ev.stopPropagation(); cycleSigner(f); });
+    }
     p.wrap.appendChild(el);
   }
   updateProps();
@@ -4584,6 +4600,7 @@ function onFieldDupPointerDown(ev,f){
    (touch-action:pan-y — the browser cancels the pointer when scrolling) */
 function onPagePointerDown(ev){
   if(!ev.isPrimary) return;
+  if(fillOpen) return;   /* filling: taps place nothing; scrolling is native */
   if(ev.target.closest(".field")) return;
   if(ev.pointerType==="mouse"&&ev.button!==0) return;
   const wrap=ev.currentTarget, p=pages[+wrap.dataset.page-1];
@@ -4668,6 +4685,22 @@ function onPagePointerDown(ev){
 
 function onFieldPointerDown(ev,f,el){
   if(!ev.isPrimary) return;
+  if(fillOpen){
+    /* filler lock: a tap on another of my fields jumps the fill
+       sheet to it; a drag scrolls/pans the document (touch-action
+       is auto) — the field itself never moves or resizes */
+    const sx=ev.clientX, sy=ev.clientY, t0=Date.now();
+    const up=e=>{
+      window.removeEventListener("pointerup",up);
+      window.removeEventListener("pointercancel",up);
+      if(e.type==="pointerup"&&Date.now()>=pinchSuppressUntil&&
+         Math.hypot(e.clientX-sx,e.clientY-sy)<12&&Date.now()-t0<600)
+        syncFillToField(f);
+    };
+    window.addEventListener("pointerup",up);
+    window.addEventListener("pointercancel",up);
+    return;
+  }
   ev.stopPropagation();
   const handleEl=ev.target.closest(".handle");
   const isHandle=!!handleEl;
@@ -4709,6 +4742,7 @@ function onFieldPointerDown(ev,f,el){
   beginFieldDrag(ev,f,isHandle,wasSelected,null,handleSide);
 }
 function beginFieldDrag(ev,f,isHandle,wasSelected,startPt,handleSide){
+  if(fillOpen) return;   /* filler lock, belt and braces */
   const p=pages[f.page-1], s=pageScale(p);
   ev.preventDefault();
   selectedId=f.id; renderFields();
@@ -4817,6 +4851,7 @@ function commitHistory(){
   if(history.length>60) history.shift();
   hIndex=history.length-1;
   $("#undoBtn").disabled = hIndex<=0;
+  schedulePrecreateLinks();   /* link re-prepares in the background */
 }
 function undo(){
   if(hIndex<=0) return;
@@ -4825,6 +4860,7 @@ function undo(){
   selectedId=null;
   $("#undoBtn").disabled = hIndex<=0;
   refreshSignerUI(); renderFields(); updateHint();
+  schedulePrecreateLinks();
 }
 
 /* props bar */
@@ -5178,6 +5214,7 @@ function closeFillSheet(){
   setZoom(1);   /* back to the whole page, edge to edge */
   renderFields(); refreshSignerUI(); updateHint();
   ensureFieldVisible(getField(selectedId));   /* centred in the editor band */
+  schedulePrecreateLinks();   /* my values are in: prepare the pass-on link */
 }
 /* tapping/dragging another field of the same signer on the document
    jumps the fill sheet to that field — one screen, no mode switch */
@@ -5196,7 +5233,8 @@ function renderFillSheet(){
   const f=q[fillIndex];
   selectedId=f.id;
   arriveAtDateField(f);
-  autoFitFont(f);
+  /* filler lock: no autoFitFont here — it hugged/moved the frame.
+     fitFontSize derives the drawn size from the creator's frame. */
   /* zoom is set after the panel below is in the DOM, so the free
      band it must fit is measured with the real panel height */
   const done=q.filter(x=>x.value&&!x.autoDate).length;
@@ -5221,7 +5259,6 @@ function renderFillSheet(){
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature") menuItems.push(["upload","העלאת תמונת חתימה"]);
   menuItems.push(["zoom",fillWide?"🔍 קרוב לשדה":"🔍 עמוד מלא"]);
-  kindMenuItems(f).forEach(it=>menuItems.push(it));
   sheet.classList.add("on");
   document.body.classList.add("fillMode");
   /* form above, panel below: input, kind row + size, Next. Nothing else. */
@@ -5331,10 +5368,7 @@ function renderFillSheet(){
         f.value=v.trim()?{text:v}:null;
       }
       clearConfirmed(f.signer);
-      /* every keystroke: the datum re-fits its frame immediately,
-         so what is on the form while typing is the final size */
-      autoFitFont(f,false);
-      const ro=$("#fillSize"); if(ro) ro.textContent=sizeReadout(f);
+      /* typing changes the value only — never the frame or its size */
       renderFields(); refreshSignerUI(); updateHint(); updateFillProgress();
     });
     inp.addEventListener("change",()=>commitHistory());
@@ -5558,6 +5592,7 @@ function finishForm(){
   if(linkBusy) return;
   if(!fields.length){ toast("מקמו שדות קודם"); return; }
   stripUnconfirmedAutoDates();   /* finish/link never marks a side filled by itself */
+  precreateAllLinks(true);   /* usually already ready from during the work */
   const used=usedSigners();
   const unfilled=unfilledSigners();
   if(!unfilled.length){
@@ -5650,19 +5685,29 @@ function finishForm(){
   const pmg=$("#popManyGroup");
   if(pmg) pmg.addEventListener("click",()=>createPassLink("many"));
 }
-function createPassLink(mode){
-  if(linkBusy) return;
-  if(!fields.length){ toast("מקמו שדות קודם"); return; }
-  /* creating the link changes no field: an automatic date nobody
-     confirmed is dropped, everything the user entered stays */
-  stripUnconfirmedAutoDates();
-  const used=orderedSigners();
-  if(mode==="chain"&&used.length<2){
-    toast("אין משתמש נוסף — כל השדות כחולים.");
-    return;
+/* ---- the pass-on link, prepared during the work ----
+   Building a request is pure: it mutates no field, no docMeta and
+   no confirmed list, so it can run silently in the background
+   after every pause in editing. The signature covers everything
+   the pack carries (title, document, fields with geometry/style/
+   values, meta, confirmed) — a prepared link is reused only while
+   the content is exactly what it was prepared from. */
+function sigHash(str){
+  let h1=5381,h2=52711;
+  for(let i=0;i<str.length;i++){
+    const c=str.charCodeAt(i);
+    h1=((h1<<5)+h1+c)>>>0; h2=((h2<<5)+h2-c)>>>0;
   }
-  normalizeFilledConfirmed();
+  return str.length+"-"+h1.toString(36)+"-"+h2.toString(36);
+}
+function passLinkRequest(mode){
+  if(!fields.length||!pdfBytes) return null;
+  const used=orderedSigners();
+  if(mode==="chain"&&used.length<2)
+    return {error:"אין משתמש נוסף — כל השדות כחולים."};
   const creator=used[0];
+  const filledBy=used.filter(n=>
+    confirmedSigners.includes(n)||signerFilledActual(n));
   const filledSides=used.filter(n=>signerFilledActual(n));
   const filledSide=mode==="many"?"":(filledSides[filledSides.length-1]||"");
   let next, required, optional;
@@ -5670,16 +5715,12 @@ function createPassLink(mode){
     next=used[0]; required=used.slice(); optional=[];
   }else{
     const remaining=used.filter(n=>!signerFilledActual(n));
-    if(!remaining.length){ finishForm(); return; }
+    if(!remaining.length) return {done:true};
     /* THE creator rule: my colour (blue) is mine to fill or skip.
        If it is still empty while another user waits, it becomes
        optional and the link opens ONLY on the next user's colour
-       (red) — never on my empty blue fields. An optional side
-       already declared in the pack stays optional when passing on. */
-    /* a workspace slot (from a group link) keeps EVERY side
-       required: the partner fills theirs, nobody is optional.
-       Only the creator sending straight past their own empty
-       colour makes that colour optional. */
+       (red) — never on my empty blue fields. A workspace slot
+       (from a group link) keeps EVERY side required instead. */
     const inWorkspace=docMeta&&(docMeta.mode==="many"||docMeta.mode==="workspace");
     optional=remaining.filter(n=> inWorkspace
       ? optionalSigners().includes(n)
@@ -5688,11 +5729,10 @@ function createPassLink(mode){
     if(!required.length){ required=remaining.slice(); optional=[]; }
     next=required[0];
   }
-  commitHistory(); refreshSignerUI(); renderFields(); updateHint();
   const meta=Object.assign({},docMeta||{},{mode:mode,order:used,
     creatorSigner:creator,optionalSigners:optional,
     requiredSigners:required,fromSigner:filledSide,nextSigner:next,
-    filledBy:confirmedSigners.slice()});
+    filledBy:filledBy});
   if(mode!=="many"&&remoteFormId){
     /* passing a personal slot onward keeps its identity, so the
        final completion closes the original slot too */
@@ -5702,15 +5742,132 @@ function createPassLink(mode){
       meta.mode="workspace";
   }
   if(mode==="many"){ delete meta.workspaceRootId; delete meta.workspaceLinkIds; }
-  docMeta=meta; chainOrder=used.slice();
   /* a link for many is a blank template: every opener fills their
      own copy from scratch */
   const pack=mode==="many"
     ? packObject({meta:meta,confirmed:[],
-        fields:fields.map(f=>Object.assign({},f,{value:null}))})
-    : packObject({meta:meta});
-  openLinkScreen({loading:true,mode:mode,next:next});
-  sendViaServer(pack,filledSide,next,mode);
+        fields:fields.map(f=>Object.assign({},f,{value:null,autoDate:false}))})
+    : packObject({meta:meta,confirmed:filledBy});
+  const sig=mode+"|"+sigHash(JSON.stringify(
+    {t:fileName,d:pack.docId,f:pack.fields,m:pack.meta,c:pack.confirmed}));
+  return {mode:mode,pack:pack,filledSide:filledSide,next:next,meta:meta,sig:sig};
+}
+function preLinkAllowed(){
+  /* only the creator's own work prepares a link: a recipient's
+     form, or a slot opened from a link, never spawns one here.
+     And only once fields exist — merely opening a PDF uploads
+     nothing. */
+  return !recipientOnly&&!remoteFormId&&!!pdfDoc&&fields.length>0&&!!API_BASE;
+}
+function schedulePrecreateLinks(){
+  preLinkGen++; preLinkReady=false;
+  if(preLinkTimer){ clearTimeout(preLinkTimer); preLinkTimer=null; }
+  if(!preLinkAllowed()) return;
+  /* a short pause in the work is enough: the upload happens then,
+     not after «סיום» */
+  preLinkTimer=setTimeout(()=>{
+    preLinkTimer=null; precreateAllLinks(false);
+  },1200);
+}
+async function precreateAllLinks(force){
+  if(!preLinkAllowed()) return;
+  if(!force&&(fillOpen||document.hidden||
+     $("#signMode").classList.contains("on")||
+     $("#sendMode").classList.contains("on"))) return;
+  const gen=preLinkGen;
+  const modes=orderedSigners().length>1?["chain","many"]:["many"];
+  preLinkPending++;
+  try{
+    for(const mode of modes){
+      if(gen!==preLinkGen) break;   /* edited meanwhile: the new pause re-prepares */
+      await precreatePassLink(mode);
+    }
+    if(gen===preLinkGen)
+      preLinkReady=modes.every(m=>{
+        const r=passLinkRequest(m), e=preLink[m];
+        return !r||r.done||r.error||!!(e&&e.rec&&e.sig===r.sig);
+      });
+  }finally{
+    preLinkPending--;
+    if(typeof renderDeskSide==="function") renderDeskSide();
+  }
+}
+function precreatePassLink(mode){
+  if(!preLinkAllowed()) return Promise.resolve(null);
+  const req=passLinkRequest(mode);
+  if(!req||req.error||req.done) return Promise.resolve(null);
+  const cur=preLink[mode];
+  if(cur&&cur.sig===req.sig){
+    if(cur.rec) return Promise.resolve(cur.rec);      /* already ready */
+    if(cur.promise) return cur.promise;               /* already on its way */
+    /* a failed attempt retries below */
+  }
+  if(cur&&cur.promise)
+    /* an older version is still uploading: let it land, then
+       prepare the current content — never two uploads at once */
+    return cur.promise.then(()=>precreatePassLink(mode));
+  const entry={sig:req.sig,rec:null,promise:null};
+  preLink[mode]=entry;
+  entry.promise=sendViaServer(req.pack,req.filledSide,req.next,mode,{silent:true})
+    .then(rec=>{ entry.rec=rec||null; entry.promise=null; return entry.rec; })
+    .catch(()=>{ entry.promise=null; return null; });
+  return entry.promise;
+}
+function preLinkStatusText(){
+  if(!preLinkAllowed()) return "";
+  if(preLinkPending>0) return "מכין את הקישור…";
+  if(preLinkReady) return "הקישור מוכן ✓ — «סיום» יציג אותו מיד, בלי המתנה";
+  return "";
+}
+/* the creator chose this prepared link: only now does it enter
+   the owner's table and become the document's link */
+function promotePreLink(rec,req){
+  docMeta=(req.pack&&req.pack.meta)||req.meta;
+  chainOrder=((req.meta&&req.meta.order)||orderedSigners()).slice();
+  normalizeFilledConfirmed();
+  trackedForms=[rec].concat(trackedForms.filter(r=>r.id!==rec.id)).slice(0,TRACK_MAX);
+  deskLinkId=rec.id;
+  saveTracked();
+  startOwnerPoll();
+  pendingFallback=null;
+  refreshSignerUI(); renderFields(); updateHint();
+  openLinkScreen({rec:rec});
+}
+async function createPassLink(mode){
+  if(linkBusy) return;
+  if(!fields.length){ toast("מקמו שדות קודם"); return; }
+  /* creating the link changes no field: an automatic date nobody
+     confirmed is dropped, everything the user entered stays */
+  stripUnconfirmedAutoDates();
+  let req=passLinkRequest(mode);
+  if(!req) return;
+  if(req.error){ toast(req.error); return; }
+  if(req.done){ finishForm(); return; }
+  const ready=preLink[mode];
+  if(ready&&ready.rec&&ready.sig===req.sig){
+    promotePreLink(ready.rec,req);   /* prepared during the work: instant */
+    return;
+  }
+  /* not ready yet (just edited, or preparation failed): the same
+     single upload is awaited here — never a duplicate */
+  linkBusy=true;
+  pendingFallback={pack:req.pack,sender:req.filledSide,next:req.next,mode:mode};
+  openLinkScreen({loading:true,mode:mode,next:req.next});
+  try{
+    for(let attempt=0;attempt<3;attempt++){
+      const rec=await precreatePassLink(mode);
+      req=passLinkRequest(mode)||req;
+      const entry=preLink[mode];
+      if(rec&&entry&&entry.rec===rec&&entry.sig===req.sig){
+        promotePreLink(rec,req);
+        return;
+      }
+      if(!rec) break;
+      /* content changed while uploading: prepare the current one */
+      pendingFallback={pack:req.pack,sender:req.filledSide,next:req.next,mode:mode};
+    }
+    openLinkScreen({error:true,mode:mode});
+  }finally{ linkBusy=false; }
 }
 function saveAndSendOther(){
   /* after filling my colour: the next user gets the personal link
@@ -5797,8 +5954,7 @@ function openLinkScreen(state){
   const rt=$("#linkRetry");
   if(rt) rt.addEventListener("click",()=>{
     const p=pendingFallback;
-    if(p){ openLinkScreen({loading:true,mode:p.mode});
-           sendViaServer(p.pack,p.sender,p.next,p.mode); }
+    if(p) createPassLink(p.mode);   /* same prepared link, no duplicate upload */
     else finishForm();
   });
 }
@@ -6323,13 +6479,13 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize",()=>{
 document.addEventListener("keydown",e=>{
   const tag=(document.activeElement||{}).tagName;
   if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT") return;
-  if((e.key==="Delete"||e.key==="Backspace") && selectedId!=null && !$("#signMode").classList.contains("on")){
+  if((e.key==="Delete"||e.key==="Backspace") && selectedId!=null && !fillOpen && !$("#signMode").classList.contains("on")){
     deleteField(selectedId);
   }
   if(e.key==="Escape"&&quickPlace) hideQuickBar();
   /* arrow keys fine-position the selected field (Shift = bigger
      step) — precise arrangement of a small V square on desktop */
-  if(selectedId!=null&&pdfDoc&&!$("#signMode").classList.contains("on")&&
+  if(selectedId!=null&&pdfDoc&&!fillOpen&&!$("#signMode").classList.contains("on")&&
      ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
     const f=getField(selectedId);
     if(f){ e.preventDefault();
@@ -6339,7 +6495,7 @@ document.addEventListener("keydown",e=>{
       commitHistory(); renderFields(); ensureFieldVisible(f);
     }
   }
-  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); undo(); }
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z" && !fillOpen && !$("#signMode").classList.contains("on")){ e.preventDefault(); undo(); }
   /* Ctrl +/−/0 zoom the document only, never the whole screen */
   if((e.ctrlKey||e.metaKey)&&pdfDoc&&!$("#signMode").classList.contains("on")){
     if(e.key==="+"||e.key==="="){ e.preventDefault(); setZoom(zoom*1.25,null,true); }
@@ -6659,6 +6815,7 @@ function closeSign(){
   cardFinal=false; document.body.classList.remove("cardFinal");
   $("#signMode").classList.remove("on");
   refreshSignerUI(); renderFields(); updateHint();
+  schedulePrecreateLinks();
 }
 function startCards(filter){
   signFilter=filter;
@@ -6678,10 +6835,10 @@ function startCards(filter){
    The document itself, large and clear around the field. The datum
    appears live INSIDE its frame on its line, at real document scale
    (the same proportion it will print) — never as a separate giant
-   preview. The filler drags the datum to its exact spot and drags
-   the blue corner handle to resize; the panel below the form holds
-   only the input, the kind row, − size + and Next (⋯ for the rest).
-   Dragging the document background pans the view. */
+   preview. The filler cannot move or resize it: what the creator
+   set is what stays. The panel below holds only the input and
+   back / final / next (⋯ for the rest). Dragging anywhere on the
+   form pans the view only. */
 let stageView=null;   /* {page,fieldId,rx,ry,scale} — crop origin in pt */
 let stageZoom=1;      /* signer's own pinch zoom over the auto crop */
 let stageCtx=null;    /* printed context bounds around the field */
@@ -6756,10 +6913,8 @@ function stageFieldHtml(f,cur,scale){
     (f.type==="check"?" checkField":"")+'" data-stageid="'+f.id+'"'+
     ' style="left:'+(f.x*scale)+'px;top:'+(f.y*scale)+'px;width:'+(f.w*scale)+'px;height:'+(f.h*scale)+'px;'+
     'border-color:'+color+';background:'+color+(cur?"26":"14")+'"'+
-    (cur?' role="button" aria-label="הנתון במסמך — גררו אותו למקום המדויק על השורה"':"")+'>'+
-    stageValueHtml(f,scale)+
-    (cur?'<span class="sHandle sHandleL" data-side="l" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>'+
-         '<span class="sHandle sHandleR" data-side="r" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>':"")+'</div>';
+    (cur?' aria-label="'+esc(f.label)+'"':"")+'>'+
+    stageValueHtml(f,scale)+'</div>';
 }
 async function buildStage(f){
   const stage=$("#docStage"), inner=$("#docStageInner");
@@ -6915,106 +7070,24 @@ function updateStageCur(f,keepView){
   el.style.left=(f.x*s)+"px"; el.style.top=(f.y*s)+"px";
   el.style.width=(f.w*s)+"px"; el.style.height=(f.h*s)+"px";
   el.classList.toggle("filled",!!f.value);
-  el.innerHTML=stageValueHtml(f,s)+
-    '<span class="sHandle sHandleL" data-side="l" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>'+
-    '<span class="sHandle sHandleR" data-side="r" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>';
-  wireStageField(f);
+  el.innerHTML=stageValueHtml(f,s);   /* no resize circles while filling */
   if(!keepView) centerStageOn(f);
-  const ro=$("#cardSize"); if(ro) ro.textContent=sizeReadout(f);
 }
 function wireStageField(f){
-  const el=document.querySelector('.stageField.cur[data-stageid="'+f.id+'"]');
-  if(!el||el.dataset.wired) return;
-  el.dataset.wired="1";
-  el.addEventListener("pointerdown",ev=>{
-    if(!ev.isPrimary||!stageView) return;
-    ev.stopPropagation(); ev.preventDefault();
-    const p=pages[f.page-1], s=stageView.scale;
-    const handleEl=ev.target.closest(".sHandle");
-    const isHandle=!!handleEl;
-    const handleSide=handleEl?handleEl.dataset.side:null;
-    const startX=ev.clientX, startY=ev.clientY;
-    const orig={x:f.x,y:f.y,w:f.w,h:f.h};
-    let moved=false;
-    setFieldDrag(true);   /* locks stage scroll/pan until release */
-    try{ el.setPointerCapture(ev.pointerId); }catch(e){}
-    function move(e){
-      e.preventDefault();   /* crop still: only the datum moves */
-      const dx=(e.clientX-startX)/s, dy=(e.clientY-startY)/s;
-      if(Math.abs(dx)+Math.abs(dy)>1) moved=true;
-      const stage=$("#docStage");
-      if(isHandle){
-        const minW=f.type==="check"?10:24, minH=f.type==="check"?10:18;
-        if(handleSide==="l"){
-          /* left circle: right edge anchored, left edge follows */
-          const rightEdge=orig.x+orig.w;
-          let lo=0;
-          if(stage&&stageView)
-            lo=Math.min(orig.x,Math.max(0,stageView.rx+6/s));
-          f.x=clamp(orig.x+dx,lo,Math.max(lo,rightEdge-minW));
-          f.w=rightEdge-f.x;
-          f.h=clamp(orig.h+dy,minH,p.hPt-f.y);
-          if(stage&&stageView){
-            const maxH=stageView.ry+stage.clientHeight/s-6/s-f.y;
-            if(maxH>=18) f.h=Math.min(f.h,maxH);
-          }
-        }else{
-          f.w=clamp(orig.w+dx,minW,p.wPt-f.x);
-          f.h=clamp(orig.h+dy,minH,p.hPt-f.y);
-          if(stage&&stageView){
-            const maxW=stageView.rx+stage.clientWidth/s-6/s-f.x;
-            const maxH=stageView.ry+stage.clientHeight/s-6/s-f.y;
-            if(maxW>=24) f.w=Math.min(f.w,maxW);
-            if(maxH>=18) f.h=Math.min(f.h,maxH);
-          }
-        }
-        if(f.type==="check") f.h=f.w;
-        if(f.type==="text"||f.type==="date"){
-          f.fontSize=clamp(Math.round(f.h*0.75),6,72); f.sizeSet=true;
-          const ro=$("#cardSize"); if(ro) ro.textContent=sizeReadout(f);
-        }
-      }else{
-        const snapped=snapDragPosition(f,
-          clamp(orig.x+dx,0,p.wPt-f.w),clamp(orig.y+dy,0,p.hPt-f.h),p);
-        f.x=snapped.x; f.y=snapped.y;
-        if(stage&&stageView){
-          const minX=stageView.rx+6/s, maxX=stageView.rx+stage.clientWidth/s-6/s-f.w;
-          const minY=stageView.ry+6/s, maxY=stageView.ry+stage.clientHeight/s-6/s-f.h;
-          if(maxX>=minX) f.x=clamp(f.x,minX,maxX);
-          if(maxY>=minY) f.y=clamp(f.y,minY,maxY);
-        }
-      }
-      const el2=document.querySelector('.stageField[data-stageid="'+f.id+'"]');
-      if(el2){
-        el2.style.left=(f.x*s)+"px"; el2.style.top=(f.y*s)+"px";
-        el2.style.width=(f.w*s)+"px"; el2.style.height=(f.h*s)+"px";
-        const inn=el2.querySelector(".inner");
-        if(inn&&(f.type==="text"||f.type==="date")&&f.value)
-          inn.style.fontSize=(fitFontSize(f,fieldValueText(f))*s)+"px";
-        if(inn&&f.type==="check") inn.style.fontSize=(f.h*s*0.8)+"px";
-      }
-    }
-    function up(){
-      setFieldDrag(false);
-      window.removeEventListener("pointermove",move);
-      window.removeEventListener("pointerup",up);
-      window.removeEventListener("pointercancel",up);
-      if(moved){ commitHistory(); updateStageCur(f,true); }
-    }
-    window.addEventListener("pointermove",move);
-    window.addEventListener("pointerup",up);
-    window.addEventListener("pointercancel",up);
-  });
+  /* filler lock: the current datum is never dragged or resized on
+     a fill screen — position and size are the creator's, set in
+     the editor. View panning lives in wireStage. */
 }
 function wireStage(f){
   const stage=$("#docStage");
   if(!stage||stage.dataset.wired) return;
   stage.dataset.wired="1";
-  /* drag the document background to pan the crop (touch: sideways,
-     so a vertical swipe still scrolls the card) */
+  /* drag anywhere on the form to pan the crop — over the current
+     field too: the view moves, the datum stays exactly where the
+     creator put it (touch: sideways, so a vertical swipe still
+     scrolls the card) */
   stage.addEventListener("pointerdown",ev=>{
     if(!ev.isPrimary||!stageView||(showFullPage&&stageZoom<=1.02)) return;
-    if(ev.target.closest(".stageField.cur")) return;
     const p=pages[f.page-1], s=stageView.scale;
     const startX=ev.clientX, startY=ev.clientY;
     const orig={rx:stageView.rx,ry:stageView.ry};
@@ -7116,10 +7189,9 @@ async function renderCard(){
   const total=signQueue.length;
   arriveAtDateField(f);
   const filledCount=signQueue.filter(x=>x.value&&!x.autoDate).length;
-  autoFitFont(f);
-  /* form on top, one fixed panel below it: input, kind row + size,
-     Next. The datum shows live inside the form at real size on its
-     line; drag it to place it, drag its corner handle to resize. */
+  /* form on top, one fixed panel below it: input + back/final/next.
+     The datum shows live inside its frame at the creator's size on
+     its line; the filler cannot move it or resize it. */
   let inputHtml="";
   if(f.type==="date"||(f.type==="text"&&f.format==="date")){
     inputHtml=dateInputHtml("cardInput",f);
@@ -7149,7 +7221,6 @@ async function renderCard(){
   }
   menuItems.push(["center","◎ מרכז שדה"]);
   menuItems.push(["full",showFullPage?"תצוגה מקורבת":"הצגת עמוד מלא"]);
-  if(!recipientOnly) kindMenuItems(f).forEach(it=>menuItems.push(it));
   const inner=$("#signInner");
   inner.classList.add("fillInner");
   inner.innerHTML=
@@ -7162,7 +7233,7 @@ async function renderCard(){
     ' · מולאו '+filledCount+' מתוך '+total+'</span>'+
     moreMenuHtml("card",menuItems)+'</div>'+
     '<div class="fillProg"><div id="cardProgBar" style="width:'+(filledCount/total*100)+'%"></div></div>'+
-    '<div class="docStage" id="docStage" aria-label="הטופס — גררו את הנתון למקום המדויק על השורה">'+
+    '<div class="docStage" id="docStage" aria-label="הטופס — גרירה מזיזה את התצוגה בלבד">'+
       '<div class="docStageInner" id="docStageInner"></div></div>'+
     '<div class="fillPanel">'+inputHtml+autoDateNoteHtml(f)+
     ctlHtml("card",f)+
@@ -7227,7 +7298,7 @@ async function renderCard(){
     const inp=$("#cardInput");
     const upd=()=>{
       /* live into the form itself: every keystroke lands in the
-         frame on its line at real size, ready to drag/resize */
+         creator's frame on its line, at the creator's size */
       if(f.type==="date"||f.format==="date"){
         applyDateInput(f,inp);
       }else{
@@ -7240,9 +7311,7 @@ async function renderCard(){
         f.value=v.trim()?{text:v}:null;
       }
       clearConfirmed(f.signer);
-      /* every keystroke: re-fit to the frame before repainting, so
-         the stage always shows the final proportional size */
-      autoFitFont(f,false);
+      /* typing changes the value only — never the frame or its size */
       updateStageCur(f);
       updateCardProgress(); refreshSignerUI(); updateHint();
     };
@@ -7636,6 +7705,12 @@ function docIdFor(bytes){
   for(let i=0;i<bytes.length;i++) h=((h<<5)+h+bytes[i])>>>0;
   return bytes.length+"-"+h.toString(36);
 }
+let pdfB64Cache={bytes:null,b64:"",docId:""};
+function pdfBase64(){
+  if(pdfB64Cache.bytes!==pdfBytes)
+    pdfB64Cache={bytes:pdfBytes,b64:bytesToB64(pdfBytes),docId:docIdFor(pdfBytes)};
+  return pdfB64Cache.b64;
+}
 function packObject(over){
   over=over||{};
   const cleanFields=sanitizeFields(over.fields||fields);
@@ -7644,8 +7719,9 @@ function packObject(over){
   if(Object.keys(names).length)
     meta=Object.assign({},meta||{},{fillerNames:
       Object.assign({},(meta&&meta.fillerNames)||{},names)});
-  return {app:"vrk-pdf",version:2,name:over.name||fileName,docId:docIdFor(pdfBytes),
-    pdfBase64:bytesToB64(pdfBytes),
+  const b64=pdfBase64();
+  return {app:"vrk-pdf",version:2,name:over.name||fileName,docId:pdfB64Cache.docId,
+    pdfBase64:b64,
     fields:cleanFields,
     confirmed:over.confirmed||confirmedSigners,
     meta:meta};
@@ -8241,29 +8317,46 @@ async function sendViaServer(pack,sender,next,mode,opts){
   mode=mode==="many"?"many":"chain";
   if(!opts.silent) pendingFallback={pack:pack,sender:sender,next:next,mode:mode};
   if(!API_BASE){ if(!opts.silent) openLinkScreen({error:true,mode:mode}); return null; }
-  linkBusy=true;
+  /* a silent preparation (during the work, or a filler's slot
+     link) never blocks «סיום»: linkBusy is the foreground's alone */
+  if(!opts.silent) linkBusy=true;
   try{
     const data=await apiJson("/api/forms",{method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({pack:pack,title:fileName,senderName:sender,mode:mode})});
+      body:JSON.stringify({pack:pack,title:(pack&&pack.name)||fileName,
+        senderName:sender,mode:mode})});
     if(!data||!data.id||!data.ownerToken) throw new Error("bad_response");
+    /* the record describes the PACK that was sent, not whatever
+       the editor looks like when the answer lands — a link
+       prepared during the work may be promoted after more edits
+       only while its signature still matches, and its counts,
+       names and title are the pack's own */
     const meta=(pack&&pack.meta)||{};
+    const packFields=(pack&&Array.isArray(pack.fields))?pack.fields:fields;
+    const packSigners=(Array.isArray(meta.order)&&meta.order.length)
+      ? meta.order.slice()
+      : [...new Set(packFields.map(f=>f.signer).filter(Boolean))]
+          .sort((a,b)=>signerRank(a)-signerRank(b));
     const rec={id:data.id,ownerToken:data.ownerToken,link:data.link||"",
-      title:cleanFormTitle(fileName),sender:sender,next:next,mode:data.mode||mode,
+      title:cleanFormTitle((pack&&pack.name)||fileName),
+      sender:sender,next:next,mode:data.mode||mode,
       status:data.status||"sent",children:Array.isArray(data.children)?data.children:[],
-      docId:pdfBytes?docIdFor(pdfBytes):"",
-      creatorSigner:meta.creatorSigner||orderedSigners()[0]||"",
+      docId:(pack&&pack.docId)||(pdfBytes?docIdFor(pdfBytes):""),
+      creatorSigner:meta.creatorSigner||packSigners[0]||"",
       requiredSigners:Array.isArray(meta.requiredSigners)?meta.requiredSigners:[],
       optionalSigners:Array.isArray(meta.optionalSigners)?meta.optionalSigners:[],
-      doneSigners:orderedSigners().filter(n=>signerFilledActual(n)),
-      fillerNames:fillerNamesFromFields(fields),
-      signerCounts:orderedSigners().map(n=>{
-        const mine=fields.filter(f=>f.signer===n);
+      doneSigners:packSigners.filter(n=>{
+        const mine=packFields.filter(f=>f.signer===n);
+        return mine.length>0&&mine.every(f=>f.value);
+      }),
+      fillerNames:fillerNamesFromFields(packFields),
+      signerCounts:packSigners.map(n=>{
+        const mine=packFields.filter(f=>f.signer===n);
         return {name:n,total:mine.length,
           done:mine.filter(f=>f.value).length}; }),
       workspace:!!opts.workspace,
       toPhone:"",toEmail:"",createdAt:Date.now()};
-    if(opts.silent) return rec;   /* a filler's slot link, not the creator's table */
+    if(opts.silent) return rec;   /* prepared / slot link, not yet the creator's table */
     trackedForms=[rec].concat(trackedForms.filter(r=>r.id!==rec.id)).slice(0,TRACK_MAX);
     deskLinkId=rec.id;
     saveTracked();
@@ -8274,7 +8367,7 @@ async function sendViaServer(pack,sender,next,mode,opts){
   }catch(e){
     if(!opts.silent) openLinkScreen({error:true,mode:mode});
     return null;
-  }finally{ linkBusy=false; }
+  }finally{ if(!opts.silent) linkBusy=false; }
 }
 async function fallbackSendFile(){
   const p=pendingFallback; if(!p) return;
@@ -8506,7 +8599,7 @@ function renderTrackScreen(rec,opts){
   const fb=$("#trackFallbackFile"); if(fb) fb.addEventListener("click",fallbackSendFile);
   const fd=$("#trackFallbackDl"); if(fd) fd.addEventListener("click",downloadCurrentPdf);
   const rt=$("#trackRetry");
-    if(rt) rt.addEventListener("click",()=>{ const p=pendingFallback; if(p) sendViaServer(p.pack,p.sender,p.next,p.mode); });
+    if(rt) rt.addEventListener("click",()=>{ const p=pendingFallback; if(p) createPassLink(p.mode); });
   document.querySelectorAll("[data-track-id]").forEach(b=>
     b.addEventListener("click",()=>openTrackScreen({id:b.dataset.trackId})));
   if(!rec) return;
@@ -9554,9 +9647,13 @@ function renderDeskSide(){
     const rec=deskLinkId?trackedForms.find(r=>r.id===deskLinkId)||null:null;
     if(rec) startOwnerPoll();
     if(lb){
+      /* before a link is chosen, the panel says where the automatic
+         preparation stands — ready means «סיום» is instant */
+      const prepTxt=rec?"":preLinkStatusText();
       const sig=rec?rec.id+"|"+rec.mode+"|"+rec.status+"|"+
         (recRequiredDone(rec)?"done":"")+"|"+
-        manyDoneCount(rec)+"/"+((rec.children||[]).length)+"|"+rec.link:"";
+        manyDoneCount(rec)+"/"+((rec.children||[]).length)+"|"+rec.link
+        :"prep:"+prepTxt;
       if(lb.dataset.sig!==sig){
         lb.dataset.sig=sig;
         if(rec&&rec.link){
@@ -9579,7 +9676,10 @@ function renderDeskSide(){
           const dl=$("#deskDlFinal");
           if(dl) dl.addEventListener("click",e=>
             downloadFormPdf(rec.id,rec.ownerToken,rec.title,e.currentTarget));
-        }else lb.innerHTML="";
+        }else if(prepTxt)
+          lb.innerHTML='<div class="deskLinkBox"><div class="lbTtl" style="margin:0">'+
+            esc(prepTxt)+'</div></div>';
+        else lb.innerHTML="";
       }
     }
     if(who){
