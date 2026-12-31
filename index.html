@@ -1542,6 +1542,33 @@ body.hasDoc:not(.fillMode):not(.recipientOnly) #dock{display:block!important;lef
 #dock .tool .deskLbl,#dock .tool .toolLbl{display:block!important;font-size:12px;font-weight:800}
 .toolDragGhost{position:fixed;z-index:999;pointer-events:none;background:var(--navy);color:#fff;border-radius:14px;padding:10px 14px;font-weight:800;transform:translate(-50%,-50%);box-shadow:var(--shadow)}
 body.recipientOnly .field,body.fillMode .field{cursor:pointer}
+
+/* ---- v31.12ב: clean phone editor, one-shot tools, font spectrum ---- */
+#fontSizePanel{display:none;flex-direction:column;align-items:center;gap:8px;padding:4px 2px}
+#dock.fontMode #tools{display:none!important}
+#dock.fontMode #fontSizePanel{display:flex}
+#fontBackBtn{width:100%;min-height:44px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);font-weight:800;font-size:13px}
+.fontPanelTitle{font-size:12.5px;font-weight:800;text-align:center;line-height:1.25}
+#fontSample{height:42px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#16337a;line-height:1}
+#fontSpectrum{position:relative;width:34px;height:190px;border-radius:999px;touch-action:none;cursor:pointer;
+  background:linear-gradient(to top,#2563eb,#06b6d4,#22c55e,#eab308,#f97316,#dc2626);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),0 4px 14px rgba(20,60,35,.25)}
+#fontKnob{position:absolute;left:50%;width:42px;height:42px;border-radius:50%;background:#fff;
+  border:3px solid #14532d;box-shadow:0 4px 14px rgba(20,60,35,.35);transform:translate(-50%,50%);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#14532d;pointer-events:none}
+#fontSizeValue{font-size:15px;font-weight:900;color:#14532d;direction:ltr}
+.fontMinMax{font-size:11px;font-weight:800;color:var(--muted)}
+@media (max-width:1023px){
+  /* one quiet header row only: undo · שליטה · סיום.
+     No colour/fill bar, no quick bar, no duplicate finish,
+     no place pill and no zoom rail over the page. */
+  header .bar:nth-child(2),#quickBar,#finishFab,#placePill,#zoomCtl,#miniBar{display:none!important}
+  header .bar{min-height:52px}
+  #dock{width:66px!important;left:6px!important;padding:7px 5px!important}
+  #dock .tool{min-height:50px}
+  #dock .tool .deskLbl,#dock .tool .toolLbl{font-size:11px}
+  #fontSpectrum{height:170px}
+}
 </style>
 </head>
 <body>
@@ -1556,7 +1583,7 @@ body.recipientOnly .field,body.fillMode .field{cursor:pointer}
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12 · ארגז כלים שמאל · גרירה ונעילה · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ב · נקי בטלפון · סימון אחד · גודל טקסט · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1609,7 +1636,18 @@ body.recipientOnly .field,body.fillMode .field{cursor:pointer}
   <button class="tool" data-tool="check" title="סימון V" aria-label="הוספת תיבת סימון">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>
     <span class="deskLbl">סימון V</span></button>
-</div></div>
+</div><div id="fontSizePanel" aria-label="שינוי גודל טקסט">
+  <button type="button" id="fontBackBtn">← כלים</button>
+  <div class="fontPanelTitle">גודל טקסט</div>
+  <div id="fontSample" aria-hidden="true">א</div>
+  <div class="fontMinMax">40</div>
+  <div id="fontSpectrum" role="slider" aria-label="גודל טקסט" aria-valuemin="8" aria-valuemax="40" tabindex="0">
+    <div id="fontKnob">14</div>
+  </div>
+  <div class="fontMinMax">8</div>
+  <div id="fontSizeValue">14pt</div>
+</div>
+</div>
 <button type="button" id="finishFab" class="primary" aria-label="סיום — מעבר לשלב הבא">סיום ✓</button>
 <div id="placePill"></div>
 <div id="smartBanner">
@@ -1777,7 +1815,7 @@ body.recipientOnly .field,body.fillMode .field{cursor:pointer}
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 30.12יב · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ב · נקי בטלפון · סימון אחד · גודל טקסט · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1839,7 +1877,7 @@ body.recipientOnly .field,body.fillMode .field{cursor:pointer}
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 30.12.2026יב · קישור כללי לקבוצה, משבצת אישית לכל זוג, הושלם רק כשכל הצדדים מילאו, הסטטוס מתעדכן בזמן אמת</p>
+  <p class="privacy">גרסה 31.12.2026ב · קישור כללי לקבוצה, משבצת אישית לכל זוג, הושלם רק כשכל הצדדים מילאו, הסטטוס מתעדכן בזמן אמת</p>
  </div>
 </section>
 
@@ -2055,6 +2093,7 @@ let pdfBytes = null, pdfDoc = null, fileName = "מסמך";
 let pages = [];
 let fields = [];
 let selectedId = null, activeTool = "select", currentSigner = "חותם 1";
+let suppressToolClickUntil=0, fontPanelDismissedFor=null;
 let propsExpanded = false;   /* full editor sheet: only on explicit request */
 let zoom = 1, uid = 1;
 let pinchSuppressUntil = 0;   /* taps are ignored right after a pinch zoom */
@@ -3012,6 +3051,8 @@ async function buildPages(){
   observePages();
 }
 function pageScale(p){
+  if(document.body.classList.contains("hasDoc")&&
+     !document.body.classList.contains("fillMode")) left=82;
   if(isDesktop()){
     const ws=$("#workspace");
     const wsW=(ws&&ws.clientWidth)||(window.innerWidth-384);
@@ -3968,6 +4009,7 @@ function quickTypeBtns(activeType){
 }
 function renderQuickBar(){
   const bar=$("#quickBar"); if(!bar) return;
+  if(window.matchMedia("(max-width:1023px)").matches){ bar.classList.remove("on"); return; }
   if(fillOpen||finalPreview||propsExpanded||fieldDragActive||
      document.body.classList.contains("appHome")||
      $("#signMode").classList.contains("on")||
@@ -4399,6 +4441,8 @@ function makeField(type,pageNum,x,y,w,h){
 }
 function addField(f){
   fields.push(f); selectedId=f.id; propsExpanded=false; quickPlace=null;
+  fontPanelDismissedFor=null;
+  if(activeTool!=="select") setTool("select");   /* one marking only */
   commitHistory(); renderFields(); updateHint();
   ensureFieldVisible(f);
   return f;
@@ -4583,7 +4627,8 @@ function onPagePointerDown(ev){
         /* tap on an empty spot: the choice icons pop up beside the
            finger — ◎ smart or a type, and the field is born there */
         selectedId=null; propsExpanded=false;
-        quickPlace={page:p.num,x:start.x,y:start.y};
+        quickPlace=window.matchMedia("(max-width:1023px)").matches
+          ? null : {page:p.num,x:start.x,y:start.y};
         renderFields();
       }
     };
@@ -4621,6 +4666,7 @@ function onPagePointerDown(ev){
     if(rectEl) rectEl.remove();
     const w=Math.abs(cur.x-start.x), h=Math.abs(cur.y-start.y);
     if(type==="smart"){
+      setTool("select");   /* one smart marking only */
       /* tap = infer everything; drag = infer the type, keep the area */
       placeSmart(p,start,(w>=24&&h>=16)
         ? {x:Math.min(start.x,cur.x),y:Math.min(start.y,cur.y),w:w,h:h} : null);
@@ -4807,8 +4853,25 @@ function undo(){
 
 /* props bar */
 function setVal(el,v){ if(document.activeElement!==el) el.value=v; }
+function syncFontPanel(){
+  const f=getField(selectedId), dock=$("#dock"); if(!dock) return;
+  const show=!!(f&&(f.type==="text"||f.type==="date")&&
+    fontPanelDismissedFor!==f.id&&activeTool==="select"&&
+    !document.body.classList.contains("fillMode")&&!recipientOnly);
+  dock.classList.toggle("fontMode",show);
+  if(!show) return;
+  ensureStyle(f);
+  const size=clamp(Math.round(fitFontSize(f,f.value?fieldValueText(f):displaySample(f))),8,40);
+  const ratio=(size-8)/32;
+  $("#fontKnob").style.bottom=(ratio*100)+"%";
+  $("#fontKnob").textContent=size;
+  $("#fontSizeValue").textContent=size+"pt";
+  $("#fontSample").style.fontSize=clamp(size,13,34)+"px";
+  $("#fontSpectrum").setAttribute("aria-valuenow",size);
+}
 function updateProps(){
   const f=getField(selectedId), bar=$("#propsBar"), mini=$("#miniBar");
+  syncFontPanel();
   document.body.classList.toggle("hasSelection",!!f);
   renderQuickBar();   /* icons beside the marking, immediately */
   if(fillOpen){ bar.classList.remove("on"); mini.classList.remove("on"); return; }
@@ -5803,12 +5866,38 @@ function setTool(tool){
     pill.classList.add("on");
     hideSmartBanner();
   }else pill.classList.remove("on");
+  syncFontPanel();
   updateHint();
 }
 $("#tools").addEventListener("click",e=>{
+  if(Date.now()<suppressToolClickUntil) return;
   const b=e.target.closest(".tool[data-tool]");
   if(b) setTool(activeTool===b.dataset.tool?"select":b.dataset.tool);
 });
+$("#fontBackBtn").addEventListener("click",()=>{
+  fontPanelDismissedFor=selectedId; syncFontPanel();
+});
+(function(){
+  const track=$("#fontSpectrum"); if(!track) return;
+  let dragging=false;
+  const apply=e=>{
+    const r=track.getBoundingClientRect();
+    const ratio=clamp(1-(e.clientY-r.top)/r.height,0,1);
+    setFontSize(8+ratio*32);
+  };
+  track.addEventListener("pointerdown",e=>{
+    dragging=true; track.setPointerCapture(e.pointerId); apply(e); e.preventDefault();
+  });
+  track.addEventListener("pointermove",e=>{ if(dragging) apply(e); });
+  const end=()=>{ if(dragging){ dragging=false; styleChanged(true); } };
+  track.addEventListener("pointerup",end);
+  track.addEventListener("pointercancel",end);
+  track.addEventListener("keydown",e=>{
+    const f=getField(selectedId); if(!f) return;
+    if(e.key==="ArrowUp"){ setFontSize(f.fontSize+1); styleChanged(true); e.preventDefault(); }
+    if(e.key==="ArrowDown"){ setFontSize(f.fontSize-1); styleChanged(true); e.preventDefault(); }
+  });
+})();
 
 /* drag a tool icon from the left toolbox onto the page */
 document.querySelectorAll("#tools .tool[data-tool]").forEach(btn=>{
@@ -5825,6 +5914,7 @@ document.querySelectorAll("#tools .tool[data-tool]").forEach(btn=>{
       window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up);
       if(ghost) ghost.remove();
       if(!moved) return;
+      suppressToolClickUntil=Date.now()+500;
       ev.preventDefault();
       for(const pg of pages){
         if(!pg.wrap) continue;
