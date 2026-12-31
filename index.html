@@ -1542,8 +1542,13 @@ body.hasDoc:not(.fillMode):not(.recipientOnly) #dock{display:block!important;lef
 #dock .tool .deskLbl,#dock .tool .toolLbl{display:block!important;font-size:12px;font-weight:800}
 .toolDragGhost{position:fixed;z-index:999;pointer-events:none;background:var(--navy);color:#fff;border-radius:14px;padding:10px 14px;font-weight:800;transform:translate(-50%,-50%);box-shadow:var(--shadow)}
 body.recipientOnly .field,body.fillMode .field{cursor:pointer}
+/* signer link is locked: no toolbox, delete/duplicate, tag or resize handle */
+body.recipientOnly .fieldX,body.recipientOnly .fieldDup,
+body.recipientOnly .field .tag,body.recipientOnly .field .handle,
+html.recipientLink .fieldX,html.recipientLink .fieldDup,
+html.recipientLink .field .tag,html.recipientLink .field .handle{display:none!important}
 
-/* ---- v31.12ג: clean phone editor, one-shot tools, font spectrum ---- */
+/* ---- v31.12ב: clean phone editor, one-shot tools, font spectrum ---- */
 #fontSizePanel{display:none;flex-direction:column;align-items:center;gap:8px;padding:4px 2px}
 #dock.fontMode #tools{display:none!important}
 #dock.fontMode #fontSizePanel{display:flex}
@@ -1583,7 +1588,7 @@ body.recipientOnly .field,body.fillMode .field{cursor:pointer}
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ג · נקי בטלפון · סימון אחד · גודל טקסט · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ד · חותם נעול לעריכה · נקי בטלפון · סימון אחד · גודל טקסט · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1815,7 +1820,7 @@ body.recipientOnly .field,body.fillMode .field{cursor:pointer}
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ג · נקי בטלפון · סימון אחד · גודל טקסט · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ד · חותם נעול לעריכה · נקי בטלפון · סימון אחד · גודל טקסט · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1877,7 +1882,7 @@ body.recipientOnly .field,body.fillMode .field{cursor:pointer}
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 31.12.2026ג · קישור כללי לקבוצה, משבצת אישית לכל זוג, הושלם רק כשכל הצדדים מילאו, הסטטוס מתעדכן בזמן אמת</p>
+  <p class="privacy">גרסה 31.12.2026ד · קישור כללי לקבוצה, משבצת אישית לכל זוג, הושלם רק כשכל הצדדים מילאו, הסטטוס מתעדכן בזמן אמת</p>
  </div>
 </section>
 
@@ -2373,7 +2378,7 @@ function autoFitFont(f,hugFrame){
      but not on every keystroke (hugFrame===false while typing):
      the frame the user placed stays put, only the text re-fits
      inside it, so deleting characters grows it back exactly */
-  if(hugFrame!==false){
+  if(hugFrame!==false&&!recipientOnly){ /* signer: frame never moves/resizes */
     const wantH=clamp(Math.round(f.fontSize*1.45),20,60);
     if(f.h>wantH+4||f.h<f.fontSize*1.25){
       const bottom=f.y+f.h;
@@ -2397,6 +2402,7 @@ function fitFrameToFont(f){
   if(needH>f.h){ f.y=clamp(f.y-(needH-f.h),0,Math.max(0,p.hPt-needH)); f.h=needH; }
 }
 function growField(f,dir){
+  if(recipientOnly) return;
   ensureStyle(f);
   const p=pages[f.page-1]; if(!p) return;
   f.sizeSet=true;
@@ -2431,6 +2437,7 @@ function growField(f,dir){
    (hold to repeat) — how a small V square is arranged exactly on
    the printed box after a rough drag */
 function nudgeField(f,dx,dy){
+  if(recipientOnly) return;
   const p=pages[f.page-1]; if(!p||!f) return;
   f.x=clamp(f.x+dx,0,Math.max(0,p.wPt-f.w));
   f.y=clamp(f.y+dy,0,Math.max(0,p.hPt-f.h));
@@ -2521,6 +2528,7 @@ function kindMenuItems(f){
     .map(d=>["kind:"+d[0],"שינוי סוג ל"+d[1]]);
 }
 function ctlHtml(idp,f){
+  if(recipientOnly) return ""; /* no size/nudge controls for signer */
   let html='<div class="fillTools">'+
     '<div class="sizeCtl" role="group" aria-label="גודל הנתון">'+
       '<button type="button" data-ctl="'+idp+'size" data-d="-1" aria-label="הקטן את הנתון">−</button>'+
@@ -3822,6 +3830,7 @@ $("#reviewDone").addEventListener("click",()=>{
   toast(fields.length?"מוכן ✓ לחצו «סיום» למעלה.":"לא נשארו שדות.");
 });
 function deleteField(id){
+  if(recipientOnly) return; /* signer link: fields are locked */
   fields=fields.filter(f=>f.id!==id);
   if(fields.length&&!fields.some(f=>f.signer===currentSigner))
     currentSigner=usedSigners()[0]||"חותם 1";
@@ -4438,6 +4447,7 @@ function makeField(type,pageNum,x,y,w,h){
   return f;
 }
 function addField(f){
+  if(recipientOnly) return f; /* signer link: no new fields */
   fields.push(f); selectedId=f.id; propsExpanded=false; quickPlace=null;
   fontPanelDismissedFor=null;
   if(activeTool!=="select") setTool("select");   /* one marking only */
@@ -4534,6 +4544,7 @@ function placeCopyBelow(c,orig,p){
   c.y=clamp(orig.y+18,0,p.hPt-c.h);
 }
 function duplicateField(f){
+  if(recipientOnly) return null;
   const p=pages[f.page-1]; if(!p) return null;
   const c=makeCopy(f);
   fields.push(c);
@@ -4548,6 +4559,7 @@ function duplicateField(f){
    snapping to nearby lines; release leaves it selected there. A tap
    without dragging drops the copy below the original instead. */
 function onFieldDupPointerDown(ev,f){
+  if(recipientOnly) return;
   if(!ev.isPrimary) return;
   ev.stopPropagation(); ev.preventDefault();
   if(ev.pointerType==="mouse"&&ev.button!==0) return;
@@ -4610,6 +4622,7 @@ function onFieldDupPointerDown(ev,f){
    area; vertical swipe scrolls the document even while a tool is armed
    (touch-action:pan-y — the browser cancels the pointer when scrolling) */
 function onPagePointerDown(ev){
+  if(recipientOnly) return; /* tap on page creates nothing for signer */
   if(!ev.isPrimary) return;
   if(ev.target.closest(".field")) return;
   if(ev.pointerType==="mouse"&&ev.button!==0) return;
@@ -4737,6 +4750,7 @@ function onFieldPointerDown(ev,f,el){
   beginFieldDrag(ev,f,isHandle,wasSelected);
 }
 function beginFieldDrag(ev,f,isHandle,wasSelected,startPt){
+  if(recipientOnly) return; /* no move/resize for signer */
   const p=pages[f.page-1], s=pageScale(p);
   ev.preventDefault();
   selectedId=f.id; renderFields();
@@ -5072,6 +5086,7 @@ $("#propFormat").addEventListener("change",e=>{
   styleChanged(true);
 });
 function setFontSize(v){
+  if(recipientOnly) return;
   const f=getField(selectedId); if(!f) return;
   const n=+v; if(!Number.isFinite(n)) return;
   f.fontSize=clamp(Math.round(n),6,72);
@@ -5260,7 +5275,7 @@ function renderFillSheet(){
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature") menuItems.push(["upload","העלאת תמונת חתימה"]);
   menuItems.push(["zoom",fillWide?"🔍 קרוב לשדה":"🔍 עמוד מלא"]);
-  kindMenuItems(f).forEach(it=>menuItems.push(it));
+  if(!recipientOnly) kindMenuItems(f).forEach(it=>menuItems.push(it));
   sheet.classList.add("on");
   document.body.classList.add("fillMode");
   /* form above, panel below: input, kind row + size, Next. Nothing else. */
@@ -5850,6 +5865,7 @@ $("#miniFill").addEventListener("click",()=>{
 
 /* tools / signer / zoom */
 function setTool(tool){
+  if(recipientOnly) tool="select"; /* signer has no tools */
   activeTool=tool;
   hideQuickBar();
   document.querySelectorAll(".tool[data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool===tool));
@@ -6417,6 +6433,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize",()=>{
   if(cur) requestAnimationFrame(()=>centerFieldNow(cur));
 });
 document.addEventListener("keydown",e=>{
+  if(recipientOnly) return; /* signer: no delete/nudge/undo keys */
   const tag=(document.activeElement||{}).tagName;
   if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT") return;
   if((e.key==="Delete"||e.key==="Backspace") && selectedId!=null && !$("#signMode").classList.contains("on")){
