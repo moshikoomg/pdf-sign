@@ -1574,6 +1574,69 @@ html.recipientLink .field .tag,html.recipientLink .field .handle{display:none!im
   #dock .tool .deskLbl,#dock .tool .toolLbl{font-size:11px}
   #fontSpectrum{height:170px}
 }
+
+/* ---- v31.12ה: no smart marking, centre-place + approve, loupe,
+   size/type in toolbox only, signer minimum friction ---- */
+#smartBanner,#reviewBar,#quickBar,#miniBar,.field .handle,.stageField .sHandle,
+.fieldX,.fieldDup{display:none!important}
+#dock.fontMode #tools{display:grid!important}
+#fontSizePanel{display:none}
+#dock.showFont #fontSizePanel{display:flex}
+#fontSpectrum{height:118px}
+#fontSample{height:30px}
+#pendingPanel{display:none;flex-direction:column;gap:6px;margin-top:7px}
+#dock.hasPending #pendingPanel{display:flex}
+#approveFieldBtn{width:100%;min-height:48px;border-radius:14px;background:#14532d;
+  color:#fff;border:none;font-weight:900;font-size:16px;box-shadow:0 4px 14px rgba(20,83,45,.35)}
+#deleteFieldBtn,#fieldSettingsBtn{width:100%;min-height:36px;border-radius:11px;background:#fff4f2;
+  color:#b42318;border:1px solid #f0b8b2;font-weight:800;font-size:13px}
+#fieldSettingsBtn{background:var(--panel2);color:var(--ink);border-color:var(--line)}
+body.hasDoc:not(.fillMode):not(.recipientOnly) #dock{display:flex!important;flex-direction:column;
+  max-height:96dvh;overflow-y:auto;scrollbar-width:none}
+#dock #tools{order:1}#dock #pendingPanel{order:2}#dock #fontSizePanel{order:3}#dock #fillModeToggle{order:4}
+#dock.hasPending #fillModeToggle{display:none}
+.boxSizeRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px}
+.boxSizeRow button{min-height:40px;border-radius:11px;background:var(--panel2);
+  border:1px solid var(--line);font-size:22px;font-weight:900;padding:2px}
+.boxSizeRow span{font-size:11px;font-weight:800;color:var(--muted);text-align:center}
+#fillModeToggle{display:flex;flex-direction:column;gap:5px;margin-top:7px;
+  padding-top:7px;border-top:1px solid var(--line)}
+#fillModeToggle .fmtLbl{font-size:11px;font-weight:800;color:var(--muted);text-align:center}
+#fillModeToggle button{min-height:38px;border-radius:11px;background:var(--panel2);
+  border:1.5px solid var(--line);font-weight:800;font-size:13px;padding:3px}
+#fillModeToggle button.active{background:#14532d;color:#fff;border-color:#14532d}
+#dragMagnifier{position:fixed;z-index:999;width:154px;height:154px;border-radius:50%;
+  overflow:hidden;pointer-events:none;background:#fff;border:3px solid #14532d;
+  box-shadow:0 10px 32px rgba(20,60,35,.45);display:none}
+#dragMagnifier canvas{width:100%;height:100%;display:block}
+#dragMagnifier::before,#dragMagnifier::after{content:"";position:absolute;background:rgba(20,83,45,.55);z-index:2}
+#dragMagnifier::before{left:50%;top:8px;bottom:8px;width:1.5px}
+#dragMagnifier::after{top:50%;left:8px;right:8px;height:1.5px}
+/* signer/filler: small pretty frame only, writing visible inside */
+body.recipientOnly .field,body.fillMode .field,.stageField{
+  border-width:1.5px!important;border-style:solid!important;border-radius:6px;
+  background:rgba(255,255,255,.38)!important;box-shadow:none!important}
+body.recipientOnly .field.selected,body.fillMode .field.selected,.stageField.cur{
+  border-width:2px!important;box-shadow:0 0 0 2px rgba(34,197,94,.35)!important}
+body.recipientOnly .field.filled,body.fillMode .field.filled,.stageField.filled{
+  background:transparent!important}
+.field .inner,.stageField .inner{text-overflow:clip!important;overflow:hidden}
+.field img,.stageField img.sig{width:100%;height:100%;object-fit:contain}
+#propsBar .nudgeRow{display:none!important}
+.fillNav.freeNav{grid-template-columns:.8fr .7fr .8fr 1.15fr}
+.skipBtn{min-height:52px;border-radius:13px;font-size:16px;font-weight:800;
+  background:var(--panel2);border:1.5px solid var(--muted);color:var(--ink);padding:6px 4px}
+@media (max-width:1023px){
+  #dock .tool{min-height:44px}
+  #fontSpectrum{height:84px}
+  #fontSample{display:none}
+  #approveFieldBtn{min-height:46px}
+}
+@media (max-height:720px){
+  #dock .tool{min-height:40px}
+  #fontSpectrum{height:68px}
+  .fontPanelTitle,.fontMinMax{display:none}
+}
 </style>
 </head>
 <body>
@@ -1588,7 +1651,7 @@ html.recipientLink .field .tag,html.recipientLink .field .handle{display:none!im
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ד · חותם נעול לעריכה · נקי בטלפון · סימון אחד · גודל טקסט · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ה · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1623,12 +1686,6 @@ html.recipientLink .field .tag,html.recipientLink .field .handle{display:none!im
 </aside>
 
 <div id="dock"><div class="dockInner" id="tools">
-  <button class="tool smart pointSmart" data-tool="smart" title="סימון חכם נקודתי ◎ — הקישו ליד מקום במסמך, נקפוץ לשדה הנכון" aria-label="סימון חכם נקודתי — הקישו ליד מקום במסמך">
-    <span class="toolGlyph" aria-hidden="true">◎</span>
-    <span class="toolLbl">סימון חכם</span></button>
-  <button class="tool smart" id="smartBtn" title="זיהוי חכם — סימון כל מקומות המילוי בטופס" aria-label="זיהוי חכם — סימון כל מקומות המילוי בטופס">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
-    <span class="toolLbl">✨ הכול</span></button>
   <button class="tool" data-tool="signature" title="חתימה" aria-label="הוספת שדה חתימה">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg>
     <span class="deskLbl">חתימה</span></button>
@@ -1642,7 +1699,6 @@ html.recipientLink .field .tag,html.recipientLink .field .handle{display:none!im
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>
     <span class="deskLbl">סימון V</span></button>
 </div><div id="fontSizePanel" aria-label="שינוי גודל טקסט">
-  <button type="button" id="fontBackBtn">← כלים</button>
   <div class="fontPanelTitle">גודל טקסט</div>
   <div id="fontSample" aria-hidden="true">א</div>
   <div class="fontMinMax">40</div>
@@ -1651,17 +1707,23 @@ html.recipientLink .field .tag,html.recipientLink .field .handle{display:none!im
   </div>
   <div class="fontMinMax">8</div>
   <div id="fontSizeValue">14pt</div>
+</div><div id="pendingPanel">
+  <div class="boxSizeRow" aria-label="גודל הריבוע">
+    <button type="button" id="boxSizeDown" aria-label="הקטן את הריבוע">−</button>
+    <span>גודל<br/>ריבוע</span>
+    <button type="button" id="boxSizeUp" aria-label="הגדל את הריבוע">+</button>
+  </div>
+  <button type="button" id="approveFieldBtn">אישור ✓</button>
+  <button type="button" id="fieldSettingsBtn">הגדרות</button>
+  <button type="button" id="deleteFieldBtn">מחיקה</button>
+</div><div id="fillModeToggle" aria-label="סוג מילוי הטופס">
+  <span class="fmtLbl">מילוי הטופס</span>
+  <button type="button" id="fillRequiredBtn">חובה</button>
+  <button type="button" id="fillFreeBtn">חופשי</button>
 </div>
 </div>
 <button type="button" id="finishFab" class="primary" aria-label="סיום — מעבר לשלב הבא">סיום ✓</button>
 <div id="placePill"></div>
-<div id="smartBanner">
-  <div class="txt" id="smartBannerTxt"></div>
-  <button id="smartAccept" class="primary">הוספת הכול</button>
-  <button id="smartDismiss">לא עכשיו</button>
-</div>
-<div id="reviewBar">
-  <div class="txt" id="reviewTxt"></div>
   <button id="reviewDone" class="primary" aria-label="סיום הסקירה">✓ סיום</button>
 </div>
 
@@ -1820,7 +1882,7 @@ html.recipientLink .field .tag,html.recipientLink .field .handle{display:none!im
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ד · חותם נעול לעריכה · נקי בטלפון · סימון אחד · גודל טקסט · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ה · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · מתעדכן בזמן אמת</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1865,7 +1927,7 @@ html.recipientLink .field .tag,html.recipientLink .field .handle{display:none!im
   <h2 class="secTitle" data-i18n="howTitle">איך זה עובד</h2>
   <div class="steps">
     <div class="step"><div class="n">1</div><h3 data-i18n="step1t">מעלים קובץ</h3><p data-i18n="step1d">חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.</p></div>
-    <div class="step"><div class="n">2</div><h3 data-i18n="step2t">מסמנים שדות</h3><p data-i18n="step2d">הזיהוי החכם מסמן את מקומות המילוי בכחול — צד אחד. מסירים מיותר ב־✕. למשתמש נוסף מקישים על שדה ובוחרים צבע אחר ליד הסימון.</p></div>
+    <div class="step"><div class="n">2</div><h3 data-i18n="step2t">מסמנים שדות</h3><p data-i18n="step2d">לוחצים על אלמנט בארגז הכלים — הריבוע מופיע במרכז המסך, מזיזים אותו למקום, ולוחצים אישור.</p></div>
     <div class="step"><div class="n">3</div><h3 data-i18n="step3t">מסיימים</h3><p data-i18n="step3d">שולחים קישור כללי אחד לקבוצה — כל זוג או אדם שפותח מקבל משבצת אישית נפרדת. בטופס של שני צדדים הראשון ממלא את הצד שלו ושולח לבן/בת הזוג את הקישור האישי של המשבצת שלהם.</p></div>
     <div class="step"><div class="n">4</div><h3 data-i18n="step4t">מקבלים PDF חתום</h3><p data-i18n="step4d">כשכל הצבעים שסימנתם מולאו — מורידים PDF סופי אחד, חתום ומוכן.</p></div>
   </div>
@@ -1882,7 +1944,7 @@ html.recipientLink .field .tag,html.recipientLink .field .handle{display:none!im
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. כששולחים קישור, הטופס נשמר אוטומטית בשרת — כל מילוי נשמר מיד, בלי לשלוח קובץ חזרה, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 31.12.2026ד · קישור כללי לקבוצה, משבצת אישית לכל זוג, הושלם רק כשכל הצדדים מילאו, הסטטוס מתעדכן בזמן אמת</p>
+  <p class="privacy">גרסה 31.12.2026ה · קישור כללי לקבוצה, משבצת אישית לכל זוג, הושלם רק כשכל הצדדים מילאו, הסטטוס מתעדכן בזמן אמת</p>
  </div>
 </section>
 
@@ -1984,12 +2046,12 @@ const SIGNER_NAMES = ["חותם 1","צד שני","חותם 3","חותם 4"];
 const I18N={
 he:{dir:"rtl",brand:"חתימת PDF חינם",brandSub:"טפסים וחתימות",
 heroTitle:"מעלים חוזה או טופס PDF, מסמנים איפה חותמים — ושולחים לחתימה מהטלפון.",
-heroLead:"הזיהוי החכם מסמן את מקומות המילוי בכחול — צד אחד כברירת מחדל, בלי לנחש. רוצים עוד משתמש? מקישים על שדה ובוחרים צבע אחר ליד הסימון, ורק אז הוא נוסף. כל השדות כחולים: ממלאים ומורידים PDF חתום, או שולחים קישור לרבים. נוסף אדום: אחרי הכחול קופץ קישור למשתמש הבא.",
+heroLead:"לוחצים על חתימה, טקסט, תאריך או סימון בארגז הכלים — הריבוע מופיע במרכז המסך, מזיזים אותו למקום המדויק ולוחצים אישור. ככה לכל שדה, ואז שולחים קישור לחותם.",
 badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה",badgePrivate:"בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה",
 dropTitle:"גררו לכאן קובץ PDF",dropSub:"או בחרו קובץ מהמכשיר. קיבלתם קובץ לחתימה? פתחו אותו כאן ותיכנסו ישר למסך החתימה.",
 appHello:"מה חותמים היום?",appHelloSub:"ברירת המחדל: צד אחד, כחול. רוצים עוד משתמש? בוחרים צבע אחר ליד הסימון — ורק אז הוא נוסף.",newFormSub:"בחירת PDF",installApp:"התקנה למסך הבית",tabHome:"בית",tabNew:"טופס חדש",tabSend:"שליטה",tabMore:"עוד",resumeDoc:"המשך במסמך",moreTitle:"עוד",pickPdf:"טופס חדש",pickPack:"פתיחת קובץ לחתימה",sample:"טופס לדוגמה",
 howTitle:"איך זה עובד",step1t:"מעלים קובץ",step1d:"חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.",
-step2t:"מסמנים שדות",step2d:"הזיהוי החכם מסמן את מקומות המילוי בכחול — צד אחד. מסירים מיותר ב־✕. למשתמש נוסף מקישים על שדה ובוחרים צבע אחר ליד הסימון.",
+step2t:"מסמנים שדות",step2d:"לוחצים על אלמנט בארגז הכלים — הריבוע מופיע במרכז המסך, מזיזים אותו למקום, ולוחצים אישור.",
 step3t:"מסיימים",step3d:"שולחים קישור כללי אחד לקבוצה — כל זוג או אדם שפותח מקבל משבצת אישית נפרדת. בטופס של שני צדדים הראשון ממלא את הצד שלו ושולח לבן/בת הזוג את הקישור האישי של המשבצת שלהם.",
 step4t:"מקבלים PDF חתום",step4d:"כשכל הצבעים שסימנתם מולאו — מורידים PDF סופי אחד, חתום ומוכן.",
 useTitle:"למי זה מתאים",use1t:"חוזים והסכמים",use1d:"שכירות, עבודה, שירותים ומכירה — צד אחד כחול, ועוד משתמש רק אם בחרתם לו צבע.",
@@ -2002,9 +2064,9 @@ type_signature:"חתימה",type_text:"טקסט",type_date:"תאריך",type_che
 duplicate:"שכפול",delete:"מחיקה",done:"✓ סיום",doneCheck:"סיום ✓",collapse:"סגירה ▾",
 nudgeLabel:"הזזה מדויקת בלי גרירה:",sizeLabel:"גודל המסגרת:",styleSummary:"עיצוב, פורמט וגודל כתב",
 tapToPlace:"הקישו על המסמך להוספת",
-hintEmpty:"✨ למטה מסמן את כל מקומות המילוי לבד. ◎ ואז הקשה על מקום במסמך — הסוג והגודל נקבעים לבד.",
+hintEmpty:"לוחצים על חתימה, טקסט, תאריך או סימון בארגז הכלים — הריבוע מופיע במרכז המסך, מזיזים אותו ולוחצים אישור.",
 hintDone:"כולם חתמו ואישרו ✓ המסמך מוכן לשליחה.",fieldsWord:"שדות",filledWord:"מולאו",
-hintTail:"למשתמש נוסף: מקישים על שדה ובוחרים צבע אחר ליד הסימון. ⧉ ליד ה־✕ משכפל.",modesTitle:"הצבע קובע",mode2t:"🟦 צד אחד כחול",mode2d:"ברירת המחדל. כל השדות כחולים: ממלאים בעצמכם ומורידים PDF חתום, או שולחים ישר קישור לרבים — כל פותח בעותק נפרד.",mode3t:"🟥 צבע נוסף = משתמש נוסף",mode3d:"מקישים על שדה ובוחרים אדום ליד הסימון — רק אז נוסף צד שני. בקישור לקבוצה כל זוג מקבל משבצת נפרדת, שני הצדדים רואים סטטוס, ו«הושלם» מופיע רק כששניהם מילאו."},
+hintTail:"לוחצים על אלמנט בארגז הכלים כדי להוסיף, מזיזים את הריבוע ולוחצים אישור.",modesTitle:"הצבע קובע",mode2t:"🟦 צד אחד כחול",mode2d:"ברירת המחדל. כל השדות כחולים: ממלאים בעצמכם ומורידים PDF חתום, או שולחים ישר קישור לרבים — כל פותח בעותק נפרד.",mode3t:"🟥 צבע נוסף = משתמש נוסף",mode3d:"מקישים על שדה ובוחרים אדום ליד הסימון — רק אז נוסף צד שני. בקישור לקבוצה כל זוג מקבל משבצת נפרדת, שני הצדדים רואים סטטוס, ו«הושלם» מופיע רק כששניהם מילאו."},
 en:{dir:"ltr",brand:"Free PDF Signing",brandSub:"Contracts & forms — from your phone, no sign-up",
 heroTitle:"Upload a contract or PDF form, mark where to sign — and send it for signing from your phone.",
 heroLead:"Smart detection finds the fill-in spots by itself, or mark an area with your finger. Fill your own side inside the document, see exactly how it will look in the final form, and drag each entry precisely onto its line. When you finish, save and send it to the other side — they fill only theirs. When everyone has signed, you get one final PDF.",
@@ -2098,6 +2160,23 @@ let pdfBytes = null, pdfDoc = null, fileName = "מסמך";
 let pages = [];
 let fields = [];
 let selectedId = null, activeTool = "select", currentSigner = "חותם 1";
+let pendingFieldId = null;   /* element placed, not yet approved: position+type+size open */
+let fillRequiredChoice = true; /* creator choice: true=כל השורות חובה, false=מילוי חופשי */
+function fillRequiredMode(){
+  if(docMeta&&typeof docMeta.fillRequired==="boolean") return docMeta.fillRequired;
+  return fillRequiredChoice;
+}
+function setFillRequiredMode(v){
+  fillRequiredChoice=!!v;
+  docMeta=Object.assign({},docMeta||{},{fillRequired:fillRequiredChoice});
+  syncFillModeToggle();
+}
+function syncFillModeToggle(){
+  const req=fillRequiredMode();
+  const a=$("#fillRequiredBtn"), b=$("#fillFreeBtn");
+  if(a){ a.classList.toggle("active",req); a.setAttribute("aria-pressed",req); }
+  if(b){ b.classList.toggle("active",!req); b.setAttribute("aria-pressed",!req); }
+}
 let suppressToolClickUntil=0, fontPanelDismissedFor=null;
 let propsExpanded = false;   /* full editor sheet: only on explicit request */
 let zoom = 1, uid = 1;
@@ -2314,10 +2393,10 @@ function fitFontSize(f,text){
   /* a size the user chose with − / + is the size that shows, in the
      live preview and in the final PDF alike — the frame follows it
      (fitFrameToFont), it never silently shrinks the datum back */
-  if(f.sizeSet) return f.fontSize;
-  const byHeight=Math.max(6,f.h*0.72);
+  const base=f.sizeSet?f.fontSize:f.h*0.72;
+  const byHeight=Math.max(4,f.h*0.92);
   const byWidth=widthFitSize(f,text||"");
-  return Math.max(6,Math.min(byHeight,byWidth));
+  return Math.max(3,Math.min(base,byHeight,byWidth));
 }
 /* the webfont can land after the first paint; measuring / drawing
    with the fallback font first must not freeze a wrong size on
@@ -2359,79 +2438,27 @@ function widthFitSize(f,text){
 function autoFitFont(f,hugFrame){
   ensureStyle(f);
   if(f.type!=="text"&&f.type!=="date") return f;
-  const txt=f.value?fieldValueText(f):displaySample(f);
-  if(f.sizeSet){
-    /* a hand-chosen size is respected — unless it is plainly stale:
-       tiny digits lost in a much taller frame that has room for far
-       bigger text (the exact state the user photographed). An
-       intentional shrink hugs the frame, so it never looks like
-       this; a stale one is repaired back to proportional. */
-    if(f.fontSize>=f.h*0.42||widthFitSize(f,txt)<=f.fontSize*1.4) return f;
-    f.sizeSet=false;
+  /* the box the creator set is final: content shrinks inside it,
+     the frame never grows, moves or hugs the datum */
+  if(!f.sizeSet){
+    const txt=f.value?fieldValueText(f):displaySample(f);
+    f.fontSize=clamp(Math.round(fitFontSize(f,txt)),6,72);
   }
-  /* the datum fills its frame: sized to the frame height, capped
-     only by the real text width — so the digits sit big on the
-     line, centred in the frame, and the size readout is exactly
-     the size on screen (never tiny digits in a huge frame) */
-  f.fontSize=clamp(Math.min(autoFontTarget(f),widthFitSize(f,txt)),10,34);
-  /* frame hugs the datum, bottom staying on the printed line —
-     but not on every keystroke (hugFrame===false while typing):
-     the frame the user placed stays put, only the text re-fits
-     inside it, so deleting characters grows it back exactly */
-  if(hugFrame!==false&&!recipientOnly){ /* signer: frame never moves/resizes */
-    const wantH=clamp(Math.round(f.fontSize*1.45),20,60);
-    if(f.h>wantH+4||f.h<f.fontSize*1.25){
-      const bottom=f.y+f.h;
-      f.h=wantH; f.y=Math.max(0,bottom-f.h);
-    }
-  }
-  /* stored size = the size fitFontSize will actually draw, so the
-     readout, the slider and − / + all start from the real look */
-  f.fontSize=clamp(Math.round(fitFontSize(f,txt)),6,72);
   return f;
 }
 /* grow the frame only as much as the bigger datum needs, keeping
    its bottom on the printed line and its centre in place */
-function fitFrameToFont(f){
-  const p=pages[f.page-1]; if(!p) return;
-  const txt=f.value?fieldValueText(f):displaySample(f);
-  measureCtx.font=(f.bold?800:600)+" "+f.fontSize+"px "+FONT_STACK[f.font];
-  const needW=Math.min(p.wPt,Math.ceil(measureCtx.measureText(txt).width)+16);
-  const needH=Math.min(p.hPt,Math.ceil(f.fontSize*1.3));
-  if(needW>f.w){ f.x=clamp(f.x-(needW-f.w)/2,0,Math.max(0,p.wPt-needW)); f.w=needW; }
-  if(needH>f.h){ f.y=clamp(f.y-(needH-f.h),0,Math.max(0,p.hPt-needH)); f.h=needH; }
-}
+function fitFrameToFont(f){ /* frame size is the creator's decision — never auto-resized */ }
 function growField(f,dir){
   if(recipientOnly) return;
   ensureStyle(f);
   const p=pages[f.page-1]; if(!p) return;
-  f.sizeSet=true;
-  if(f.type==="signature"||f.type==="check"){
-    const k=f.type==="check"?(dir>0?1.15:1/1.15):(dir>0?1.18:1/1.18);
-    const nw=clamp(Math.round(f.w*k),f.type==="check"?10:24,p.wPt);
-    const nh=f.type==="check"?nw:clamp(Math.round(f.h*k),18,p.hPt);
-    f.x=clamp(f.x-(nw-f.w)/2,0,Math.max(0,p.wPt-nw));
-    f.y=clamp(f.y-(nh-f.h),0,Math.max(0,p.hPt-nh));
-    f.w=nw; f.h=nh;
-    return;
-  }
-  /* − / + change the digits themselves, in a step you can see
-     (~14%), not 1pt. Growing first jumps to the line's natural
-     size, so one tap fixes tiny digits. The frame only follows
-     when the bigger datum needs the room; shrinking leaves the
-     frame (the printed blank) exactly where it was. */
-  /* start from the size on screen, not a stale stored one —
-     otherwise the first + tap could visibly shrink the datum */
-  const base=fitFontSize(f,f.value?fieldValueText(f):displaySample(f));
-  const step=Math.max(3,Math.round(base*0.18));
-  f.fontSize=clamp(base+(dir>0?step:-step),6,72);
-  if(dir>0) fitFrameToFont(f);
-  else{
-    /* shrinking: the frame hugs the smaller datum again (bottom on
-       the line), so it never stays huge around small digits */
-    const wantH=clamp(Math.round(f.fontSize*1.45),18,90);
-    if(f.h>wantH){ const bottom=f.y+f.h; f.h=wantH; f.y=Math.max(0,bottom-f.h); }
-  }
+  const k=dir>0?1.15:1/1.15;
+  const cx=f.x+f.w/2, cy=f.y+f.h/2;
+  f.w=clamp(Math.round(f.w*k),12,p.wPt);
+  f.h=clamp(Math.round(f.h*k),12,p.hPt);
+  f.x=clamp(cx-f.w/2,0,Math.max(0,p.wPt-f.w));
+  f.y=clamp(cy-f.h/2,0,Math.max(0,p.hPt-f.h));
 }
 /* fine positioning without dragging: one small step per tap
    (hold to repeat) — how a small V square is arranged exactly on
@@ -2492,22 +2519,15 @@ function setFieldKind(f,kind){
       f.maxLength=0;
       if(f.font==="mono") f.font="heebo";
     }
-    if(oldKind==="check"){ f.w=Math.max(f.w,150); f.h=Math.max(f.h,28); }
-    if(oldKind==="signature") f.h=clamp(f.h,28,40);
   }else if(kind==="date"){
     f.type="date"; f.format="date";
     let iso=validIsoDate(oldIso)?oldIso:parseDateText(oldText);
     f.value=iso?{text:formatDate(iso),iso:iso}:null;
     f.autoDate=false; f.dateCleared=false;
-    if(oldKind==="check"){ f.w=Math.max(f.w,130); f.h=Math.max(f.h,28); }
-    if(oldKind==="signature") f.h=clamp(f.h,28,40);
   }else if(kind==="check"){
-    f.type="check"; f.format="text"; f.value=null;
-    const cx=f.x+f.w/2, cy=f.y+f.h/2; f.w=f.h=18;
-    f.x=cx-9; f.y=cy-9;
+    f.type="check"; f.format="text"; f.value=null; /* box size stays */
   }else if(kind==="signature"){
-    f.type="signature"; f.format="text"; f.value=null;
-    f.w=Math.max(f.w,160); f.h=Math.max(f.h,44);
+    f.type="signature"; f.format="text"; f.value=null; /* box size stays */
   }
   if(f.label===TYPE_LABEL[oldType]||f.label==="מספר")
     f.label=kind==="number"?"מספר":TYPE_LABEL[f.type];
@@ -2528,7 +2548,8 @@ function kindMenuItems(f){
     .map(d=>["kind:"+d[0],"שינוי סוג ל"+d[1]]);
 }
 function ctlHtml(idp,f){
-  if(recipientOnly) return ""; /* no size/nudge controls for signer */
+  return ""; /* filler: no size control, minimum friction */
+  if(recipientOnly) return "";
   let html='<div class="fillTools">'+
     '<div class="sizeCtl" role="group" aria-label="גודל הנתון">'+
       '<button type="button" data-ctl="'+idp+'size" data-d="-1" aria-label="הקטן את הנתון">−</button>'+
@@ -2966,7 +2987,8 @@ async function loadPdf(bytes, name, opts){
   chainOrder = docMeta && Array.isArray(docMeta.order)
     ? docMeta.order.filter(n=>typeof n==="string").map(n=>n.slice(0,60)) : [];
   uid = fields.reduce((m,f)=>Math.max(m,f.id+1),1);
-  selectedId = null; propsExpanded = false; pageImgCache = {}; zoom = 1;
+  selectedId = null; pendingFieldId = null; propsExpanded = false; pageImgCache = {}; zoom = 1;
+  fillRequiredChoice = !(docMeta&&docMeta.fillRequired===false);
   quickPlace = null;
   smartCache = null; smartPromise = null; smartDismissed = false; rtlCache = null;
   plannedSigners = usedSigners().length?usedSigners():["חותם 1"];
@@ -3015,16 +3037,7 @@ async function loadPdf(bytes, name, opts){
   updateFieldCount(true);
   refreshSignerUI(); renderFields(); updateHint();
   scrollPageTop();
-  if(!fields.length && !opts.goSign && isDesktop()){
-    /* desktop one screen: no questionnaire sheet over the document —
-       the smart-detection offer appears over the centre instead */
-    loadTextItems().then(()=>offerSmartDetection().catch(()=>{}));
-  }else if(!fields.length && !opts.goSign){
-    /* fresh document to prepare: 2–3 quick questions that save editing,
-       while detection already runs in the background */
-    showQuiz();
-    loadTextItems().then(()=>detectFields().catch(()=>{}));
-  }else if(!opts.goSign) loadTextItems();
+  if(!opts.goSign) loadTextItems();   /* manual placing only, no smart marking, no quiz */
   if(opts.goSign){
     /* link/file opened: straight to the first field — with the
        document text loaded first, so field order follows the
@@ -3734,46 +3747,8 @@ async function detectFieldsInner(){
   return smartCache;
 }
 function hideSmartBanner(){ const b=$("#smartBanner"); if(b) b.classList.remove("on"); }
-async function offerSmartDetection(){
-  if(smartDismissed||fields.length) return;
-  const found=await detectFields();
-  if(!found.length||fields.length||smartDismissed) return;
-  $("#smartBannerTxt").textContent="נמצאו "+found.length+" שדות. להוסיף?";
-  $("#smartBanner").classList.add("on");
-}
-async function applySmartDetection(){
-  if(smartBusy) return;
-  smartBusy=true;
-  const btn=$("#smartBtn"); btn.classList.add("busy"); btn.disabled=true;
-  try{
-    const found=await detectFields();
-    hideSmartBanner();
-    const fresh=found.filter(c=>!fields.some(f=>f.page===c.page&&overlaps(f,c)));
-    if(!fresh.length){
-      if(fields.length) toast("כל מקומות המילוי כבר מסומנים במסמך ✓");
-      else{
-        toast("לא מצאנו קווי מילוי מוכנים. הקישו ◎ למטה ואז ליד מקום במסמך — לא צריך לדייק.");
-        setTool("smart");
-      }
-      return;
-    }
-    assignSigners(found);
-    for(const c of fresh){
-      const nf=Object.assign({},c,{id:uid++,value:null});
-      delete nf._near;
-      fields.push(nf);
-    }
-    selectedId=null; propsExpanded=false;
-    reviewMode=true;
-    commitHistory(); refreshSignerUI(); renderFields(); updateHint();
-    showReviewBar();
-  }catch(e){
-    toast("הזיהוי החכם נתקל בבעיה בטופס הזה. הקישו ◎ למטה ואז ליד מקום במסמך — נסמן ידנית.");
-    setTool("smart");
-  }finally{
-    smartBusy=false; btn.classList.remove("busy"); btn.disabled=false;
-  }
-}
+async function offerSmartDetection(){ /* smart marking removed */ }
+async function applySmartDetection(){ /* smart marking removed */ }
 /* review mode: every field carries a big ✕ — remove the extras with
    one tap each, tap a signer number to move a field to the next signer */
 /* the header / side-panel field counter: updated synchronously on
@@ -3816,19 +3791,11 @@ function signerSummary(){
       return displaySigner(n)+": מולאו "+st.done+" מתוך "+st.total; })
     .join(" · ");
 }
-function showReviewBar(){
-  if(!reviewMode) return;
-  $("#reviewTxt").textContent=fields.length+" שדות · "+signerSummary()+" · ✕ להסרה · למשתמש נוסף: הקישו על שדה ובחרו צבע אחר";
-  $("#reviewBar").classList.add("on");
-}
-function hideReviewBar(){ const b=$("#reviewBar"); if(b) b.classList.remove("on"); }
+function showReviewBar(){ /* smart review removed */ }
+function hideReviewBar(){ reviewMode=false; }
 function endReview(){
   reviewMode=false; hideReviewBar(); renderFields();
 }
-$("#reviewDone").addEventListener("click",()=>{
-  endReview();
-  toast(fields.length?"מוכן ✓ לחצו «סיום» למעלה.":"לא נשארו שדות.");
-});
 function deleteField(id){
   if(recipientOnly) return; /* signer link: fields are locked */
   fields=fields.filter(f=>f.id!==id);
@@ -3836,6 +3803,7 @@ function deleteField(id){
     currentSigner=usedSigners()[0]||"חותם 1";
   plannedSigners=usedSigners().length?usedSigners():["חותם 1"];
   if(selectedId===id) selectedId=null;
+  if(pendingFieldId===id) pendingFieldId=null;
   commitHistory(); refreshSignerUI(); renderFields(); updateHint();
   if(fillOpen) renderFillSheet();
   if(reviewMode){
@@ -3850,9 +3818,6 @@ function cycleSigner(f){
   if(usedSigners().length<2)
     toast("צד אחד כחול. למשתמש נוסף בוחרים צבע אחר ליד הסימון.");
 }
-$("#smartBtn").addEventListener("click",applySmartDetection);
-$("#smartAccept").addEventListener("click",applySmartDetection);
-$("#smartDismiss").addEventListener("click",()=>{ smartDismissed=true; hideSmartBanner(); });
 
 /* ================= opening mini-questionnaire =================
    2–3 taps that save editing: how many signers (so fields are
@@ -3903,21 +3868,13 @@ $("#quizOpts").addEventListener("click",e=>{
 $("#quizBack").addEventListener("click",()=>{
   if(quizStep>0){ quizStep--; renderQuiz(); }
 });
-$("#quizSkip").addEventListener("click",()=>{
-  hideQuiz();
-  /* skipping still means: understand the whole form for me */
-  applySmartDetection();
-});
+$("#quizSkip").addEventListener("click",()=>{ hideQuiz(); });
 function finishQuiz(){
   hideQuiz();
   /* no mode choice, no signer count: blue, one side, by default */
   currentSigner="חותם 1"; plannedSigners=["חותם 1"];
   refreshSignerUI(); updateHint();
-  if(quizAnswers.auto) applySmartDetection();
-  else{
-    setTool("smart");
-    toast("◎ הקישו על מקום במסמך — השדה ייווצר בכחול. צבע אחר ליד הסימון = משתמש נוסף.");
-  }
+  toast("לוחצים על אלמנט בארגז הכלים — הריבוע מופיע במרכז, מזיזים ולוחצים אישור.");
 }
 
 /* ================= fields (prepare mode) ================= */
@@ -3934,7 +3891,7 @@ function renderFields(){
     const s=pageScale(p), color=signerColor(f.signer);
     const el=document.createElement("div");
     el.className="field"+(f.id===selectedId?" selected":"")+(f.value?" filled":"")+
-      (reviewMode?" review":"")+(f.w*s<92?" narrow":"")+
+      (f.id===pendingFieldId?" pending":"")+(f.w*s<92?" narrow":"")+
       (f.type==="check"?" checkField":"");
     el.dataset.id=f.id;
     el.title=displaySigner(f.signer)+" · "+f.label;
@@ -3968,7 +3925,7 @@ function renderFields(){
       '<button class="fieldDup" title="שכפול השדה — הקישו וגררו את העותק למקום הנכון" aria-label="שכפול שדה '+esc(f.label)+' וגרירת העותק">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'+
       '<button class="fieldX" title="הסרת השדה" aria-label="הסרת שדה '+esc(f.label)+'">✕</button>'+
-      '<span class="handle"></span>';
+      '';
     el.addEventListener("pointerdown", ev=>onFieldPointerDown(ev,f,el));
     const xBtn=el.querySelector(".fieldX");
     xBtn.addEventListener("pointerdown",ev=>{ ev.stopPropagation(); ev.preventDefault(); });
@@ -3991,6 +3948,7 @@ function renderFields(){
 }
 function selectField(id){
   selectedId=id;
+  if(!recipientOnly&&!fillOpen) pendingFieldId=id;
   quickPlace=null;
   if(id==null) propsExpanded=false;
   renderFields();
@@ -4014,37 +3972,7 @@ function quickTypeBtns(activeType){
     ' title="'+typeLabel(ty)+'" aria-label="'+typeLabel(ty)+'">'+
     TYPE_ICON[ty]+'<span>'+typeLabel(ty)+'</span></button>').join("");
 }
-function renderQuickBar(){
-  const bar=$("#quickBar"); if(!bar) return;
-  if(window.matchMedia("(max-width:1023px)").matches){ bar.classList.remove("on"); return; }
-  if(fillOpen||finalPreview||propsExpanded||fieldDragActive||
-     document.body.classList.contains("appHome")||
-     $("#signMode").classList.contains("on")||
-     $("#sendMode").classList.contains("on")||
-     $("#quiz").classList.contains("on")){ bar.classList.remove("on"); return; }
-  if(quickPlace){
-    bar.innerHTML=
-      '<button type="button" class="qSmart" data-qact="smart" title="סימון חכם ◎" aria-label="סימון חכם">'+
-      '<span class="qGlyph" aria-hidden="true">◎</span><span>חכם</span></button>'+
-      quickTypeBtns(null)+
-      '<button type="button" class="qDel" data-qact="close" title="סגירה" aria-label="סגירה">'+
-      '<span class="qGlyph" style="font-size:20px;line-height:23px" aria-hidden="true">✕</span><span>סגירה</span></button>';
-  }else{
-    const f=getField(selectedId);
-    if(!f){ bar.classList.remove("on"); return; }
-    bar.innerHTML=quickTypeBtns(f.type)+
-      colorOptions().map(n=>
-        '<button type="button" class="qColor'+(n===f.signer?" active":"")+
-        '" data-qact="color" data-qsigner="'+esc(n)+'" aria-pressed="'+(n===f.signer)+
-        '" title="'+esc(displaySigner(n))+'" aria-label="צבע '+esc(colorName(n))+
-        (signerRank(n)===0?" — הצד שלי":" — משתמש נוסף")+'">'+
-        '<span class="qSwatch" style="background:'+signerColor(n)+'"></span>'+
-        '<span>'+esc(colorName(n))+'</span></button>').join("");
-  }
-  bar.classList.add("on");
-  positionQuickBar();
-  requestAnimationFrame(positionQuickBar);
-}
+function renderQuickBar(){ const bar=$("#quickBar"); if(bar) bar.classList.remove("on"); }
 function positionQuickBar(){
   const bar=$("#quickBar");
   if(!bar||!bar.classList.contains("on")) return;
@@ -4448,11 +4376,10 @@ function makeField(type,pageNum,x,y,w,h){
 }
 function addField(f){
   if(recipientOnly) return f; /* signer link: no new fields */
-  fields.push(f); selectedId=f.id; propsExpanded=false; quickPlace=null;
+  fields.push(f); selectedId=f.id; pendingFieldId=f.id; propsExpanded=false; quickPlace=null;
   fontPanelDismissedFor=null;
-  if(activeTool!=="select") setTool("select");   /* one marking only */
+  activeTool="select";
   commitHistory(); renderFields(); updateHint();
-  ensureFieldVisible(f);
   return f;
 }
 
@@ -4462,41 +4389,8 @@ function addField(f){
 function snapDragPosition(f,nx,ny,p){
   /* a V square snaps centre-on-centre onto a detected printed
      checkbox nearby — exact placement without pixel-hunting */
-  if(f.type==="check"&&smartCache){
-    let best=null,bd=17;
-    for(const c of smartCache){
-      if(c.page!==p.num||c.type!=="check") continue;
-      if(fields.some(o=>o.id!==f.id&&o.page===c.page&&overlaps(o,c))) continue;
-      const d=Math.hypot((nx+f.w/2)-(c.x+c.w/2),(ny+f.h/2)-(c.y+c.h/2));
-      if(d<bd){ bd=d; best=c; }
-    }
-    if(best) return {x:clamp(best.x+(best.w-f.w)/2,0,p.wPt-f.w),
-      y:clamp(best.y+(best.h-f.h)/2,0,p.hPt-f.h),
-      gx:best.x+best.w/2,gy:best.y+best.h/2};
-  }
   let gx=null, gy=null;
-  /* 1) a detected blank/line nearby wins: sit exactly on its line.
-        Candidates already occupied by another field are skipped, so a
-        copy never snaps back onto the original's own line. */
-  if(smartCache){
-    let bestY=null,bdY=13,bestX=null,bdX=13;
-    for(const c of smartCache){
-      if(c.page!==p.num) continue;
-      if(fields.some(o=>o.id!==f.id&&o.page===c.page&&overlaps(o,c))) continue;
-      const ty=c.y+c.h-f.h;
-      const overlapX=Math.min(nx+f.w,c.x+c.w)-Math.max(nx,c.x);
-      if(overlapX>Math.min(40,f.w*0.3)&&Math.abs(ny-ty)<bdY){ bdY=Math.abs(ny-ty); bestY={y:ty,guide:c.y+c.h}; }
-      const overlapY=Math.min(ny+f.h,c.y+c.h)-Math.max(ny,c.y);
-      if(overlapY>Math.min(14,f.h*0.4)){
-        for(const tx of [c.x,c.x+c.w-f.w]){
-          if(Math.abs(nx-tx)<bdX){ bdX=Math.abs(nx-tx); bestX={x:tx,guide:tx===c.x?tx:tx+f.w}; }
-        }
-      }
-    }
-    if(bestY){ ny=bestY.y; gy=bestY.guide; }
-    if(bestX){ nx=bestX.x; gx=bestX.guide; }
-  }
-  /* 2) other fields' edges/centres + margins, per axis not yet snapped */
+  /* other fields' edges/centres + margins, per axis not yet snapped */
   const snapAxis=(val,size,axis)=>{
     const cands=[36,(axis==="x"?p.wPt:p.hPt)/2-size/2,(axis==="x"?p.wPt:p.hPt)-36-size];
     for(const o of fields){
@@ -4549,7 +4443,7 @@ function duplicateField(f){
   const c=makeCopy(f);
   fields.push(c);
   placeCopyBelow(c,f,p);
-  selectedId=c.id; propsExpanded=false;
+  selectedId=c.id; pendingFieldId=c.id; propsExpanded=false;
   commitHistory(); renderFields(); updateHint(); ensureDeskVisible(c);
   if(reviewMode) showReviewBar();
   toast("שוכפל ⧉ "+c.label+" · "+c.signer+" — גררו את העותק למקום הנכון");
@@ -4565,11 +4459,9 @@ function onFieldDupPointerDown(ev,f){
   if(ev.pointerType==="mouse"&&ev.button!==0) return;
   const p=pages[f.page-1]; if(!p) return;
   const s=pageScale(p);
-  /* warm the line cache so snapping works even if detection never ran */
-  if(!smartCache) detectFields().catch(()=>{});
   const c=makeCopy(f);
   fields.push(c);
-  selectedId=c.id; propsExpanded=false; quickPlace=null;
+  selectedId=c.id; pendingFieldId=c.id; propsExpanded=false; quickPlace=null;
   setFieldDrag(true);
   renderFields();
   $("#quickBar").classList.remove("on");
@@ -4622,97 +4514,25 @@ function onFieldDupPointerDown(ev,f){
    area; vertical swipe scrolls the document even while a tool is armed
    (touch-action:pan-y — the browser cancels the pointer when scrolling) */
 function onPagePointerDown(ev){
-  if(recipientOnly) return; /* tap on page creates nothing for signer */
-  if(!ev.isPrimary) return;
+  if(recipientOnly||!ev.isPrimary) return;
   if(ev.target.closest(".field")) return;
   if(ev.pointerType==="mouse"&&ev.button!==0) return;
-  const wrap=ev.currentTarget, p=pages[+wrap.dataset.page-1];
-  const rect=wrap.getBoundingClientRect(), s=pageScale(p);
-  const start={x:(ev.clientX-rect.left)/s, y:(ev.clientY-rect.top)/s};
-  if(activeTool==="select"){
-    const sx=ev.clientX, sy=ev.clientY, t0=Date.now();
-    const up=e=>{
-      window.removeEventListener("pointerup",up);
-      if(Date.now()<pinchSuppressUntil) return;   /* finger lift after a pinch, not a tap */
-      if(Math.hypot(e.clientX-sx,e.clientY-sy)<10&&Date.now()-t0<500){
-        /* tap on an empty spot: the choice icons pop up beside the
-           finger — ◎ smart or a type, and the field is born there */
-        selectedId=null; propsExpanded=false;
-        quickPlace=window.matchMedia("(max-width:1023px)").matches
-          ? null : {page:p.num,x:start.x,y:start.y};
-        renderFields();
-      }
-    };
-    window.addEventListener("pointerup",up);
-    return;
-  }
-  if(ev.pointerType==="mouse") ev.preventDefault();
-  $("#quickBar").classList.remove("on");
-  const type=activeTool;
-  let rectEl=null, cur=start, lastE=null;
-  function draw(){
-    const x=Math.min(start.x,cur.x), y=Math.min(start.y,cur.y);
-    const w=Math.abs(cur.x-start.x), h=Math.abs(cur.y-start.y);
-    if(w*s<14&&h*s<14){ if(rectEl){rectEl.remove();rectEl=null;} return; }
-    if(!rectEl){ rectEl=document.createElement("div"); rectEl.className="drawRect"; wrap.appendChild(rectEl); }
-    rectEl.style.left=(x*s)+"px"; rectEl.style.top=(y*s)+"px";
-    rectEl.style.width=(w*s)+"px"; rectEl.style.height=(h*s)+"px";
-  }
-  function move(e){
-    lastE=e;
-    const r=wrap.getBoundingClientRect();
-    cur={x:clamp((e.clientX-r.left)/s,0,p.wPt), y:clamp((e.clientY-r.top)/s,0,p.hPt)};
-    draw();
-  }
-  /* finger held at an edge: the page pans under it, the drawn area
-     keeps growing past the screen instead of stopping at the edge */
-  const stopPan=startEdgePan(()=>lastE,visibleBand,(px,py,e)=>{
-    if(!rectEl) return; panDocBy(px,py); move(e);
-  });
-  function up(){
-    stopPan();
-    window.removeEventListener("pointermove",move);
+  const sx=ev.clientX, sy=ev.clientY, t0=Date.now();
+  const up=e=>{
     window.removeEventListener("pointerup",up);
-    window.removeEventListener("pointercancel",cancel);
-    if(rectEl) rectEl.remove();
-    const w=Math.abs(cur.x-start.x), h=Math.abs(cur.y-start.y);
-    if(type==="smart"){
-      setTool("select");   /* one smart marking only */
-      /* tap = infer everything; drag = infer the type, keep the area */
-      placeSmart(p,start,(w>=24&&h>=16)
-        ? {x:Math.min(start.x,cur.x),y:Math.min(start.y,cur.y),w:w,h:h} : null);
-      return;
+    if(Date.now()<pinchSuppressUntil) return;
+    if(Math.hypot(e.clientX-sx,e.clientY-sy)<10&&Date.now()-t0<500&&pendingFieldId==null){
+      selectedId=null; propsExpanded=false; renderFields();
     }
-    let f;
-    if(w>=24&&h>=16){
-      const cs=type==="check"?clamp(Math.max(w,h),12,36):0;
-      f=makeField(type,p.num,
-        type==="check"?Math.min(start.x,cur.x)+w/2-cs/2:Math.min(start.x,cur.x),
-        type==="check"?Math.min(start.y,cur.y)+h/2-cs/2:Math.min(start.y,cur.y),
-        type==="check"?cs:w, type==="check"?cs:h);
-    }else{
-      const size=TYPE_SIZE[type];
-      f=makeField(type,p.num,start.x-size.w/2,start.y-size.h/2,size.w,size.h);
-    }
-    addField(f);
-  }
-  function cancel(){
-    stopPan();
-    window.removeEventListener("pointermove",move);
-    window.removeEventListener("pointerup",up);
-    window.removeEventListener("pointercancel",cancel);
-    if(rectEl) rectEl.remove();
-  }
-  window.addEventListener("pointermove",move);
+  };
   window.addEventListener("pointerup",up);
-  window.addEventListener("pointercancel",cancel);
 }
 
 function onFieldPointerDown(ev,f,el){
   if(!ev.isPrimary) return;
   if(recipientOnly||document.body.classList.contains("fillMode")){ ev.stopPropagation(); selectField(f.id); syncFillToField(f); return; }
   ev.stopPropagation();
-  const isHandle=!!ev.target.closest(".handle");
+  const isHandle=false; /* no resize on the square */
   const wasSelected=selectedId===f.id;
   /* touch on an unselected field: a tap selects it; moving past a
      small threshold starts dragging it in the SAME gesture.
@@ -4753,7 +4573,7 @@ function beginFieldDrag(ev,f,isHandle,wasSelected,startPt){
   if(recipientOnly) return; /* no move/resize for signer */
   const p=pages[f.page-1], s=pageScale(p);
   ev.preventDefault();
-  selectedId=f.id; renderFields();
+  selectedId=f.id; if(!fillOpen) pendingFieldId=f.id; renderFields();
   setFieldDrag(true);   /* locks document scroll/pan until release */
   const el2=document.querySelector('.field[data-id="'+f.id+'"]');
   try{ if(el2) el2.setPointerCapture(ev.pointerId); }catch(e){}
@@ -4762,19 +4582,32 @@ function beginFieldDrag(ev,f,isHandle,wasSelected,startPt){
   const startX=startPt?startPt.x:ev.clientX;
   const startY=startPt?startPt.y:ev.clientY;
   const orig={x:f.x,y:f.y,w:f.w,h:f.h};
-  let moved=false, mag=null;
-  /* while a small V square is dragged, a magnified copy floats
-     above it: the square itself stays true-size on the printed
-     box, but the eye gets a big ✓ and the real size to aim with */
-  const showMag=()=>{
-    if(f.type!=="check"||isHandle||!el2) return;
-    if(!mag){ mag=document.createElement("div"); mag.id="checkMagnifier";
-      document.body.appendChild(mag); }
-    mag.innerHTML='<span class="magCheck" style="color:'+f.color+'">✓</span>'+
-      Math.round(f.w)+'×'+Math.round(f.h)+' · על הריבוע המודפס';
-    const r=el2.getBoundingClientRect();
-    mag.style.left=clamp(r.left+r.width/2-70,8,Math.max(8,window.innerWidth-148))+"px";
-    mag.style.top=Math.max(8,r.top-112)+"px";
+  let moved=false, mag=null, magCanvas=null;
+  /* loupe above the finger while moving: the page enlarged, the
+     field outline and a crosshair on the exact finger point */
+  const showMag=(e)=>{
+    if(!el2) return;
+    if(!mag){
+      mag=document.createElement("div"); mag.id="dragMagnifier";
+      magCanvas=document.createElement("canvas");
+      magCanvas.width=308; magCanvas.height=308;
+      mag.appendChild(magCanvas); document.body.appendChild(mag);
+    }
+    mag.style.display="block";
+    mag.style.left=clamp(e.clientX-77,6,Math.max(6,window.innerWidth-160))+"px";
+    mag.style.top=Math.max(6,e.clientY-176)+"px";
+    const ctx=magCanvas.getContext("2d");
+    const Z=2.3, viewPt=154/(s*Z);           /* page-pt across the loupe */
+    const r=p.wrap.getBoundingClientRect();
+    const px=(e.clientX-r.left)/s, py=(e.clientY-r.top)/s;
+    ctx.fillStyle="#fff"; ctx.fillRect(0,0,308,308);
+    if(p.canvas&&p.canvas.width){
+      const cs=p.canvas.width/p.wPt;
+      ctx.drawImage(p.canvas,(px-viewPt/2)*cs,(py-viewPt/2)*cs,viewPt*cs,viewPt*cs,0,0,308,308);
+    }
+    const k=308/viewPt;
+    ctx.strokeStyle="#14532d"; ctx.lineWidth=4;
+    ctx.strokeRect((f.x-(px-viewPt/2))*k,(f.y-(py-viewPt/2))*k,f.w*k,f.h*k);
   };
   const guides=[];   /* grabbed: the document does NOT move */
   function showGuide(kind,pos){
@@ -4792,18 +4625,7 @@ function beginFieldDrag(ev,f,isHandle,wasSelected,startPt){
       if(el2) el2.classList.add("dragging");
     }
     hideGuides();
-    if(isHandle){
-      f.w=clamp(orig.w+dx,f.type==="check"?10:24,p.wPt-f.x);
-      f.h=clamp(orig.h+dy,f.type==="check"?10:18,p.hPt-f.y);
-      clampFieldSizeToBand(f,p,s);
-      if(f.type==="check"){ f.h=f.w; }
-      /* the corner handle sizes the datum itself, not only its
-         frame: taller frame = bigger digits, immediately */
-      if(f.type==="text"||f.type==="date"){
-        f.fontSize=clamp(Math.round(f.h*0.75),6,72); f.sizeSet=true;
-        const ro=$("#fillSize"); if(ro) ro.textContent=sizeReadout(f);
-      }
-    }else{
+    {
       /* snap to nearby printed lines, other fields and margins */
       const snapped=snapDragPosition(f,
         clamp(orig.x+dx,0,p.wPt-f.w), clamp(orig.y+dy,0,p.hPt-f.h), p);
@@ -4817,7 +4639,7 @@ function beginFieldDrag(ev,f,isHandle,wasSelected,startPt){
              const inn=el2.querySelector(".inner");
              if(inn&&(f.type==="text"||f.type==="date"))
                inn.style.fontSize=(fitFontSize(f,f.value?fieldValueText(f):displaySample(f))*s)+"px"; }
-    if(moved) showMag();
+    if(moved) showMag(e);
   }
   function up(){
     if(mag){ mag.remove(); mag=null; }
@@ -4832,10 +4654,7 @@ function beginFieldDrag(ev,f,isHandle,wasSelected,startPt){
          never opens over the fill screen */
       syncFillToField(f);
     }
-    else if(!moved&&wasSelected&&!isHandle&&ev.pointerType!=="mouse"&&!propsExpanded){
-      /* second tap on the selected field opens the editor sheet */
-      propsExpanded=true; renderFields();
-    }
+    else if(!moved&&wasSelected){ renderFields(); }
     setFieldDrag(false);
     /* release: no jump — at most the minimum pan to uncover the
        field from under the bar that just appeared */
@@ -4866,14 +4685,18 @@ function undo(){
 /* props bar */
 function setVal(el,v){ if(document.activeElement!==el) el.value=v; }
 function syncFontPanel(){
-  const f=getField(selectedId), dock=$("#dock"); if(!dock) return;
+  const f=getField(pendingFieldId!=null?pendingFieldId:selectedId), dock=$("#dock");
+  if(!dock) return;
   const show=!!(f&&(f.type==="text"||f.type==="date")&&
-    fontPanelDismissedFor!==f.id&&activeTool==="select"&&
     !document.body.classList.contains("fillMode")&&!recipientOnly);
-  dock.classList.toggle("fontMode",show);
+  dock.classList.toggle("showFont",show);
+  dock.classList.toggle("hasPending",!!(pendingFieldId!=null&&getField(pendingFieldId)&&!recipientOnly));
+  syncFillModeToggle();
+  document.querySelectorAll(".tool[data-tool]").forEach(b=>
+    b.classList.toggle("active",!!f&&pendingFieldId!=null&&b.dataset.tool===f.type));
   if(!show) return;
   ensureStyle(f);
-  const size=clamp(Math.round(fitFontSize(f,f.value?fieldValueText(f):displaySample(f))),8,40);
+  const size=clamp(Math.round(f.sizeSet?f.fontSize:fitFontSize(f,f.value?fieldValueText(f):displaySample(f))),8,40);
   const ratio=(size-8)/32;
   $("#fontKnob").style.bottom=(ratio*100)+"%";
   $("#fontKnob").textContent=size;
@@ -4891,7 +4714,7 @@ function updateProps(){
   ensureStyle(f);
   /* default: slim bar only — document stays visible, next tap places the
      next field. The sheet opens only from the bar / second tap. */
-  mini.classList.toggle("on",!propsExpanded);
+  mini.classList.remove("on");
   bar.classList.toggle("on",propsExpanded);
   mini.classList.toggle("checkSel",f.type==="check");
   bar.classList.toggle("checkSel",f.type==="check");
@@ -4985,10 +4808,7 @@ function setFieldType(f,newType){
   if(!f||f.type===newType) return;
   const p=pages[f.page-1], old=f.type;
   if(f.label===TYPE_LABEL[old]) f.label=TYPE_LABEL[newType];
-  f.type=newType;
-  const size=TYPE_SIZE[f.type];
-  if(f.type==="check"){ const cx=f.x+f.w/2,cy=f.y+f.h/2; f.w=f.h=18; f.x=cx-9; f.y=cy-9; }
-  else{ f.w=Math.max(f.w,Math.min(size.w,150)); f.h=Math.max(f.h,size.h); }
+  f.type=newType; /* box size/position stay exactly as set */
   f.x=clamp(f.x,0,p.wPt-f.w); f.y=clamp(f.y,0,p.hPt-f.h);
   f.format=f.type==="date"?"date":(f.format==="date"?"text":f.format);
   const keep=(old==="text"||old==="date")&&(f.type==="text"||f.type==="date");
@@ -5198,14 +5018,14 @@ function openFillMine(){
   if(!myQueue(blue).length){
     toast(fields.length
       ?"אין שדות כחולים למילוי — החלק שלי הוא הכחול."
-      :"קודם מקמו שדות על המסמך — למשל ✨ «הכול» או ◎ סימון חכם למטה.");
+      :"קודם מקמו שדות על המסמך — לוחצים על אלמנט בארגז הכלים, מזיזים ולוחצים אישור.");
     return;
   }
   const sel=getField(selectedId);
   openFillSheet(blue,sel&&sel.signer===blue?sel.id:null);
 }
 function openFillSheet(signer,fieldId){
-  if(!fields.length){ toast("קודם מקמו שדות על המסמך — למשל ✨ «הכול» או ◎ סימון חכם למטה."); return; }
+  if(!fields.length){ toast("קודם מקמו שדות על המסמך — לוחצים על אלמנט בארגז הכלים, מזיזים ולוחצים אישור."); return; }
   if(finalPreview) toggleFinalPreview(false);
   const name=signer||blueSignerName();
   if(!myQueue(name).length){
@@ -5270,12 +5090,11 @@ function renderFillSheet(){
   }else if(f.type==="signature"){
     inputHtml='<div class="fillPadWrap"><canvas id="fillPad" aria-label="חתימה"></canvas></div>';
   }
-  const menuItems=[["skip","דלג על השדה"]];   /* one side fills here; passing on is the main button */
+  const menuItems=fillRequiredMode()?[]:[["skip","דלג על השדה"]];
   if(kindOf(f)==="date") menuItems.push(["today","היום ("+formatDate(todayIso())+")"]);
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature") menuItems.push(["upload","העלאת תמונת חתימה"]);
   menuItems.push(["zoom",fillWide?"🔍 קרוב לשדה":"🔍 עמוד מלא"]);
-  if(!recipientOnly) kindMenuItems(f).forEach(it=>menuItems.push(it));
   sheet.classList.add("on");
   document.body.classList.add("fillMode");
   /* form above, panel below: input, kind row + size, Next. Nothing else. */
@@ -5288,14 +5107,15 @@ function renderFillSheet(){
     '<div class="fillProg"><div id="fillProgBar" style="width:'+(done/q.length*100)+'%"></div></div>'+
     inputHtml+autoDateNoteHtml(f)+
     ctlHtml("fill",f)+
-    '<div class="fillNav">'+
+    '<div class="fillNav'+(fillRequiredMode()?"":" freeNav")+'">'+
     '<button type="button" id="fillBack" class="backBtn" '+(fillIndex===0?"disabled ":"")+
       'aria-label="אחורה — חזרה לשדה הקודם">→ אחורה</button>'+
+    (fillRequiredMode()?"":'<button type="button" id="fillSkip" class="skipBtn">דלג</button>')+
     '<button type="button" id="fillFinalBtn" class="finalBtn" aria-pressed="'+finalPreview+'" '+
       'aria-label="תצוגה סופית — בלי מסגרות, בדיוק כמו ב־PDF הסופי">'+
       (finalPreview?"✎ עריכה":"👁 סופי")+'</button>'+
     '<button id="fillNext" class="primary nextBtn">'+
-      (allDone?passLabel(fillSigner):"הבא ←")+'</button>'+
+      (allDone||(!fillRequiredMode()&&fillIndex===q.length-1)?passLabel(fillSigner):"הבא ←")+'</button>'+
     '</div>';
   setZoom(finalPreview||fillWide?1:fillZoomFor(f));   /* 👁 סופי = whole page, as in the final PDF */
   renderFields();
@@ -5307,6 +5127,12 @@ function renderFillSheet(){
     /* the current value already lives on the field (typed live),
        so going back and forward again loses nothing */
     fillIndex--; fillFocus=true; renderFillSheet();
+  });
+  const fsk=$("#fillSkip");
+  if(fsk) fsk.addEventListener("click",()=>{
+    const qq=myQueue(fillSigner);
+    if(fillIndex<qq.length-1){ fillIndex++; fillFocus=true; renderFillSheet(); }
+    else $("#fillNext").click();
   });
   $("#fillFinalBtn").addEventListener("click",()=>toggleFinalPreview());
   wireMore("fill",(act,arg)=>{
@@ -5345,33 +5171,31 @@ function renderFillSheet(){
     cur=>{ renderFields(); ensureFieldVisible(cur); },
     ()=>{ fillFocus=true; renderFillSheet(); refreshSignerUI(); updateHint(); });
   $("#fillNext").addEventListener("click",()=>{
-    const cur=fillCurrent();
-    if(cur&&isDateField(cur)&&!cur.value){
-      dateBlockToast(cur,$("#fillInput")); return;
-    }
-    confirmAutoDate(cur);   /* moving on is accepting today's date */
-    const qq=myQueue(fillSigner);
-    if(qq.every(x=>x.value)){
-      if(nextAfterMe(fillSigner)){
-        if(!confirmedSigners.includes(fillSigner)) confirmedSigners.push(fillSigner);
-        closeFillSheet();
-        saveAndSendOther();   /* link popup for the next user */
-      }
-      else showFinalApproval("סיום ✓",()=>{
-        closeFillSheet();
-        orderedSigners().forEach(n=>{ if(signerStatus(n).filled&&!confirmedSigners.includes(n)) confirmedSigners.push(n); });
-        refreshSignerUI(); updateHint();
-        if(remoteFormId) completeRemoteForm();
-        finishForm();   /* all blue: download / link for many popup */
-      });
+    const cur=fillCurrent(), req=fillRequiredMode();
+    if(req&&cur&&!cur.value){
+      if(isDateField(cur)) dateBlockToast(cur,$("#fillInput"));
+      else { toast("מילוי חובה — צריך למלא את השדה."); const i=$("#fillInput"); if(i) i.focus(); }
       return;
     }
-    if(fillIndex<qq.length-1) fillIndex++;
-    else{
-      const empty=qq.findIndex(x=>!x.value);
-      if(empty>=0) fillIndex=empty;
-    }
-    fillFocus=true; renderFillSheet();
+    confirmAutoDate(cur);
+    const qq=myQueue(fillSigner);
+    const finishSide=()=>{
+      if(nextAfterMe(fillSigner)){
+        if(!confirmedSigners.includes(fillSigner)) confirmedSigners.push(fillSigner);
+        closeFillSheet(); saveAndSendOther();
+      }else showFinalApproval("סיום ✓",()=>{
+        closeFillSheet();
+        orderedSigners().forEach(n=>{ if(!confirmedSigners.includes(n)) confirmedSigners.push(n); });
+        refreshSignerUI(); updateHint();
+        if(remoteFormId) completeRemoteForm();
+        finishForm();
+      });
+    };
+    if(qq.every(x=>x.value)){ finishSide(); return; }
+    if(fillIndex<qq.length-1){ fillIndex++; fillFocus=true; renderFillSheet(); return; }
+    if(!req){ finishSide(); return; }   /* free: last field, empties allowed */
+    const empty=qq.findIndex(x=>!x.value);
+    if(empty>=0){ fillIndex=empty; fillFocus=true; renderFillSheet(); }
   });
   const inp=$("#fillInput");
   if(inp){
@@ -5417,7 +5241,7 @@ function updateFillProgress(){
   if(cnt) cnt.textContent="שדה "+(fillIndex+1)+" מתוך "+q.length+
     " · מולאו "+done+" מתוך "+q.length;
   if(next&&q.length)
-    next.textContent=q.every(x=>x.value)?passLabel(fillSigner):"הבא ←";
+    next.textContent=(q.every(x=>x.value)||(!fillRequiredMode()&&fillIndex===q.length-1))?passLabel(fillSigner):"הבא ←";
 }
 /* signature pad inside the fill sheet: the stroke appears live on the
    document field as soon as the finger lifts */
@@ -5865,31 +5689,71 @@ $("#miniFill").addEventListener("click",()=>{
 
 /* tools / signer / zoom */
 function setTool(tool){
-  if(recipientOnly) tool="select"; /* signer has no tools */
-  activeTool=tool;
+  activeTool="select";   /* no armed tool, no smart marking */
   hideQuickBar();
-  document.querySelectorAll(".tool[data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool===tool));
-  document.body.classList.toggle("placing",tool!=="select");
-  const pill=$("#placePill");
-  if(tool==="smart"){
-    pill.textContent="◎ הקישו על מקום במסמך";
-    pill.classList.add("on");
-    hideSmartBanner();
-  }else if(tool!=="select"){
-    pill.textContent=t("tapToPlace")+" "+typeLabel(tool);
-    pill.classList.add("on");
-    hideSmartBanner();
-  }else pill.classList.remove("on");
-  syncFontPanel();
-  updateHint();
+  document.body.classList.remove("placing");
+  const pill=$("#placePill"); if(pill) pill.classList.remove("on");
+  syncFontPanel(); updateHint();
+}
+function placeElementAtCentre(type){
+  if(recipientOnly||!pages.length) return;
+  const cur=getField(pendingFieldId!=null?pendingFieldId:selectedId);
+  if(cur&&pendingFieldId!=null){
+    /* until אישור, toolbox changes the type — box stays same size/place */
+    if(cur.type!==type) setFieldType(cur,type);
+    selectedId=cur.id; renderFields(); updateHint();
+    return;
+  }
+  const band=visibleBand();
+  let best=null,bd=Infinity;
+  for(const pg of pages){
+    if(!pg.wrap) continue;
+    const r=pg.wrap.getBoundingClientRect();
+    const dx=Math.max(r.left-band.cx,0,band.cx-r.right);
+    const dy=Math.max(r.top-band.cy,0,band.cy-r.bottom);
+    const d=dx*dx+dy*dy;
+    if(d<bd){ bd=d; best={pg:pg,r:r}; }
+  }
+  if(!best) return;
+  const pg=best.pg, sc=pageScale(pg), size=TYPE_SIZE[type];
+  const cx=clamp((band.cx-best.r.left)/sc,size.w/2,Math.max(size.w/2,pg.wPt-size.w/2));
+  const cy=clamp((band.cy-best.r.top)/sc,size.h/2,Math.max(size.h/2,pg.hPt-size.h/2));
+  const f=makeField(type,pg.num,cx-size.w/2,cy-size.h/2,size.w,size.h);
+  addField(f);
+  toast("הריבוע במרכז — מזיזים אותו למקום ולוחצים אישור ✓");
 }
 $("#tools").addEventListener("click",e=>{
-  if(Date.now()<suppressToolClickUntil) return;
   const b=e.target.closest(".tool[data-tool]");
-  if(b) setTool(activeTool===b.dataset.tool?"select":b.dataset.tool);
+  if(b) placeElementAtCentre(b.dataset.tool);
 });
-$("#fontBackBtn").addEventListener("click",()=>{
-  fontPanelDismissedFor=selectedId; syncFontPanel();
+$("#approveFieldBtn").addEventListener("click",()=>{
+  if(pendingFieldId==null) return;
+  pendingFieldId=null; selectedId=null; propsExpanded=false;
+  commitHistory(); renderFields(); updateHint();
+  toast("אושר ✓ אפשר להוסיף את האלמנט הבא");
+});
+$("#fieldSettingsBtn").addEventListener("click",()=>{
+  propsExpanded=true; renderFields();
+  const f=getField(pendingFieldId!=null?pendingFieldId:selectedId);
+  if(f) ensureFieldVisible(f);
+});
+$("#deleteFieldBtn").addEventListener("click",()=>{
+  const id=pendingFieldId!=null?pendingFieldId:selectedId;
+  if(id!=null) deleteField(id);
+});
+$("#boxSizeUp").addEventListener("click",()=>{
+  const f=getField(pendingFieldId!=null?pendingFieldId:selectedId);
+  if(f){ growField(f,1); commitHistory(); renderFields(); }
+});
+$("#boxSizeDown").addEventListener("click",()=>{
+  const f=getField(pendingFieldId!=null?pendingFieldId:selectedId);
+  if(f){ growField(f,-1); commitHistory(); renderFields(); }
+});
+$("#fillRequiredBtn").addEventListener("click",()=>{
+  setFillRequiredMode(true); toast("מילוי חובה — כל השורות חייבות להתמלא");
+});
+$("#fillFreeBtn").addEventListener("click",()=>{
+  setFillRequiredMode(false); toast("מילוי חופשי — אפשר לדלג ולהמשיך");
 });
 (function(){
   const track=$("#fontSpectrum"); if(!track) return;
@@ -5913,38 +5777,6 @@ $("#fontBackBtn").addEventListener("click",()=>{
   });
 })();
 
-/* drag a tool icon from the left toolbox onto the page */
-document.querySelectorAll("#tools .tool[data-tool]").forEach(btn=>{
-  btn.addEventListener("pointerdown",ev=>{
-    const type=btn.dataset.tool; if(type==="smart") return;
-    const sx=ev.clientX, sy=ev.clientY; let ghost=null, moved=false;
-    const move=e=>{
-      if(Math.hypot(e.clientX-sx,e.clientY-sy)>12) moved=true;
-      if(!moved) return;
-      if(!ghost){ ghost=document.createElement("div"); ghost.className="toolDragGhost"; ghost.textContent=typeLabel(type); document.body.appendChild(ghost); }
-      ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px";
-    };
-    const up=e=>{
-      window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up);
-      if(ghost) ghost.remove();
-      if(!moved) return;
-      suppressToolClickUntil=Date.now()+500;
-      ev.preventDefault();
-      for(const pg of pages){
-        if(!pg.wrap) continue;
-        const r=pg.wrap.getBoundingClientRect();
-        if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
-          const sc=pageScale(pg), size=TYPE_SIZE[type];
-          const x=(e.clientX-r.left)/sc-size.w/2, y=(e.clientY-r.top)/sc-size.h/2;
-          addField(makeField(type,pg.num,x,y,size.w,size.h));
-          toast("המיקום נקבע וננעל לחותם ✓");
-          break;
-        }
-      }
-    };
-    window.addEventListener("pointermove",move); window.addEventListener("pointerup",up);
-  });
-});
 /* the link created for THIS document session (never a previous
    form's link) — owner counters/status follow it live */
 function currentOwnerRec(){
@@ -6253,10 +6085,8 @@ function updateHint(){
   if(!pdfDoc){ h.textContent=""; return; }
   const n=fields.length, filled=usedSigners()
     .reduce((sum,name)=>sum+signerStatus(name).done,0);
-  if(activeTool==="smart")
-    h.textContent="◎ סימון חכם נקודתי: הקישו ליד קו/תווית — נקפוץ לשדה הנכון.";
-  else if(activeTool!=="select")
-    h.textContent=t("tapToPlace")+" "+typeLabel(activeTool)+" · "+displaySigner(currentSigner);
+  if(pendingFieldId!=null&&getField(pendingFieldId))
+    h.textContent="מזיזים את הריבוע למקום המדויק — אפשר להחליף סוג וגודל בארגז הכלים — ולוחצים אישור ✓";
   else if(n===0) h.textContent=t("hintEmpty");
   else if(currentOwnerRec()&&currentOwnerRec().mode==="many")
     h.textContent="קישור לרבים · "+manyStatusText(currentOwnerRec())+
@@ -6869,9 +6699,9 @@ function stageFieldHtml(f,cur,scale){
     (f.type==="check"?" checkField":"")+'" data-stageid="'+f.id+'"'+
     ' style="left:'+(f.x*scale)+'px;top:'+(f.y*scale)+'px;width:'+(f.w*scale)+'px;height:'+(f.h*scale)+'px;'+
     'border-color:'+color+';background:'+color+(cur?"26":"14")+'"'+
-    (cur?' role="button" aria-label="הנתון במסמך — גררו אותו למקום המדויק על השורה"':"")+'>'+
+    (cur?' role="button" aria-label="הנתון במסמך"':"")+'>'+
     stageValueHtml(f,scale)+
-    (cur?'<span class="sHandle" aria-hidden="true"></span>':"")+'</div>';
+    '</div>';
 }
 async function buildStage(f){
   const stage=$("#docStage"), inner=$("#docStageInner");
@@ -7025,77 +6855,12 @@ function updateStageCur(f,keepView){
   el.style.left=(f.x*s)+"px"; el.style.top=(f.y*s)+"px";
   el.style.width=(f.w*s)+"px"; el.style.height=(f.h*s)+"px";
   el.classList.toggle("filled",!!f.value);
-  el.innerHTML=stageValueHtml(f,s)+'<span class="sHandle" aria-hidden="true"></span>';
+  el.innerHTML=stageValueHtml(f,s);
   wireStageField(f);
   if(!keepView) centerStageOn(f);
   const ro=$("#cardSize"); if(ro) ro.textContent=sizeReadout(f);
 }
-function wireStageField(f){
-  const el=document.querySelector('.stageField.cur[data-stageid="'+f.id+'"]');
-  if(!el||el.dataset.wired) return;
-  el.dataset.wired="1";
-  el.addEventListener("pointerdown",ev=>{
-    if(!ev.isPrimary||!stageView) return;
-    ev.stopPropagation(); ev.preventDefault();
-    const p=pages[f.page-1], s=stageView.scale;
-    const isHandle=!!ev.target.closest(".sHandle");
-    const startX=ev.clientX, startY=ev.clientY;
-    const orig={x:f.x,y:f.y,w:f.w,h:f.h};
-    let moved=false;
-    setFieldDrag(true);   /* locks stage scroll/pan until release */
-    try{ el.setPointerCapture(ev.pointerId); }catch(e){}
-    function move(e){
-      e.preventDefault();   /* crop still: only the datum moves */
-      const dx=(e.clientX-startX)/s, dy=(e.clientY-startY)/s;
-      if(Math.abs(dx)+Math.abs(dy)>1) moved=true;
-      const stage=$("#docStage");
-      if(isHandle){
-        f.w=clamp(orig.w+dx,f.type==="check"?10:24,p.wPt-f.x);
-        f.h=clamp(orig.h+dy,f.type==="check"?10:18,p.hPt-f.y);
-        if(stage&&stageView){
-          const maxW=stageView.rx+stage.clientWidth/s-6/s-f.x;
-          const maxH=stageView.ry+stage.clientHeight/s-6/s-f.y;
-          if(maxW>=24) f.w=Math.min(f.w,maxW);
-          if(maxH>=18) f.h=Math.min(f.h,maxH);
-        }
-        if(f.type==="check") f.h=f.w;
-        if(f.type==="text"||f.type==="date"){
-          f.fontSize=clamp(Math.round(f.h*0.75),6,72); f.sizeSet=true;
-          const ro=$("#cardSize"); if(ro) ro.textContent=sizeReadout(f);
-        }
-      }else{
-        const snapped=snapDragPosition(f,
-          clamp(orig.x+dx,0,p.wPt-f.w),clamp(orig.y+dy,0,p.hPt-f.h),p);
-        f.x=snapped.x; f.y=snapped.y;
-        if(stage&&stageView){
-          const minX=stageView.rx+6/s, maxX=stageView.rx+stage.clientWidth/s-6/s-f.w;
-          const minY=stageView.ry+6/s, maxY=stageView.ry+stage.clientHeight/s-6/s-f.h;
-          if(maxX>=minX) f.x=clamp(f.x,minX,maxX);
-          if(maxY>=minY) f.y=clamp(f.y,minY,maxY);
-        }
-      }
-      const el2=document.querySelector('.stageField[data-stageid="'+f.id+'"]');
-      if(el2){
-        el2.style.left=(f.x*s)+"px"; el2.style.top=(f.y*s)+"px";
-        el2.style.width=(f.w*s)+"px"; el2.style.height=(f.h*s)+"px";
-        const inn=el2.querySelector(".inner");
-        if(inn&&(f.type==="text"||f.type==="date")&&f.value)
-          inn.style.fontSize=(fitFontSize(f,fieldValueText(f))*s)+"px";
-        if(inn&&f.type==="check") inn.style.fontSize=(f.h*s*0.8)+"px";
-      }
-    }
-    function up(){
-      setFieldDrag(false);
-      window.removeEventListener("pointermove",move);
-      window.removeEventListener("pointerup",up);
-      window.removeEventListener("pointercancel",up);
-      if(moved){ commitHistory(); updateStageCur(f,true); }
-    }
-    window.addEventListener("pointermove",move);
-    window.addEventListener("pointerup",up);
-    window.addEventListener("pointercancel",up);
-  });
-}
+function wireStageField(f){ /* filler never moves/resizes the creator's box */ }
 function wireStage(f){
   const stage=$("#docStage");
   if(!stage||stage.dataset.wired) return;
@@ -7230,7 +6995,7 @@ async function renderCard(){
   const menuItems=[];
   /* a recipient only fills: no skip, no change-field-type. Those
      are creator tools and never appear on a personal link. */
-  if(!recipientOnly) menuItems.push(["skip","דלג על השדה"]);
+  if(!fillRequiredMode()) menuItems.push(["skip","דלג על השדה"]);
   if(kindOf(f)==="date") menuItems.push(["today","היום ("+formatDate(todayIso())+")"]);
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature"){
@@ -7239,7 +7004,6 @@ async function renderCard(){
   }
   menuItems.push(["center","◎ מרכז שדה"]);
   menuItems.push(["full",showFullPage?"תצוגה מקורבת":"הצגת עמוד מלא"]);
-  if(!recipientOnly) kindMenuItems(f).forEach(it=>menuItems.push(it));
   const inner=$("#signInner");
   inner.classList.add("fillInner");
   inner.innerHTML=
@@ -7252,13 +7016,14 @@ async function renderCard(){
     ' · מולאו '+filledCount+' מתוך '+total+'</span>'+
     moreMenuHtml("card",menuItems)+'</div>'+
     '<div class="fillProg"><div id="cardProgBar" style="width:'+(filledCount/total*100)+'%"></div></div>'+
-    '<div class="docStage" id="docStage" aria-label="הטופס — גררו את הנתון למקום המדויק על השורה">'+
+    '<div class="docStage" id="docStage" aria-label="הטופס">'+
       '<div class="docStageInner" id="docStageInner"></div></div>'+
     '<div class="fillPanel">'+inputHtml+autoDateNoteHtml(f)+
     ctlHtml("card",f)+
-    '<div class="fillNav">'+
+    '<div class="fillNav'+(fillRequiredMode()?"":" freeNav")+'">'+
     '<button type="button" id="cardBack" class="backBtn" '+(signIndex===0?"disabled ":"")+
       'aria-label="אחורה — חזרה לשדה הקודם">→ אחורה</button>'+
+    (fillRequiredMode()?"":'<button type="button" id="cardSkip" class="skipBtn">דלג</button>')+
     '<button type="button" id="cardFinalBtn" class="finalBtn" aria-pressed="false" '+
       'aria-label="תצוגה סופית — בלי מסגרות, בדיוק כמו ב־PDF הסופי">👁 סופי</button>'+
     '<button id="cardNext" class="primary nextBtn">'+(isLast?cardPassLabel():"הבא ←")+'</button>'+
@@ -7269,6 +7034,12 @@ async function renderCard(){
     if(signIndex<=0) return;
     saveCard(f,false);   /* keep what was typed/drawn, lose nothing */
     signIndex--; renderCard();
+  });
+  const csk=$("#cardSkip");
+  if(csk) csk.addEventListener("click",()=>{
+    saveCard(f,false);
+    if(isLast) showFinalApproval(cardPassLabel(),()=>renderSummary());
+    else { signIndex++; renderCard(); }
   });
   $("#cardFinalBtn").addEventListener("click",ev=>{
     cardFinal=!cardFinal;
@@ -7308,7 +7079,7 @@ async function renderCard(){
     ()=>renderCard());
   const sb=$("#signBack"); if(sb) sb.addEventListener("click",openSignStart);
   $("#cardNext").addEventListener("click",()=>{
-    if(!saveCard(f,true)) return;
+    if(!saveCard(f,fillRequiredMode())) return;
     confirmAutoDate(f);   /* moving on is accepting today's date */
     if(isLast) showFinalApproval(cardPassLabel(),()=>renderSummary());
     else { signIndex++; renderCard(); }
@@ -7385,18 +7156,18 @@ function saveCard(f,require){
     if(f.maxLength) v=v.slice(0,f.maxLength);
     if(!v){ if(require){ toast(recipientOnly
         ?(f.format==="number"?"הקלידו מספרים בלבד.":"מלאו את השדה.")
-        :(f.format==="number"?"הקלידו מספרים בלבד, או דלגו ב־⋯":"מלאו את השדה, או דלגו ב־⋯"));
+        :"מלאו את השדה — מילוי חובה.");
         $("#cardInput").focus(); return false; } return true; }
     f.value={text:v};
   }else if(f.type==="date"){
     const inp=$("#cardInput"), iso=applyDateInput(f,inp);
     if(!iso){ if(require){ dateBlockToast(f,inp); return false; } f.value=null; }
   }else if(f.type==="check"){
-    if(require && !(f.value&&f.value.checked)){ toast(recipientOnly?"סמנו V.":"סמנו V, או דלגו ב־⋯"); return false; }
+    if(require && !(f.value&&f.value.checked)){ toast("סמנו V — מילוי חובה."); return false; }
   }else if(f.type==="signature"){
     const data=padDataUrl();
     if(data) f.value={dataUrl:data};
-    else if(require && !f.value){ toast(recipientOnly?"חתמו בתיבה.":"חתמו בתיבה, או דלגו ב־⋯"); return false; }
+    else if(require && !f.value){ toast("חתמו בתיבה — מילוי חובה."); return false; }
   }
   if(JSON.stringify(f.value)!==before) clearConfirmed(f.signer);
   commitHistory();
@@ -7496,15 +7267,16 @@ function renderSummary(){
   const queueSigners=[...new Set(mine.map(f=>f.signer))];
   /* finishing my side IS the approval — no separate confirm step */
   queueSigners.forEach(n=>{
-    if(signerStatus(n).filled&&!confirmedSigners.includes(n))
+    if((signerStatus(n).filled||!fillRequiredMode())&&!confirmedSigners.includes(n))
       confirmedSigners.push(n);
   });
   refreshSignerUI(); updateHint();
   /* ready = every REQUIRED side filled. An optional creator side
      left empty does not block completion and is not marked filled. */
-  const ready=allSignersDone();
   const remainingOthers=requiredSigners().filter(n=>
-    !queueSigners.includes(n)&&!signerFilledActual(n));
+    !queueSigners.includes(n)&&!signerFilledActual(n)&&
+    !(confirmedSigners.includes(n)&&!fillRequiredMode()));
+  const ready=allSignersDone()||(!fillRequiredMode()&&!remainingOthers.length);
   const mineDone=mine.length>0&&mine.every(f=>f.value);
   const title=ready?"הושלם ✓"
     :remainingOthers.length?"הצד שלך הושלם ✓"
@@ -7731,6 +7503,7 @@ function packObject(over){
   const cleanFields=sanitizeFields(over.fields||fields);
   const names=fillerNamesFromFields(cleanFields);
   let meta=over.meta!==undefined?over.meta:docMeta;
+  meta=Object.assign({},meta||{},{fillRequired:fillRequiredMode()});
   if(Object.keys(names).length)
     meta=Object.assign({},meta||{},{fillerNames:
       Object.assign({},(meta&&meta.fillerNames)||{},names)});
@@ -9348,7 +9121,7 @@ function renderSendCenter(){
   }));
   const body=$("#sendTabBody");
   if(signers.length<1){
-    body.innerHTML='<div class="waitBanner">קודם מקמו שדות על המסמך — למשל עם «זיהוי חכם».</div>';
+    body.innerHTML='<div class="waitBanner">קודם מקמו שדות על המסמך מארגז הכלים.</div>';
     return;
   }
   if(sendTab==="parallel") renderParallelTab(body,signers);
@@ -9602,7 +9375,7 @@ async function handleFile(file){
   if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
     const buf=await file.arrayBuffer();
     const ok=await loadPdf(new Uint8Array(buf), file.name);
-    if(ok) toast("המסמך נטען. הזיהוי החכם בודק איפה צריך למלא…");
+    if(ok) toast("המסמך נטען. לוחצים על אלמנט בארגז הכלים וממקמים.");
     return;
   }
   toast("אפשר לפתוח קובץ PDF או קובץ שקיבלתם לחתימה.");
@@ -9772,7 +9545,7 @@ $("#sampleBtn").addEventListener("click",async()=>{
   const bytes=await doc.save();
   uid=1;
   const ok=await loadPdf(bytes,"טופס-לדוגמה",{fields:[]});
-  if(ok) toast("טופס לדוגמה מוכן ✓ ✨ «הכול» מסמן את כל השדות בכחול.");
+  if(ok) toast("טופס לדוגמה מוכן ✓ לוחצים על אלמנט בארגז הכלים וממקמים.");
   else toast("לא הצלחנו לפתוח את טופס הדוגמה. נסו שוב.");
   }catch(e){
     toast("לא הצלחנו להכין טופס לדוגמה. בדקו חיבור ונסו שוב.");
