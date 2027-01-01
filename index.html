@@ -1616,7 +1616,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ו · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1א · זיהוי מתוקן: תאריך וחתימה על הקו · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1837,7 +1837,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ו · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1א · זיהוי מתוקן: תאריך וחתימה על הקו · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1899,7 +1899,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 31.12.2026ו · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</p>
+  <p class="privacy">גרסה 1.1.2027א · זיהוי מתוקן: תאריך וחתימה על הקו · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</p>
  </div>
 </section>
 
@@ -3741,6 +3741,54 @@ function findUnderlines(h,items,cells,pageW,pageH,rtl,rp){
   }
   return out;
 }
+/* Safety net, run last on every page: a printed fill line with a
+   known label beside it (תאריך / חתימה / שם ההורה / ת״ז …) must
+   never be dropped by an earlier heuristic — cell ownership, ink
+   or blocker checks. The consent form lost both «תאריך ___» lines
+   exactly that way while name/ID/signature beside them survived,
+   and a correct-looking total hid the missing pair. Any such line
+   with a blank strip above it and no candidate already sitting on
+   it gets a field spanning the line itself, bottom on the line.
+   Only the reading-start side counts (right in Hebrew), so the
+   «חתימה» left of the date blank cannot claim the date line. */
+function completeLabelLines(geo,segs,items,p,rtl,rp){
+  const out=geo.slice();
+  for(const s of segs.h){
+    if(s.w<36||s.w>p.wPt*0.62||s.y<52||s.y>p.hPt-36) continue;
+    /* already covered by a candidate sitting on this line? */
+    const covered=out.some(g=>{
+      const ox=Math.min(g.x+g.w,s.x+s.w)-Math.max(g.x,s.x);
+      return ox>0.55*s.w&&g.y<s.y+4&&g.y+g.h>s.y-26;
+    });
+    if(covered) continue;
+    /* a table-cell bottom border belongs to the cell logic */
+    const vAt=x=>segs.v.some(v=>Math.abs(v.x-x)<3&&v.y<=s.y-14&&v.y+v.h>=s.y-2);
+    if(vAt(s.x)&&vAt(s.x+s.w)) continue;
+    /* the strip above the line must be blank, not printed text */
+    const strip={x:s.x,y:s.y-22,w:s.w,h:21};
+    const blockers=items.filter(it=>geoOverlap(it,strip)&&
+      !/^[_\-.·\s]+$/.test(it.str.trim())&&!/_/.test(it.str));
+    const coveredTxt=blockers.reduce((a,it)=>a+Math.max(0,
+      Math.min(it.x+it.w,s.x+s.w)-Math.max(it.x,s.x)),0);
+    if(coveredTxt>s.w*0.25) continue;
+    if(inkRatio(rp,{x:s.x+3,y:s.y-20,w:s.w-6,h:17})>0.10) continue;
+    /* known short label touching the reading-start end of the line */
+    let best=null,bd=1e9;
+    for(const it of items){
+      const t=it.str.trim();
+      if(t.length<2||t.length>34||t.split(/\s+/).length>5) continue;
+      if(/_{3,}/.test(t)||isFixedText(t)||
+         !ruleForText(t.replace(/ז\s*["״]\s*ת/g,'ת"ז'))) continue;
+      if(Math.abs((it.y+it.h/2)-(s.y-7))>=15) continue;
+      const gap=rtl?it.x-(s.x+s.w):s.x-(it.x+it.w);
+      if(gap<-6||gap>30) continue;
+      if(gap<bd){ bd=gap; best=t; }
+    }
+    if(!best) continue;
+    out.push({x:s.x-1,y:s.y-22,w:s.w+2,h:22,kind:"line",label:best});
+  }
+  return out;
+}
 function dedupeGeo(fields){
   const pri={acro:0,cell:1,digits:2,line:3,check:4,empty:5,fallback:6,uline:7};
   const sorted=fields.slice().sort((a,b)=>
@@ -3827,6 +3875,8 @@ async function acroWidgets(p){
 }
 function cleanGeoLabel(label){
   let t=(label||"").replace(/_+/g," ").replace(/\s+/g," ").trim();
+  /* some Hebrew PDFs store the ID label reversed («:ז"ת») */
+  t=t.replace(/^[:：]\s*/,"").replace(/ז\s*["״]\s*ת/g,'ת"ז');
   t=t.replace(/^\d+\s*[.)]?\s+/,"").replace(/[:：]\s*$/,"").trim();
   if(t.length>44) t=t.slice(0,44).trim();
   return t;
@@ -3875,8 +3925,12 @@ function geoToCandidate(p,g,items){
   else if(g.fieldType==="Sig"||(rule&&rule.type==="signature")) type="signature";
   else if(rule&&rule.type==="date") type="date";
   let x=g.x,y=g.y,w=g.w,h=g.h;
-  if(type==="signature"&&h<26){ y=Math.max(4,y-(26-h)/2); h=26; }
-  if(type==="date"&&h<18){ y=Math.max(4,y-(18-h)/2); h=18; }
+  /* a field on a printed line grows upward from the line, never
+     centred on it — centring pushed the signature frame below
+     its line and made name/ID frames look shifted off theirs */
+  const onLine=g.kind==="line"||g.kind==="uline";
+  if(type==="signature"&&h<26){ y=Math.max(4,onLine?y-(26-h):y-(26-h)/2); h=26; }
+  if(type==="date"&&h<18){ y=Math.max(4,onLine?y-(18-h):y-(18-h)/2); h=18; }
   if(type==="check"){ const cs=clamp(Math.max(w,h),12,30); x=x+w/2-cs/2; y=y+h/2-cs/2; w=cs; h=cs; }
   const f=candidateField(type,p,x,y,w,h,
     rule&&rule.label&&type!=="check"?rule.label:(label||TYPE_LABEL[type]),
@@ -4001,6 +4055,9 @@ async function detectFieldsInner(){
       }
       geo=dedupeGeo(geo);
     }
+    /* last word: no labelled fill line (תאריך/חתימה/שם/ת״ז) is
+       left without a field, whatever earlier passes decided */
+    geo=dedupeGeo(completeLabelLines(geo,segs,items,p,rtl,rp));
     for(const g of geo) cands.push(geoToCandidate(p,g,items));
   }
   const rtl=docIsRtl();
