@@ -1637,6 +1637,10 @@ body.recipientOnly .field.filled,body.fillMode .field.filled,.stageField.filled{
   #fontSpectrum{height:68px}
   .fontPanelTitle,.fontMinMax{display:none}
 }
+
+.linkSpinner{width:44px;height:44px;margin:14px auto;border-radius:50%;
+  border:5px solid var(--line);border-top-color:#22c55e;animation:linkSpin .8s linear infinite}
+@keyframes linkSpin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -1651,7 +1655,7 @@ body.recipientOnly .field.filled,body.fillMode .field.filled,.stageField.filled{
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ח · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1ט · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1882,7 +1886,7 @@ body.recipientOnly .field.filled,body.fillMode .field.filled,.stageField.filled{
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 31.12ח · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1ט · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -5643,7 +5647,8 @@ function openLinkScreen(state){
   let body="";
   if(state.loading)
     body='<h2>'+(mode==="many"?"יוצר קישור לרבים…":"יוצר קישור למשתמש הבא…")+'</h2>'+
-      '<div class="sub">רגע אחד…</div>';
+      '<div class="linkSpinner" aria-hidden="true"></div>'+
+      '<div class="sub" id="linkWait">שולח לשרת… לא ללחוץ שוב, זה עובד.</div>';
   else if(state.error)
     body='<h2>לא נוצר קישור</h2>'+
       '<div class="sub">לא הצלחנו להגיע לשרת. בודקים חיבור ומנסים שוב.</div>'+
@@ -5666,6 +5671,16 @@ function openLinkScreen(state){
       (recipientOnly?"":titleInputHtml()+
         '<button id="linkTable" class="linkGhost">לטבלת מי מילא ←</button>');
   showFinishPop(body);
+  clearInterval(window.__linkWaitTimer);
+  if(state.loading){
+    const t0=Date.now();
+    window.__linkWaitTimer=setInterval(()=>{
+      const el=$("#linkWait"); if(!el){clearInterval(window.__linkWaitTimer);return;}
+      const sec=Math.round((Date.now()-t0)/1000);
+      el.textContent="שולח לשרת… "+sec+" שניות. לא ללחוץ שוב, זה עובד."+
+        (sec>=6?" קובץ גדול לוקח קצת יותר.":"");
+    },500);
+  }
   const cp=$("#linkCopy");
   if(cp) cp.addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
   const sh=$("#linkShare");
@@ -7496,6 +7511,12 @@ function docIdFor(bytes){
   for(let i=0;i<bytes.length;i++) h=((h<<5)+h+bytes[i])>>>0;
   return bytes.length+"-"+h.toString(36);
 }
+let _b64Cache={bytes:null,b64:"",docId:""};
+function pdfB64Cached(){
+  if(_b64Cache.bytes!==pdfBytes)
+    _b64Cache={bytes:pdfBytes,b64:bytesToB64(pdfBytes),docId:docIdFor(pdfBytes)};
+  return _b64Cache;
+}
 function packObject(over){
   over=over||{};
   const cleanFields=sanitizeFields(over.fields||fields);
@@ -7505,8 +7526,9 @@ function packObject(over){
   if(Object.keys(names).length)
     meta=Object.assign({},meta||{},{fillerNames:
       Object.assign({},(meta&&meta.fillerNames)||{},names)});
-  return {app:"vrk-pdf",version:2,name:over.name||fileName,docId:docIdFor(pdfBytes),
-    pdfBase64:bytesToB64(pdfBytes),
+  const _c=pdfB64Cached();
+  return {app:"vrk-pdf",version:2,name:over.name||fileName,docId:_c.docId,
+    pdfBase64:_c.b64,
     fields:cleanFields,
     confirmed:over.confirmed||confirmedSigners,
     meta:meta};
@@ -8932,6 +8954,27 @@ async function emailTrackedPdf(rec){
   }
 }
 /* ---- other side: opening the personal link ---- */
+
+/* ---- slot continuity: reopening the SAME general link on the
+   same device returns to MY existing slot, never a new row ---- */
+function visitorToken(){
+  try{
+    let v=localStorage.getItem("vrk-visitor");
+    if(!v){ v="v"+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+      localStorage.setItem("vrk-visitor",v); }
+    return v;
+  }catch(e){ return ""; }
+}
+function slotForTemplate(tid){
+  try{ return localStorage.getItem("vrk-slot-"+tid)||""; }catch(e){ return ""; }
+}
+function rememberSlot(tid,childId){
+  if(!tid||!childId||tid===childId) return;
+  try{ localStorage.setItem("vrk-slot-"+tid,childId); }catch(e){}
+}
+function forgetSlot(tid){
+  try{ localStorage.removeItem("vrk-slot-"+tid); }catch(e){}
+}
 async function initRemoteForm(){
   loadTracked(); updateTrackHome();
   let id="";
@@ -8943,7 +8986,19 @@ async function initRemoteForm(){
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id)){ recipientError("הקישור לא תקין."); return; }
   if(!API_BASE){ recipientError("השרת לא מחובר."); return; }
   try{
-    const data=await apiJson("/api/forms/"+encodeURIComponent(id));
+    /* already opened this general link here? go straight to my
+       existing slot — do NOT ask the server for a new child */
+    let data=null, fetchId=id;
+    const mine=slotForTemplate(id);
+    if(mine&&mine!==id){
+      try{ data=await apiJson("/api/forms/"+encodeURIComponent(mine)); fetchId=mine; }
+      catch(e){ if(e&&e.status===404) forgetSlot(id); data=null; }
+    }
+    if(!data){
+      const v=visitorToken();
+      data=await apiJson("/api/forms/"+encodeURIComponent(id)+
+        (v?"?visitor="+encodeURIComponent(v):""));
+    }
     const pack=data&&data.pack;
     if(!pack||pack.app!=="vrk-pdf"||!pack.pdfBase64) throw new Error("bad_pack");
     /* קישור לרבים: opening the template link creates MY OWN child
@@ -8953,7 +9008,9 @@ async function initRemoteForm(){
     /* opening the general link created MY slot: the address now
        points at the slot itself, so refresh / re-entry returns to
        the same slot and never spawns a new one */
-    if(data.templateId&&remoteFormId!==id) replaceFormUrl(remoteFormId);
+    if(data.templateId) rememberSlot(data.templateId,remoteFormId);
+    if(pack._parentId) rememberSlot(pack._parentId,remoteFormId);
+    if(remoteFormId!==id) replaceFormUrl(remoteFormId);
     remoteMode=data.mode||(pack.meta&&pack.meta.mode)||"";
     remoteStatus=data.status||"";
     remoteCompleteState=data.status==="completed"?"done":"";
@@ -9706,7 +9763,7 @@ $("#sampleBtn").addEventListener("click",async()=>{
       /* root first: on the live site sw.js sits next to index.html and
          controls the whole app (installable + offline). The assets/
          fallback covers previews where only assets/ is served. */
-      navigator.serviceWorker.register("sw.js?v=31-12-8",{updateViaCache:"none"}).then(r=>r.update())
+      navigator.serviceWorker.register("sw.js?v=1-1-9",{updateViaCache:"none"}).then(r=>r.update())
         .catch(()=>navigator.serviceWorker.register("data:application/javascript;base64,Lyog15fXqteZ157XqiBQREYg4oCUIHNlcnZpY2Ugd29ya2VyOiBvZmZsaW5lIGFwcCBzaGVsbC4KICAgUGF0aHMgYXJlIHJlc29sdmVkIGZyb20gdGhlIHJlZ2lzdHJhdGlvbiBzY29wZSwgc28gdGhpcyBmaWxlIHdvcmtzCiAgIGJvdGggdW5kZXIgYXNzZXRzLyAoTXVzZSBhcnRpZmFjdCkgYW5kIGF0IHRoZSBzaXRlIHJvb3QgbmV4dCB0bwogICBpbmRleC5odG1sIChHaXRIdWIgUGFnZXMpLiAqLwp2YXIgQ0FDSEUgPSAicGRmLXNpZ24tdjEiOwp2YXIgU0hFTEwgPSBbCiAgImluZGV4Lmh0bWwiLAogICJtYW5pZmVzdC53ZWJtYW5pZmVzdCIsCiAgImFzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCIsCiAgImFzc2V0cy9pY29uLTE5Mi5wbmciLAogICJhc3NldHMvaWNvbi01MTIucG5nIiwKICAiYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiwKICAiaWNvbi0xOTIucG5nIiwKICAiaWNvbi01MTIucG5nIiwKICAiYXBwbGUtdG91Y2gtaWNvbi5wbmciCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgdmFyIHNjb3BlID0gc2VsZi5yZWdpc3RyYXRpb24uc2NvcGU7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChTSEVMTC5tYXAoZnVuY3Rpb24gKHBhdGgpIHsKICAgICAgICByZXR1cm4gY2FjaGUuYWRkKG5ldyBVUkwocGF0aCwgc2NvcGUpLmhyZWYpLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcihmdW5jdGlvbiAoaykgeyByZXR1cm4gayAhPT0gQ0FDSEU7IH0pCiAgICAgICAgLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCi8qIE5ldHdvcmsgZmlyc3QgKGFsd2F5cyB0aGUgZnJlc2hlc3QgdmVyc2lvbiB3aGVuIG9ubGluZSksIGNhY2hlIGFzCiAgIHRoZSBvZmZsaW5lIGZhbGxiYWNrLiBPbmx5IEdFVCByZXF1ZXN0cyBhcmUgaGFuZGxlZC4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5yZXF1ZXN0Lm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICBldmVudC5yZXNwb25kV2l0aCgKICAgIGZldGNoKGV2ZW50LnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24gKHJlc3BvbnNlKSB7CiAgICAgIGlmIChyZXNwb25zZSAmJiByZXNwb25zZS5vayAmJiBuZXcgVVJMKGV2ZW50LnJlcXVlc3QudXJsKS5vcmlnaW4gPT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSB7CiAgICAgICAgdmFyIGNvcHkgPSByZXNwb25zZS5jbG9uZSgpOwogICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgeyBjYWNoZS5wdXQoZXZlbnQucmVxdWVzdCwgY29weSk7IH0pOwogICAgICB9CiAgICAgIHJldHVybiByZXNwb25zZTsKICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaChldmVudC5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgICBpZiAoaGl0KSByZXR1cm4gaGl0OwogICAgICAgIGlmIChldmVudC5yZXF1ZXN0Lm1vZGUgPT09ICJuYXZpZ2F0ZSIpCiAgICAgICAgICByZXR1cm4gY2FjaGVzLm1hdGNoKG5ldyBVUkwoImluZGV4Lmh0bWwiLCBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSkuaHJlZik7CiAgICAgICAgcmV0dXJuIFJlc3BvbnNlLmVycm9yKCk7CiAgICAgIH0pOwogICAgfSkKICApOwp9KTsK"))
         .catch(()=>{});
     });
