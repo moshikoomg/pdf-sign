@@ -1638,6 +1638,8 @@ body.recipientOnly .field.filled,body.fillMode .field.filled,.stageField.filled{
   .fontPanelTitle,.fontMinMax{display:none}
 }
 
+#aiMarkBtn{background:linear-gradient(135deg,#14532d,#22c55e);color:#fff;border-color:#14532d}
+#aiMarkBtn:disabled{opacity:.65}
 .linkSpinner{width:44px;height:44px;margin:14px auto;border-radius:50%;
   border:5px solid var(--line);border-top-color:#22c55e;animation:linkSpin .8s linear infinite}
 @keyframes linkSpin{to{transform:rotate(360deg)}}
@@ -1655,7 +1657,7 @@ body.recipientOnly .field.filled,body.fillMode .field.filled,.stageField.filled{
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1ט · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1י · סימון AI חכם לפי הקשר · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1690,6 +1692,7 @@ body.recipientOnly .field.filled,body.fillMode .field.filled,.stageField.filled{
 </aside>
 
 <div id="dock"><div class="dockInner" id="tools">
+  <button class="tool" id="aiMarkBtn" title="סימון AI — מזהה את כל השדות לפי ההקשר" aria-label="סימון AI של כל השדות"><span style="font-size:20px;line-height:1">✨</span><span class="deskLbl">סימון AI</span></button>
   <button class="tool" data-tool="signature" title="חתימה" aria-label="הוספת שדה חתימה">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5-9 6-9s-1 7 1 7 4-8 6-8-1 6 1 6h4"/><path d="M3 21h18"/></svg>
     <span class="deskLbl">חתימה</span></button>
@@ -1886,7 +1889,7 @@ body.recipientOnly .field.filled,body.fillMode .field.filled,.stageField.filled{
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — נשמר אוטומטית בשרת כשמעבירים הלאה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1ט · בלי סימון חכם · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1י · סימון AI חכם לפי הקשר · ריבוע במרכז ואישור · זכוכית מגדלת · חובה/חופשי · משבצת אישית לזוג · סטטוס שני הצדדים · הושלם רק כשכולם מילאו · כל פעולה נשמרת בשרת מיד</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -3054,6 +3057,11 @@ async function loadPdf(bytes, name, opts){
     const rec=currentOwnerRec();
     if(rec){ startOwnerPoll(); refreshTrackStatus(rec,true); }
   }
+  /* AI marking: a fresh creator upload gets every field detected
+     from context automatically; recipient/filled forms never do.
+     Manual toolbox placing stays exactly as before. */
+  if(opts.aiAuto&&!opts.goSign&&!recipientOnly&&!fields.length)
+    await applySmartDetection(true);
   return true;
 }
 
@@ -3751,8 +3759,39 @@ async function detectFieldsInner(){
   return smartCache;
 }
 function hideSmartBanner(){ const b=$("#smartBanner"); if(b) b.classList.remove("on"); }
-async function offerSmartDetection(){ /* smart marking removed */ }
-async function applySmartDetection(){ /* smart marking removed */ }
+let aiMarkBusy=false;
+async function applySmartDetection(auto){
+  if(recipientOnly||fillOpen||aiMarkBusy||!pdfDoc) return 0;
+  aiMarkBusy=true;
+  const btn=$("#aiMarkBtn");
+  if(btn){ btn.disabled=true; btn.querySelector(".deskLbl").textContent="מזהה…"; }
+  try{
+    const found=await detectFields();
+    assignSigners(found);
+    const fresh=found.filter(c=>!fields.some(f=>f.page===c.page&&overlaps(f,c)));
+    for(const c of fresh){
+      const f=Object.assign({},c,{id:uid++,value:null});
+      delete f._near; fields.push(f);
+    }
+    if(fresh.length){
+      selectedId=null; pendingFieldId=null;
+      commitHistory(); refreshSignerUI(); renderFields(); updateHint();
+      const names=[...new Set(fresh.map(f=>f.label))].slice(0,6).join(" · ");
+      toast("✨ AI סימן "+fresh.length+" שדות לפי ההקשר: "+names+(fresh.length>6?"…":"")+" — בדקו, אפשר לגרור, למחוק או להוסיף ידנית מארגז הכלים.");
+    }else if(!auto){
+      toast(found.length?"כל השדות שזוהו כבר מסומנים ✓":"לא זוהו שדות בטופס — אפשר לסמן ידנית מארגז הכלים.");
+    }
+    return fresh.length;
+  }catch(e){
+    if(!auto) toast("הזיהוי לא הצליח — אפשר לסמן ידנית מארגז הכלים.");
+    return 0;
+  }finally{
+    aiMarkBusy=false;
+    if(btn){ btn.disabled=false; btn.querySelector(".deskLbl").textContent="סימון AI"; }
+  }
+}
+const aiBtnEl=$("#aiMarkBtn");
+if(aiBtnEl) aiBtnEl.addEventListener("click",()=>applySmartDetection(false));
 /* review mode: every field carries a big ✕ — remove the extras with
    one tap each, tap a signer number to move a field to the next signer */
 /* the header / side-panel field counter: updated synchronously on
@@ -4213,6 +4252,16 @@ function getField(id){ return fields.find(f=>f.id===id); }
 /* guess a label/format from the printed text near where the user tapped,
    so a placed field usually needs no typing at all */
 const LABEL_RULES=[
+  {re:/שם הילד|שם הילדה|שם התלמיד|child.?s? name/i, type:"text", label:"שם הילד/ה"},
+  {re:/שם ההורה|שם האב|שם האם|parent.?s? name/i, type:"text", label:"שם ההורה"},
+  {re:/שם הגן|שם הכיתה|גן ילדים|כיתה/i, type:"text", label:"גן / כיתה"},
+  {re:/אלרגי|רגישות למזון|allergy/i, type:"text", label:"אלרגיות"},
+  {re:/תרופ|טיפול רפואי|מצב רפואי|מחלה/i, type:"text", label:"מצב רפואי / תרופות"},
+  {re:/קופת חולים|קופ"ח/i, type:"text", label:"קופת חולים"},
+  {re:/איש קשר לחירום|למקרה חירום|emergency/i, type:"text", label:"איש קשר לחירום"},
+  {re:/הסעה|צהרון|חוג/i, type:"check", label:"הסעה / צהרון"},
+  {re:/מקום עבודה|עיסוק|occupation/i, type:"text", label:"עיסוק"},
+  {re:/מספר חשבון|חשבון בנק|בנק/i, type:"text", label:"חשבון בנק", format:"number"},
   {re:/חתימ|חתום|signature/i, type:"signature", label:"חתימה"},
   {re:/תאריך לידה|date of birth/i, type:"date", label:"תאריך לידה"},
   {re:/תאריך|date/i, type:"date", label:"תאריך"},
@@ -9449,8 +9498,8 @@ async function handleFile(file){
   if(/\.html?$/i.test(file.name)||file.type==="text/html"){ importStandalone(file); return; }
   if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
     const buf=await file.arrayBuffer();
-    const ok=await loadPdf(new Uint8Array(buf), file.name);
-    if(ok) toast("המסמך נטען. לוחצים על אלמנט בארגז הכלים וממקמים.");
+    const ok=await loadPdf(new Uint8Array(buf), file.name,{aiAuto:true});
+    if(ok&&!fields.length) toast("המסמך נטען. לוחצים ✨ סימון AI או מסמנים ידנית מארגז הכלים.");
     return;
   }
   toast("אפשר לפתוח קובץ PDF או קובץ שקיבלתם לחתימה.");
@@ -9619,8 +9668,8 @@ $("#sampleBtn").addEventListener("click",async()=>{
   T("Signature",70,548,12,bold,gray);        lineAt(582,70,320);
   const bytes=await doc.save();
   uid=1;
-  const ok=await loadPdf(bytes,"טופס-לדוגמה",{fields:[]});
-  if(ok) toast("טופס לדוגמה מוכן ✓ לוחצים על אלמנט בארגז הכלים וממקמים.");
+  const ok=await loadPdf(bytes,"טופס-לדוגמה",{fields:[],aiAuto:true});
+  if(ok&&!fields.length) toast("טופס לדוגמה מוכן ✓");
   else toast("לא הצלחנו לפתוח את טופס הדוגמה. נסו שוב.");
   }catch(e){
     toast("לא הצלחנו להכין טופס לדוגמה. בדקו חיבור ונסו שוב.");
