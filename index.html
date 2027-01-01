@@ -419,7 +419,12 @@ try{if(new URLSearchParams(location.search).get("form"))
   #fillInput,#cardInput,.checkBig,.fillPadWrap,.padWrap{grid-column:1;min-width:0}
   /* back / final / next: one clear row, always visible — never
      hidden in the ⋯ menu. Back on the right (RTL start), Next last. */
-  .fillNav{grid-column:1/-1;display:grid;grid-template-columns:.85fr .85fr 1.2fr;gap:6px}
+  .fillNav{grid-column:1/-1;display:grid;grid-template-columns:.8fr .62fr .95fr 1.05fr;gap:6px}
+  .skipBtn{min-height:52px;border-radius:13px;font-size:15.5px;font-weight:800;
+    background:var(--panel2);border:1.5px solid var(--muted);color:var(--ink);padding:6px 2px;white-space:nowrap}
+  .doneBtn{min-height:52px;border-radius:13px;font-size:16px;font-weight:800;
+    background:#e8f7ee;border:1.5px solid #22c55e;color:#14532d;padding:6px 4px;white-space:nowrap}
+  .fillNav .backBtn{font-size:15.5px;padding:6px 2px;white-space:nowrap}
   .fillNav .nextBtn{width:100%}
   .backBtn{min-height:52px;border-radius:13px;font-size:17px;font-weight:800;
     background:var(--panel2);border:1.5px solid var(--muted);color:var(--ink);padding:6px 8px}
@@ -1616,7 +1621,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1ב · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1ג · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1837,7 +1842,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1ב · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1ג · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1899,7 +1904,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 1.1.2027ב · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</p>
+  <p class="privacy">גרסה 1.1.2027ג · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</p>
  </div>
 </section>
 
@@ -2295,7 +2300,7 @@ function stripUnconfirmedAutoDates(){
 }
 function autoDateNoteHtml(f){
   return f&&f.autoDate
-    ? '<div class="autoDateNote" role="status">📅 התאריך של היום מולא בשבילך — אפשר לשנות, או לנקה ב־⋯</div>'
+    ? '<div class="autoDateNote" role="status">📅 התאריך של היום מולא בשבילך — אפשר לשנות, לדלג או ללחוץ סיימתי</div>'
     : "";
 }
 /* per-field writing style, defined by the preparer */
@@ -2982,9 +2987,11 @@ async function loadPdf(bytes, name, opts){
   /* reopening my personal link on this device: whatever I already
      filled (saved after every item) comes back by itself */
   if(opts.remote) restoreDraftLocal();
+  /* confirmed = that side pressed «סיימתי» — finished even if
+     fields were skipped or nothing was signed */
   confirmedSigners = Array.isArray(opts.confirmed)
     ? opts.confirmed.filter(n=>typeof n==="string").map(n=>n.slice(0,60))
-        .filter(n=>signerFilledActual(n)) : [];
+        .filter(n=>fields.some(f=>f.signer===n)) : [];
   docMeta = (opts.meta && typeof opts.meta==="object") ? opts.meta : null;
   if(docMeta&&cleanPhone(docMeta.fillerPhone)) myPhone=cleanPhone(docMeta.fillerPhone);
   chainOrder = docMeta && Array.isArray(docMeta.order)
@@ -5907,6 +5914,19 @@ function syncFillToField(f){
   if(idx>=0&&idx!==fillIndex){ fillIndex=idx; fillFocus=false; renderFillSheet(); }
 }
 function fillCurrent(){ const q=myQueue(fillSigner); return q[clamp(fillIndex,0,Math.max(0,q.length-1))]; }
+function finishFillSide(){
+  markFinished(fillSigner);
+  scheduleAutosave();   /* finished state saves to the server immediately */
+  if(nextAfterMe(fillSigner)){
+    closeFillSheet(); saveAndSendOther();
+  }else showFinalApproval("סיימתי ✓",()=>{
+    closeFillSheet();
+    markFinished(orderedSigners());
+    refreshSignerUI(); updateHint();
+    if(remoteFormId) completeRemoteForm();
+    finishForm();
+  });
+}
 function renderFillSheet(){
   const sheet=$("#fillSheet");
   if(!fillOpen){ sheet.classList.remove("on"); return; }
@@ -5941,7 +5961,7 @@ function renderFillSheet(){
       '<div class="fillPadWrap"><canvas id="fillPad" aria-label="חתימה"></canvas>'+
       '<div class="padHint"'+(f.value?" hidden":"")+'>חתמו באצבע על כל השטח</div></div></div>';
   }
-  const menuItems=[["skip","דלג על השדה"]];   /* one side fills here; passing on is the main button */
+  const menuItems=[["skip","דלג על השדה"],["final",finalPreview?"✎ עריכה":"👁 סופי"]];
   if(kindOf(f)==="date") menuItems.push(["today","היום ("+formatDate(todayIso())+")"]);
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature") menuItems.push(["upload","העלאת תמונת חתימה"]);
@@ -5964,11 +5984,10 @@ function renderFillSheet(){
     '<div class="fillNav">'+
     '<button type="button" id="fillBack" class="backBtn" '+(fillIndex===0?"disabled ":"")+
       'aria-label="אחורה — חזרה לשדה הקודם">→ אחורה</button>'+
-    '<button type="button" id="fillFinalBtn" class="finalBtn" aria-pressed="'+finalPreview+'" '+
-      'aria-label="תצוגה סופית — בלי מסגרות, בדיוק כמו ב־PDF הסופי">'+
-      (finalPreview?"✎ עריכה":"👁 סופי")+'</button>'+
-    '<button id="fillNext" class="primary nextBtn">'+
-      (allDone?passLabel(fillSigner):"הבא ←")+'</button>'+
+    '<button type="button" id="fillSkip" class="skipBtn" aria-label="דלג על השדה הזה">דלג</button>'+
+    '<button type="button" id="fillDone" class="doneBtn" '+
+      'aria-label="סיימתי — סיום גם בלי למלא או לחתום על הכול">סיימתי ✓</button>'+
+    '<button id="fillNext" class="primary nextBtn">הבא ←</button>'+
     '</div>';
   setZoom(finalPreview||fillWide?1:(userZoom?zoom:fillZoomFor(f)));   /* 👁 סופי = whole page; a hand-chosen size stays */
   renderFields();
@@ -5981,18 +6000,23 @@ function renderFillSheet(){
        so going back and forward again loses nothing */
     fillIndex--; fillFocus=true; renderFillSheet();
   });
-  $("#fillFinalBtn").addEventListener("click",()=>toggleFinalPreview());
+  const skipFillField=()=>{
+    const cur=fillCurrent();
+    if(cur&&isDateField(cur)){ if(cur.autoDate){ cur.value=null; cur.autoDate=false; } cur.dateCleared=true; }
+    const qq=myQueue(fillSigner);
+    if(fillIndex<qq.length-1){ fillIndex++; fillFocus=true; renderFillSheet(); }
+    else finishFillSide();
+  };
+  $("#fillSkip").addEventListener("click",skipFillField);
+  $("#fillDone").addEventListener("click",()=>{
+    /* «סיימתי» always works: no signature / skipped fields are fine,
+       and with two unassigned sides this side is simply done */
+    stripUnconfirmedAutoDates();
+    finishFillSide();
+  });
   wireMore("fill",(act,arg)=>{
-    if(act==="skip"){
-      if(isDateField(f)){ if(f.autoDate){ f.value=null; f.autoDate=false; } f.dateCleared=true; }
-      const qq=myQueue(fillSigner);
-      if(fillIndex<qq.length-1){ fillIndex++; fillFocus=true; renderFillSheet(); }
-      else{
-        const empty=qq.findIndex((x,i)=>i!==fillIndex&&!x.value);
-        if(empty>=0){ fillIndex=empty; fillFocus=true; renderFillSheet(); }
-        else toast("זה השדה האחרון — «הבא» מסיים, או סוגרים ב־✕.");
-      }
-    }
+    if(act==="skip"){ skipFillField(); }
+    else if(act==="final"){ toggleFinalPreview(); renderFillSheet(); }
     else if(act==="signer") openFillSheet(arg);
     else if(act==="today"){
       f.value={text:formatDate(todayIso()),iso:todayIso()};
@@ -6024,21 +6048,7 @@ function renderFillSheet(){
     }
     confirmAutoDate(cur);   /* moving on is accepting today's date */
     const qq=myQueue(fillSigner);
-    if(qq.every(x=>x.value)){
-      if(nextAfterMe(fillSigner)){
-        if(!confirmedSigners.includes(fillSigner)) confirmedSigners.push(fillSigner);
-        closeFillSheet();
-        saveAndSendOther();   /* link popup for the next user */
-      }
-      else showFinalApproval("סיום ✓",()=>{
-        closeFillSheet();
-        orderedSigners().forEach(n=>{ if(signerStatus(n).filled&&!confirmedSigners.includes(n)) confirmedSigners.push(n); });
-        refreshSignerUI(); updateHint();
-        if(remoteFormId) completeRemoteForm();
-        finishForm();   /* all blue: download / link for many popup */
-      });
-      return;
-    }
+    if(qq.every(x=>x.value)){ finishFillSide(); return; }
     if(fillIndex<qq.length-1) fillIndex++;
     else{
       const empty=qq.findIndex(x=>!x.value);
@@ -6094,8 +6104,7 @@ function updateFillProgress(){
   if(bar) bar.style.width=(q.length?done/q.length*100:0)+"%";
   if(cnt) cnt.textContent="שדה "+(fillIndex+1)+" מתוך "+q.length+
     " · מולאו "+done+" מתוך "+q.length;
-  if(next&&q.length)
-    next.textContent=q.every(x=>x.value)?passLabel(fillSigner):"הבא ←";
+  if(next&&q.length) next.textContent="הבא ←";
 }
 /* «נקה חתימה»: whoever signed badly wipes the pad in one tap and
    signs again. The clearing itself autosaves like every item. */
@@ -6296,8 +6305,7 @@ function goNewFormHome(){
   if(pick) setTimeout(()=>pick.focus({preventScroll:true}),60);
 }
 function unfilledSigners(){
-  return requiredSigners().filter(n=>!signerFilledActual(n)&&
-    !signerStatus(n).serverDone);
+  return requiredSigners().filter(n=>!signerFinished(n));
 }
 function finishForm(){
   if(recipientOnly&&remoteFormId) return;
@@ -6357,7 +6365,7 @@ function finishForm(){
     $("#popMany").addEventListener("click",()=>createPassLink("many"));
     return;
   }
-  const filledSide=used.find(n=>signerFilledActual(n))||"";
+  const filledSide=used.find(n=>signerFinished(n))||"";
   if(filledSide){
     /* my colour is filled and another colour is waiting: pass this
        workspace to the next user, OR send one general link to a
@@ -6420,13 +6428,13 @@ function passLinkRequest(mode){
   const creator=used[0];
   const filledBy=used.filter(n=>
     confirmedSigners.includes(n)||signerFilledActual(n));
-  const filledSides=used.filter(n=>signerFilledActual(n));
+  const filledSides=used.filter(n=>signerFinished(n));
   const filledSide=mode==="many"?"":(filledSides[filledSides.length-1]||"");
   let next, required, optional;
   if(mode==="many"){
     next=used[0]; required=used.slice(); optional=[];
   }else{
-    const remaining=used.filter(n=>!signerFilledActual(n));
+    const remaining=used.filter(n=>!signerFinished(n));
     if(!remaining.length) return {done:true};
     /* THE creator rule: my colour (blue) is mine to fill or skip.
        If it is still empty while another user waits, it becomes
@@ -6592,7 +6600,7 @@ function saveAndSendOther(){
      of THIS slot. A recipient's slot link is created silently and
      shown with WhatsApp / copy; the creator chooses between
      passing to the next user and one general group link. */
-  const others=requiredSigners().filter(n=>!signerFilledActual(n));
+  const others=requiredSigners().filter(n=>!signerFinished(n));
   if(usedSigners().length>1&&others.length){
     if(recipientOnly&&remoteFormId){
       ensureWorkspaceLink().then(rec=>{
@@ -6748,6 +6756,16 @@ function signerFilledActual(name){
   const mine=fields.filter(f=>f.signer===name);
   return mine.length>0&&mine.every(f=>f.value&&!f.autoDate);
 }
+/* finished = pressed «סיימתי» (confirmed), with or without every
+   field filled / signed. Filling everything also finishes a side.
+   Editing a field un-finishes it (clearConfirmed). */
+function signerFinished(name){
+  return confirmedSigners.includes(name)||signerStatus(name).serverDone;
+}
+function markFinished(names){
+  (Array.isArray(names)?names:[names]).forEach(n=>{
+    if(n&&!confirmedSigners.includes(n)) confirmedSigners.push(n); });
+}
 /* a side whose fields all carry values IS filled, even if an older
    pack lost its confirmed list on the way — routing and the table
    must never send anyone back to an already-filled blue side */
@@ -6780,15 +6798,16 @@ function orderedSigners(){
 function statusBadge(name){
   const st=signerStatus(name);
   if(st.filled&&st.confirmed) return '<span class="st done">חתם ואישר ✓</span>';
+  if(st.confirmed) return '<span class="st done">סיים ✓</span>';
   if(st.filled) return '<span class="st wait">חתם · ממתין לאישור</span>';
   if(st.done) return '<span class="st wait">באמצע</span>';
   return '<span class="st">ממתין לחתימה</span>';
 }
 function remainingSigners(){
   /* only REQUIRED sides can remain: an unfilled optional creator
-     side (blue sent straight past) never blocks completion */
-  return requiredSigners().filter(n=>!signerFilledActual(n)&&
-    !signerStatus(n).serverDone);
+     side never blocks completion, and a side that pressed
+     «סיימתי» is done even with fields skipped / unsigned */
+  return requiredSigners().filter(n=>!signerFinished(n));
 }
 /* ===== personal workspace slot (משבצת אישית) =====
    Admin sends ONE general link to a group. Opening it creates a
@@ -6823,11 +6842,12 @@ function sideCounts(name,inferDone){
   const done=(inferDone&&req)?st.total:st.done;
   return {total:st.total,done:done,required:req,
     filled:st.total>0&&done>=st.total,
+    finished:signerFinished(name)||!!(inferDone&&req),
     optional:optionalSigners().includes(name)};
 }
 function workspaceAllDone(inferDone){
   const req=requiredSigners();
-  return req.length>0&&req.every(n=>sideCounts(n,inferDone).filled);
+  return req.length>0&&req.every(n=>sideCounts(n,inferDone).finished);
 }
 function workspaceStatusHtml(opts){
   opts=opts||{};
@@ -6838,17 +6858,18 @@ function workspaceStatusHtml(opts){
   const dn=req.reduce((a,n)=>a+sideCounts(n,infer).done,0);
   const all=workspaceAllDone(infer);
   let html='<div class="wsBoard" id="workspaceBoard" aria-live="polite">'+
-    '<div class="wsHead"><span>'+(all?"כל הריבועים התמלאו ✓":"סטטוס המשבצת")+
+    '<div class="wsHead"><span>'+(all?"כל הצדדים סיימו ✓":"סטטוס המשבצת")+
     '</span><span>'+dn+" מתוך "+tot+' ריבועים</span></div>'+
     '<div class="wsProg"><div style="width:'+
     (tot?Math.round(dn/tot*100):0)+'%"></div></div>';
   html+=sides.map(n=>{
     const c=sideCounts(n,infer), nm=localFillerName(n);
     const status=c.filled?"הושלם ✓"
+      :c.finished?"סיים ✓"
       :c.optional?"לא נדרש בקישור הזה"
       :c.done?"באמצע · ממתין להשלמה":"ממתין למילוי";
-    const kind=c.filled?"done":c.optional?"todo":"wait";
-    const canFill=opts.fillButtons&&c.required&&!c.filled&&!infer;
+    const kind=(c.filled||c.finished)?"done":c.optional?"todo":"wait";
+    const canFill=opts.fillButtons&&c.required&&!c.finished&&!infer;
     return '<div class="wsSide"><span class="swatch" style="background:'+
       signerColor(n)+'"></span><span class="wsWho">'+esc(displaySigner(n))+
       (nm?" · "+esc(nm):"")+'<small>מולאו '+c.done+" מתוך "+c.total+
@@ -6950,7 +6971,7 @@ async function ensureWorkspaceLink(){
     const meta=Object.assign({},docMeta||{},{mode:"workspace",order:used,
       creatorSigner:(docMeta&&docMeta.creatorSigner)||used[0],
       requiredSigners:requiredSigners(),optionalSigners:optionalSigners(),
-      fromSigner:used.filter(n=>signerFilledActual(n)).pop()||"",
+      fromSigner:used.filter(n=>signerFinished(n)).pop()||"",
       nextSigner:remaining[0],filledBy:confirmedSigners.slice(),
       workspaceRootId:root,workspaceLinkIds:prevIds});
     const rec=await sendViaServer(packObject({meta:meta}),
@@ -6976,22 +6997,20 @@ function shareWorkspaceLink(rec){
   window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
 }
 function nextAfterMe(me){
-  return requiredSigners().find(n=>{ if(n===me) return false;
-    return !signerFilledActual(n)&&!signerStatus(n).serverDone; })||null;
+  return requiredSigners().find(n=>n!==me&&!signerFinished(n))||null;
 }
 /* «העבר למשתמש הבא» only when another REQUIRED colour is still
    unfilled — all required done means finish/download, never pass */
 function passLabel(me){ return nextAfterMe(me)?"העבר למשתמש הבא ←":"סיום ✓"; }
 function cardPassLabel(){
   const inQueue=[...new Set(signQueue.map(f=>f.signer))];
-  return requiredSigners().some(n=>{ if(inQueue.includes(n)) return false;
-    return !signerFilledActual(n)&&!signerStatus(n).serverDone; })
-    ? "העבר למשתמש הבא ←" : "סיום ✓";
+  return requiredSigners().some(n=>!inQueue.includes(n)&&!signerFinished(n))
+    ? "העבר למשתמש הבא ←" : "סיימתי ✓";
 }
 function allSignersDone(){
+  normalizeFilledConfirmed();
   const list=requiredSigners();
-  return list.length>0&&list.every(n=>{ const st=signerStatus(n);
-    return st.filled&&(st.confirmed||signerFilledActual(n)); });
+  return list.length>0&&list.every(n=>signerFinished(n));
 }
 function refreshFinishButtons(){
   const order=orderedSigners();
@@ -7998,9 +8017,10 @@ async function renderCard(){
   }
   const isLast=signIndex===total-1;
   const menuItems=[];
-  /* a recipient only fills: no skip, no change-field-type. Those
-     are creator tools and never appear on a personal link. */
-  if(!recipientOnly) menuItems.push(["skip","דלג על השדה"]);
+  /* a recipient only fills: no change-field-type. Skip / done /
+     back / next are filler buttons and always appear. */
+  menuItems.push(["skip","דלג על השדה"]);
+  if(!recipientOnly) menuItems.push(["final",cardFinal?"✎ עריכה":"👁 סופי"]);
   if(kindOf(f)==="date") menuItems.push(["today","היום ("+formatDate(todayIso())+")"]);
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature"){
@@ -8028,34 +8048,41 @@ async function renderCard(){
     '<div class="fillPanel">'+inputHtml+autoDateNoteHtml(f)+
     ctlHtml("card",f)+
     '<div class="fillNav">'+
-    '<button type="button" id="cardBack" class="backBtn" '+(signIndex===0?"disabled ":"")+
-      'aria-label="אחורה — חזרה לשדה הקודם">→ אחורה</button>'+
-    '<button type="button" id="cardFinalBtn" class="finalBtn" aria-pressed="false" '+
-      'aria-label="תצוגה סופית — בלי מסגרות, בדיוק כמו ב־PDF הסופי">👁 סופי</button>'+
-    '<button id="cardNext" class="primary nextBtn">'+(isLast?cardPassLabel():"הבא ←")+'</button>'+
+    '<button type="button" id="cardBack" class="backBtn" '+(signIndex===0?"disabled ":"")+'aria-label="אחורה — חזרה לשדה הקודם">→ אחורה</button>'+
+    '<button type="button" id="cardSkip" class="skipBtn" aria-label="דלג על השדה הזה">דלג</button>'+
+    '<button type="button" id="cardDone" class="doneBtn" aria-label="סיימתי — סיום גם בלי למלא או לחתום על הכול">סיימתי ✓</button>'+
+    '<button id="cardNext" class="primary nextBtn">הבא ←</button>'+
     '</div></div></div>';
   $("#signMode").scrollTop=0;
   buildStage(f);
+  const finishCard=()=>{
+    saveCard(f,false);   /* keep what was typed/drawn, lose nothing */
+    stripUnconfirmedAutoDates();
+    markFinished([...new Set(signQueue.map(x=>x.signer))]);
+    scheduleAutosave();   /* finished state saves to the server immediately */
+    showFinalApproval("סיימתי ✓",()=>renderSummary());
+  };
+  const skipCardField=()=>{
+    if(isDateField(f)){ if(f.autoDate){ f.value=null; f.autoDate=false; } f.dateCleared=true; }
+    else saveCard(f,false);
+    if(isLast) finishCard();
+    else { signIndex++; renderCard(); }
+  };
   $("#cardBack").addEventListener("click",()=>{
     if(signIndex<=0) return;
     saveCard(f,false);   /* keep what was typed/drawn, lose nothing */
     signIndex--; renderCard();
   });
-  $("#cardFinalBtn").addEventListener("click",ev=>{
-    cardFinal=!cardFinal;
-    document.body.classList.toggle("cardFinal",cardFinal);
-    if(cardFinal){ cardPrevFull=showFullPage; showFullPage=true; }
-    else showFullPage=cardPrevFull;
-    stageZoom=1;
-    ev.currentTarget.textContent=cardFinal?"✎ עריכה":"👁 סופי";
-    ev.currentTarget.setAttribute("aria-pressed",cardFinal?"true":"false");
-    layoutStage(f,true);
-  });
+  $("#cardSkip").addEventListener("click",skipCardField);
+  $("#cardDone").addEventListener("click",finishCard);
   wireMore("card",act=>{
-    if(act==="skip"){
-      if(isDateField(f)){ if(f.autoDate){ f.value=null; f.autoDate=false; } f.dateCleared=true; }
-      if(isLast){ saveCard(f,false); showFinalApproval(cardPassLabel(),()=>renderSummary()); }
-      else { signIndex++; renderCard(); }
+    if(act==="skip"){ skipCardField(); }
+    else if(act==="final"){
+      cardFinal=!cardFinal;
+      document.body.classList.toggle("cardFinal",cardFinal);
+      if(cardFinal){ cardPrevFull=showFullPage; showFullPage=true; }
+      else showFullPage=cardPrevFull;
+      stageZoom=1; layoutStage(f,true);
     }
     else if(act==="today"){
       f.value={text:formatDate(todayIso()),iso:todayIso()};
@@ -8081,7 +8108,7 @@ async function renderCard(){
   $("#cardNext").addEventListener("click",()=>{
     if(!saveCard(f,true)) return;
     confirmAutoDate(f);   /* moving on is accepting today's date */
-    if(isLast) showFinalApproval(cardPassLabel(),()=>renderSummary());
+    if(isLast) finishCard();
     else { signIndex++; renderCard(); }
   });
   if(f.type==="text"||f.type==="date"){
@@ -8160,19 +8187,19 @@ function saveCard(f,require){
     if(f.format==="number") v=v.replace(/\D/g,"");
     if(f.maxLength) v=v.slice(0,f.maxLength);
     if(!v){ if(require){ toast(recipientOnly
-        ?(f.format==="number"?"הקלידו מספרים בלבד.":"מלאו את השדה.")
-        :(f.format==="number"?"הקלידו מספרים בלבד, או דלגו ב־⋯":"מלאו את השדה, או דלגו ב־⋯"));
+        ?(f.format==="number"?"הקלידו מספרים בלבד, או לחצו דלג / סיימתי.":"מלאו את השדה, או לחצו דלג / סיימתי.")
+        :(f.format==="number"?"הקלידו מספרים בלבד, או דלג / סיימתי":"מלאו את השדה, או דלג / סיימתי"));
         $("#cardInput").focus(); return false; } return true; }
     f.value={text:v};
   }else if(f.type==="date"){
     const inp=$("#cardInput"), iso=applyDateInput(f,inp);
     if(!iso){ if(require){ dateBlockToast(f,inp); return false; } f.value=null; }
   }else if(f.type==="check"){
-    if(require && !(f.value&&f.value.checked)){ toast(recipientOnly?"סמנו V.":"סמנו V, או דלגו ב־⋯"); return false; }
+    if(require && !(f.value&&f.value.checked)){ toast("סמנו V, או לחצו דלג / סיימתי."); return false; }
   }else if(f.type==="signature"){
     const data=padDataUrl();
     if(data) f.value={dataUrl:data};
-    else if(require && !f.value){ toast(recipientOnly?"חתמו בתיבה.":"חתמו בתיבה, או דלגו ב־⋯"); return false; }
+    else if(require && !f.value){ toast("חתמו בתיבה, או לחצו דלג / סיימתי."); return false; }
   }
   if(JSON.stringify(f.value)!==before) clearConfirmed(f.signer);
   commitHistory();
@@ -8270,21 +8297,19 @@ function renderSummary(){
   $("#signInner").classList.remove("fillInner");
   const mine=signQueue;
   const queueSigners=[...new Set(mine.map(f=>f.signer))];
-  /* finishing my side IS the approval — no separate confirm step */
-  queueSigners.forEach(n=>{
-    if(signerStatus(n).filled&&!confirmedSigners.includes(n))
-      confirmedSigners.push(n);
-  });
+  /* finishing my side IS the approval — «סיימתי» counts even with
+     skipped fields / no signature, also when two people fill and
+     the creator never assigned who fills which part */
+  markFinished(queueSigners);
   refreshSignerUI(); updateHint();
-  /* ready = every REQUIRED side filled. An optional creator side
-     left empty does not block completion and is not marked filled. */
+  /* ready = every REQUIRED side finished. An optional creator side
+     left empty does not block completion. */
   const ready=allSignersDone();
   const remainingOthers=requiredSigners().filter(n=>
-    !queueSigners.includes(n)&&!signerFilledActual(n));
-  const mineDone=mine.length>0&&mine.every(f=>f.value);
+    !queueSigners.includes(n)&&!signerFinished(n));
   const title=ready?"הושלם ✓"
     :remainingOthers.length?"הצד שלך הושלם ✓"
-    :mineDone?"סיימת למלא ✓":"נשארו שדות ריקים";
+    :"סיימת למלא ✓";
   const sub=ready?(recipientOnly
       ? "כל הצדדים סיימו. הטופס נשמר אוטומטית בשרת ✓"
       : "ה־PDF הסופי מוכן להורדה.")
@@ -8885,7 +8910,7 @@ function noteLocalSlotProgress(allDone){
     const ids=workspaceLinkIds();
     if(!ids.length) return;
     if(!trackedForms.length) loadTracked();
-    const filled=confirmedSigners.filter(n=>signerFilledActual(n));
+    const filled=confirmedSigners.slice();   /* finished sides, even if some fields were skipped */
     const names=fillerNamesFromFields(fields);
     let changed=false;
     for(const rec of trackedForms){
@@ -9066,7 +9091,7 @@ function childrenRows(rec){
       ? rec.requiredSigners.filter(n=>!filledSides.includes(n)) : [];
     const partial=!done&&multi&&filledSides.length>0&&waitingSides.length>0;
     const sideNote=partial
-      ? " · "+filledSides.map(n=>displaySigner(n)+" מילא ✓").join(", ")+
+      ? " · "+filledSides.map(n=>displaySigner(n)+" סיים ✓").join(", ")+
         " · ממתין: "+waitingSides.map(displaySigner).join(", ")
       : "";
     const phone=childFillerPhone(c);
@@ -9076,7 +9101,7 @@ function childrenRows(rec){
         (phone?" · 📱 "+phone:""),
       kind:done?"done":opened||partial?"wait":"todo",
       status:done?(multi?"הושלם לכולם ✓":"מילא ✓")
-        :partial?"צד אחד מילא · ממתין לצד השני"
+        :partial?"צד אחד סיים · ממתין לצד השני"
         :opened?(multi?"בטיפול · ממתין לצדדים":"בטיפול · נפתח"):"לא מילא",
       when:when,
       action:done?'<button class="primary rowBtn childDl" data-child-dl="'+esc(c.id)+
@@ -9574,7 +9599,7 @@ function mergePackIntoLocal(pack){
       if(local[k]!==inc[k]){ local[k]=inc[k]; changed=true; }
   }
   for(const n of (Array.isArray(pack.confirmed)?pack.confirmed:[]))
-    if(typeof n==="string"&&signerFilledActual(n)&&
+    if(typeof n==="string"&&fields.some(f=>f.signer===n)&&
        !confirmedSigners.includes(n)){
       confirmedSigners.push(n.slice(0,60)); changed=true;
     }
