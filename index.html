@@ -1978,6 +1978,27 @@ try{if(new URLSearchParams(location.search).get("form"))
     #fillMineBtn{flex:none!important}
     .signerChips{flex:1 1 120px}
   }
+
+  /* ---- v2.4 live-test fixes ---- */
+  /* home never peeks behind the editor: hidden while a document
+     is open, and the workspace itself is opaque */
+  body.hasDoc:not(.appHome) #empty{display:none!important}
+  #workspace.on{background:var(--bg)}
+  /* titles wrap at word boundaries, never mid-word */
+  .myFormCard .ttl,.ownerTable td,.ownerTable .whoCell{
+    overflow-wrap:break-word;word-break:normal;hyphens:none}
+  @container (max-width:520px){
+    .ownerTable .whoCell{flex-wrap:wrap}
+    .ownerTable .whoCell small{flex-basis:100%;text-align:end}
+  }
+  /* numeric badge on the הטפסים שלי tab */
+  #tabBar .tabBtn{position:relative}
+  .tabBadge{position:absolute;top:2px;inset-inline-end:calc(50% - 26px);
+    min-width:20px;height:20px;padding:0 5px;border-radius:999px;
+    background:#dc2626;color:#fff;font-size:12px;font-weight:800;
+    display:none;align-items:center;justify-content:center;line-height:1;
+    box-shadow:0 2px 6px rgba(220,38,38,.45);z-index:2}
+  .tabBadge.on{display:inline-flex}
 </style>
 </head>
 <body>
@@ -1992,7 +2013,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.3</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.4</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -2230,7 +2251,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
   <ol class="homeSteps" aria-label="איך זה עובד"><li><b>1</b> מעלים PDF</li><li><b>2</b> מסמנים שדות</li><li><b>3</b> שולחים קישור</li></ol>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.3</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.4</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -2292,7 +2313,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 2.3</p>
+  <p class="privacy">גרסה 2.4</p>
  </div>
 </section>
 
@@ -2305,7 +2326,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span data-i18n="tabNew">טופס חדש</span></button>
   <button type="button" class="tabBtn" data-tab="send" aria-label="שליטה">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>
-    <span data-i18n="tabSend">הטפסים שלי</span></button>
+    <span data-i18n="tabSend">הטפסים שלי</span><span class="tabBadge" id="sendTabBadge" aria-label="השלמות חדשות"></span></button>
   <button type="button" class="tabBtn" data-tab="more" aria-label="עוד">
     <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
     <span data-i18n="tabMore">עוד</span></button>
@@ -5205,7 +5226,14 @@ function centerFieldNow(f,el){
      drag, never only after release. */
   for(let i=0;i<2;i++){
     const r=el.getBoundingClientRect(), band=visibleBand();
-    const dx=(r.left+r.width/2)-band.cx, dy=(r.top+r.height/2)-band.cy;
+    /* page fits the band width (zoom 1 on a phone): centring an
+       off-centre field would shove the whole page off-screen and
+       cut its edge — pan vertically only */
+    const pg=pages[f.page-1];
+    const pageFits=pg&&pg.wrap&&
+      pg.wrap.getBoundingClientRect().width<=(band.right-band.left)+2;
+    const dx=pageFits?0:(r.left+r.width/2)-band.cx,
+          dy=(r.top+r.height/2)-band.cy;
     if(Math.abs(dx)<=0.5&&Math.abs(dy)<=0.5) break;
     panDocBy(dx,dy);
   }
@@ -5220,7 +5248,11 @@ function ensureDeskVisible(f){
     const r=el.getBoundingClientRect(), band=visibleBand();
     const mx=34, my=42;
     let dx=0, dy=0;
-    if(r.width>=(band.right-band.left)-2*mx)
+    const pg2=pages[f.page-1];
+    const pageFits2=pg2&&pg2.wrap&&
+      pg2.wrap.getBoundingClientRect().width<=(band.right-band.left)+2;
+    if(pageFits2) dx=0;
+    else if(r.width>=(band.right-band.left)-2*mx)
       dx=(r.left+r.width/2)-band.cx;
     else if(r.left<band.left+mx) dx=r.left-(band.left+mx);
     else if(r.right>band.right-mx) dx=r.right-(band.right-mx);
@@ -6074,13 +6106,29 @@ function progressSigFor(fieldList,confirmed,phone){
 function progressSig(){
   return progressSigFor(fields,confirmedSigners,myPhone);
 }
+/* partial save only — never completes. Completion waits for the
+   final-approval tap; completing earlier flashed a red banner over
+   the preview when that premature post hiccupped. */
+function saveProgressOnly(){
+  if(!remoteFormId) { schedulePrecreateLinks(); return; }
+  saveDraftLocal();
+  if(remoteStatus==="completed"||remoteCompleteState==="done"){
+    setSaveState("הושלם ✓ נשמר בשרת",""); return;
+  }
+  setSaveState("שומר בשרת…","busy");
+  if(autosaveTimer) clearTimeout(autosaveTimer);
+  autosaveTimer=setTimeout(()=>{
+    autosaveTimer=null; pushProgressToServer();
+  },300);
+}
 function scheduleAutosave(){
   if(remoteFormId){
     saveDraftLocal();   /* instant on this device, server right after */
     if(remoteStatus==="completed"||remoteCompleteState==="done"){
       setSaveState("הושלם ✓ נשמר בשרת",""); return;
     }
-    if(typeof allSignersDone==="function"&&allSignersDone()){
+    if(typeof allSignersDone==="function"&&allSignersDone()&&
+       !document.querySelector("#finalApproval.on")){
       completeRemoteForm(); return;
     }
     setSaveState("שומר בשרת…","busy");
@@ -6667,7 +6715,12 @@ function openFillMine(){
   const sel=getField(selectedId);
   openFillSheet(blue,sel&&sel.signer===blue?sel.id:null);
 }
+let fillReturnScroll=null;
 function openFillSheet(signer,fieldId){
+  if(!fillOpen){
+    const ws=docScroller();
+    fillReturnScroll=ws?{left:ws.scrollLeft,top:ws.scrollTop,zoom:zoom}:null;
+  }
   if(!fields.length){ toast("קודם מקמו שדות על המסמך — למשל ✨ «הכול» או ◎ סימון חכם למטה."); return; }
   if(finalPreview) toggleFinalPreview(false);
   const name=signer||blueSignerName();
@@ -6692,9 +6745,17 @@ function closeFillSheet(){
   stripUnconfirmedAutoDates();   /* leaving mid-date keeps nothing automatic */
   document.body.classList.remove("fillMode");
   $("#fillSheet").classList.remove("on","sigBig");
-  setZoom(1);   /* back to the whole page, edge to edge */
+  /* closing returns the editor EXACTLY as it was before filling:
+     same zoom, same scroll — no re-centring shove */
+  if(fillReturnScroll){
+    zoom=fillReturnScroll.zoom; layoutPages(); updateZoomUI();
+    const ws=docScroller();
+    if(ws) ws.scrollTo({left:fillReturnScroll.left,
+      top:fillReturnScroll.top,behavior:"instant"});
+    fillReturnScroll=null;
+  }else setZoom(1);
+  window.scrollTo(0,0);
   renderFields(); refreshSignerUI(); updateHint();
-  ensureFieldVisible(getField(selectedId));   /* centred in the editor band */
   schedulePrecreateLinks();   /* my values are in: prepare the pass-on link */
 }
 /* tapping/dragging another field of the same signer on the document
@@ -6719,7 +6780,7 @@ function confirmFinishIfIncomplete(queue, proceed){
 }
 function finishFillSide(){
   markFinished(fillSigner);
-  scheduleAutosave();   /* finished state saves to the server immediately */
+  saveProgressOnly();   /* progress now; complete after final approval */
   if(nextAfterMe(fillSigner)){
     closeFillSheet(); saveAndSendOther();
   }else showFinalApproval("סיימתי ✓",()=>{
@@ -9074,7 +9135,7 @@ async function renderCard(){
     stripUnconfirmedAutoDates();
     confirmFinishIfIncomplete(signQueue,()=>{
       markFinished([...new Set(signQueue.map(x=>x.signer))]);
-      scheduleAutosave();
+      saveProgressOnly();   /* complete only after the final-approval tap */
       showFinalApproval("סיימתי ✓",()=>renderSummary());
     });
   };
@@ -10149,6 +10210,12 @@ function manyDoneCount(rec){
     .filter(c=>c.status==="completed").length;
 }
 function updateTrackHome(){
+  /* silent fetch so the nav badge knows about new completions */
+  try{
+    const cp=typeof creatorPhone==="function"?creatorPhone():"";
+    if(cp&&!myFormsLoading&&(!myFormsCache||myFormsCache.phone!==cp))
+      loadMyForms(cp);
+  }catch(e){}
   const sub=$("#trackHomeSub"); if(!sub) return;
   const r=trackedForms[0];
   sub.textContent=!r?"מי מילא · קישורים · שליטה"
@@ -10566,7 +10633,7 @@ function formDoneCount(r){
 function myFormsHtml(){
   const p=creatorPhone();
   let rows="";
-  if(myFormsLoading&&p)
+  if(myFormsLoading&&p&&!(myFormsCache&&myFormsCache.phone===p))
     rows='<div class="sub"><span class="saveState busy">טוען את הטפסים…</span></div>';
   else if(myFormsCache&&myFormsCache.phone===p){
     if(myFormsCache.error)
@@ -10627,9 +10694,9 @@ function myFormsHtml(){
 async function loadMyForms(p){
   if(myFormsLoading) return;
   myFormsLoading=true;
-  const host0=$("#myFormsList");
-  if(host0) host0.innerHTML=
-    '<div class="sub"><span class="saveState busy">טוען את הטפסים…</span></div>';
+  if(!(myFormsCache&&myFormsCache.phone===p))
+    document.querySelectorAll("#myFormsList").forEach(h=>
+      h.innerHTML='<div class="sub"><span class="saveState busy">טוען את הטפסים…</span></div>');
   try{
     const data=await apiJson("/api/forms/mine?phone="+encodeURIComponent(p));
     myFormsCache={phone:p,forms:Array.isArray(data.forms)?data.forms:[]};
@@ -10649,12 +10716,23 @@ async function loadMyForms(p){
     myFormsCache={phone:p,error:"לא הצלחנו להביא את הטפסים כרגע. בודקים חיבור ומנסים שוב."};
   }
   myFormsLoading=false;
-  const host=$("#myFormsList");
-  if(host){
+  updateSendTabBadge();
+  /* every rendered copy of the list (home + control) refreshes —
+     a stale «טוען את הטפסים…» must never survive the load */
+  const hosts=document.querySelectorAll("#myFormsList");
+  if(hosts.length){
     const tmp=document.createElement("div"); tmp.innerHTML=myFormsHtml();
-    host.innerHTML=tmp.querySelector("#myFormsList").innerHTML;
+    const fresh=tmp.querySelector("#myFormsList").innerHTML;
+    hosts.forEach(h=>{ h.innerHTML=fresh; });
     wireMyCopy();
   }
+}
+function updateSendTabBadge(){
+  const b=document.getElementById("sendTabBadge"); if(!b) return;
+  const n=(myFormsCache&&myFormsCache.newTotal)||0;
+  b.textContent=n>99?"99+":String(n);
+  b.classList.toggle("on",n>0);
+  b.setAttribute("aria-label",n?n+" השלמות חדשות":"");
 }
 function wireMyForms(){
   /* badge/recent on home: silent fetch when the phone is known */
@@ -11572,9 +11650,11 @@ async function saveRemoteProgressInner(attempt){
              fillerName:myName,fillerNames:myNames,
              phone:cleanPhone(myPhone)||""})});
       }catch(e){
-        /* already completed on the server = done, not an error:
-           a retry after a lost response must not look like failure */
-        if(!(e&&e.data&&e.data.error==="already_completed")) throw e;
+        /* already completed = done; a template id in the slot list
+           is not completable by design — skip it, never fail on it */
+        const code=e&&e.data&&e.data.error;
+        if(code!=="already_completed"&&code!=="template_not_completable"&&
+           code!=="template") throw e;
       }
     }
     remoteSaveState="done";
@@ -11588,12 +11668,13 @@ async function saveRemoteProgressInner(attempt){
     updateRemoteBanner();
     return true;
   }catch(e){
-    if(!attempt){
-      /* one quiet retry first — the red banner is only for a
-         real final failure, never a transient hiccup */
+    try{ console.warn("complete failed",e&&e.status,e&&e.data&&e.data.error); }catch(_){}
+    if((attempt||0)<2){
+      /* quiet retries first — the red banner is only for a real
+         final failure, never a transient hiccup */
       remoteSavedSig="";
-      await new Promise(r=>setTimeout(r,1500));
-      return saveRemoteProgressInner(1);
+      await new Promise(r=>setTimeout(r,1500*((attempt||0)+1)));
+      return saveRemoteProgressInner((attempt||0)+1);
     }
     remoteSaveState="error"; remoteSavedSig="";
     remoteCompleteState="error";
@@ -12177,6 +12258,10 @@ $("#sampleBtn").addEventListener("click",async()=>{
     else if(tab==="new"){ $a("#pdfInput").click(); }
     else if(tab==="more"){ closeScreens(); more.classList.add("on"); more.scrollTop=0; chrome(); }
     else if(tab==="send"){
+      const bd=$a("#sendTabBadge");
+      if(bd){ bd.classList.remove("on"); bd.textContent=""; }
+      try{ if(typeof myFormsCache!=="undefined"&&myFormsCache)
+        myFormsCache.newTotal=0; }catch(e){}
       if(typeof pdfDoc!=="undefined" && pdfDoc
          && typeof fields!=="undefined" && fields.length){
         leaveHome(); openControlScreen();
