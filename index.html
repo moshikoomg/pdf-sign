@@ -1954,6 +1954,30 @@ try{if(new URLSearchParams(location.search).get("form"))
     #workspace{max-width:calc(100vw - 384px)}
     #miniBar{width:min(720px,calc(100vw - 410px))}
   }
+
+  /* ---- v2.3 live-test fixes ---- */
+  /* home rows: text column shrinks and wraps inside the card —
+     flex:none on long Hebrew text overflowed both sides */
+  #empty .actionCard{justify-content:flex-start;overflow:hidden}
+  #empty .actionCard .aTxt{flex:1 1 auto!important;min-width:0;
+    text-align:start;overflow-wrap:anywhere}
+  #empty .actionCard .aTxt small{overflow-wrap:anywhere;line-height:1.4}
+  #empty .drop .actionCard.primaryCard{justify-content:flex-start;text-align:start}
+  #empty #creatorPhoneHomeBtn{justify-content:flex-start}
+  #empty #creatorPhoneHomeBtn .aTxt{text-align:start}
+  /* zoom: pinned inside the left edge, fixed width, never cut */
+  #zoomCtl{left:8px;right:auto;inset-inline-end:auto;width:56px;
+    max-width:calc(100vw - 16px);box-sizing:border-box}
+  #zoomCtl button{width:48px;min-width:48px;max-width:48px}
+  @media (min-width:1024px){#zoomCtl{left:auto;right:396px}}
+  /* fill-mine chip: never squeezed into vertical text */
+  #fillMineBtn{flex:none;white-space:nowrap}
+  header .bar{min-width:0}
+  .signerChips{min-width:0}
+  @media (max-width:640px){
+    #fillMineBtn{flex:none!important}
+    .signerChips{flex:1 1 120px}
+  }
 </style>
 </head>
 <body>
@@ -1968,7 +1992,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.2</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.3</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -2206,7 +2230,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
   <ol class="homeSteps" aria-label="איך זה עובד"><li><b>1</b> מעלים PDF</li><li><b>2</b> מסמנים שדות</li><li><b>3</b> שולחים קישור</li></ol>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.2</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.3</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -2268,7 +2292,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 2.2</p>
+  <p class="privacy">גרסה 2.3</p>
  </div>
 </section>
 
@@ -3439,7 +3463,12 @@ async function loadPdf(bytes, name, opts){
     remoteStatus=""; remoteSaveState=""; progressSavedSig=""; remoteTemplateId=""; }
     workspaceLinkCache=null; workspaceLinkSig="";
     if(wsPollTimer){ clearInterval(wsPollTimer); wsPollTimer=null; }
-  if(opts.goSign) $("#sendMode").classList.remove("on");
+  /* one screen at a time: a loaded document takes over — link /
+     control / more / final screens never stay open above it */
+  $("#sendMode").classList.remove("on");
+  $("#moreScreen").classList.remove("on");
+  const fa=$("#finalApproval"); if(fa) fa.classList.remove("on");
+  if(!opts.goSign) $("#signMode").classList.remove("on");
   history=[]; hIndex=-1; commitHistory();
   await buildPages();
   /* values that arrive already filled (the other side's file, a
@@ -5935,6 +5964,8 @@ function retrySaveNow(){
    with a retry button. The pill shows it on every screen; the
    inline [data-save-state] labels show the same words. */
 function setSaveState(txt,cls){
+  try{ if(cls==="err"&&remoteCompleteState==="sending") return; }catch(e){}
+  /* finishing owns the state; no scary red flash */
   saveStateTxt=txt||""; saveStateCls=cls||"";
   document.querySelectorAll("[data-save-state]").forEach(el=>{
     el.textContent=saveStateTxt;
@@ -6104,6 +6135,11 @@ async function pushProgressToServer(force){
       remoteStatus="completed"; remoteSaveState="done";
       setSaveState("נשמר בשרת ✓",""); updateRemoteBanner();
       return true;
+    }
+    if(remoteCompleteState==="sending"){
+      /* the final save owns the state now — a late partial-save
+         failure must not flash a red banner over the finish */
+      return false;
     }
     if(remoteCompleteState!=="done"){
       progressFailStreak++;
@@ -7332,6 +7368,7 @@ function preLinkStatusText(){
 /* the creator chose this prepared link: only now does it enter
    the owner's table and become the document's link */
 function promotePreLink(rec,req){
+  clearEditorDraft();   /* link exists on the server — draft is done */
   setSaveState("הושלם ✓ נשמר","");   /* approved: saved, in the dashboard */
   myFormsCache=null;                  /* dashboard refetches: form is there now */
   docMeta=(req.pack&&req.pack.meta)||req.meta;
@@ -10013,6 +10050,15 @@ function noteLocalSlotProgress(allDone){
     const names=fillerNamesFromFields(fields);
     let changed=false;
     for(const rec of trackedForms){
+      /* the slot may not be in the local table yet (created on the
+         server when the general link opened) — add it so home
+         status never stays on «עדיין אף אחד לא פתח» */
+      if(remoteTemplateId&&rec.id===remoteTemplateId&&remoteFormId&&
+         !(Array.isArray(rec.children)&&rec.children.some(c=>c.id===remoteFormId))){
+        rec.children=(Array.isArray(rec.children)?rec.children:[])
+          .concat([{id:remoteFormId,status:allDone?"completed":"opened"}]);
+        changed=true;
+      }
       for(const c of (Array.isArray(rec.children)?rec.children:[])){
         if(!ids.includes(c.id)) continue;
         if(allDone){ if(c.status!=="completed"){ c.status="completed"; changed=true; } }
@@ -11478,7 +11524,7 @@ function saveRemoteProgress(){
     .finally(()=>{ remoteCompletePromise=null; });
   return remoteCompletePromise;
 }
-async function saveRemoteProgressInner(){
+async function saveRemoteProgressInner(attempt){
   if(!remoteFormId) return false;
   const missReq=missingRequired(fields.filter(f=>confirmedSigners.includes(f.signer)));
   if(missReq.length){ requiredBlockToast(missReq); return false; }
@@ -11542,6 +11588,13 @@ async function saveRemoteProgressInner(){
     updateRemoteBanner();
     return true;
   }catch(e){
+    if(!attempt){
+      /* one quiet retry first — the red banner is only for a
+         real final failure, never a transient hiccup */
+      remoteSavedSig="";
+      await new Promise(r=>setTimeout(r,1500));
+      return saveRemoteProgressInner(1);
+    }
     remoteSaveState="error"; remoteSavedSig="";
     remoteCompleteState="error";
     updateRemoteBanner();
@@ -12092,17 +12145,24 @@ $("#sampleBtn").addEventListener("click",async()=>{
     if(rb){ rb.hidden=!hasDoc;
       const rn=$a("#resumeName"); if(rn) rn.textContent=$a("#fileInfo").textContent||""; }
   }
-  function goHome(){
-    if(document.body.classList.contains("recipientOnly")) return;
+  function closeScreens(){
     more.classList.remove("on");
     $a("#sendMode").classList.remove("on");
+    $a("#signMode").classList.remove("on");
+    const fa=$a("#finalApproval"); if(fa) fa.classList.remove("on");
+  }
+  function goHome(){
+    if(document.body.classList.contains("recipientOnly")) return;
+    closeScreens();
     if(document.body.classList.contains("hasDoc"))
       document.body.classList.add("appHome");
     window.scrollTo(0,0); chrome();
+    if(typeof updateTrackHome==="function") updateTrackHome();
+    if(typeof refreshDraftCard==="function") refreshDraftCard();
   }
   function leaveHome(){
     document.body.classList.remove("appHome");
-    more.classList.remove("on"); chrome();
+    closeScreens(); chrome();
     requestAnimationFrame(()=>{
       const f=(typeof selectedId!=="undefined"&&selectedId!=null
                &&typeof getField==="function")?getField(selectedId):null;
@@ -12115,7 +12175,7 @@ $("#sampleBtn").addEventListener("click",async()=>{
     const tab=b.dataset.tab;
     if(tab==="home") goHome();
     else if(tab==="new"){ $a("#pdfInput").click(); }
-    else if(tab==="more"){ more.classList.add("on"); more.scrollTop=0; chrome(); }
+    else if(tab==="more"){ closeScreens(); more.classList.add("on"); more.scrollTop=0; chrome(); }
     else if(tab==="send"){
       if(typeof pdfDoc!=="undefined" && pdfDoc
          && typeof fields!=="undefined" && fields.length){
@@ -12176,7 +12236,7 @@ $("#sampleBtn").addEventListener("click",async()=>{
         deferredInstall=null;
       }else{
         /* no native install offer on iOS: show the steps */
-        more.classList.add("on"); chrome();
+        closeScreens(); more.classList.add("on"); chrome();
         const card=$a("#installCard");
         if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
       }
