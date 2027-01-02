@@ -2013,7 +2013,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.4</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.5</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -2251,7 +2251,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
   <ol class="homeSteps" aria-label="איך זה עובד"><li><b>1</b> מעלים PDF</li><li><b>2</b> מסמנים שדות</li><li><b>3</b> שולחים קישור</li></ol>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.4</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.5</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -2313,7 +2313,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 2.4</p>
+  <p class="privacy">גרסה 2.5</p>
  </div>
 </section>
 
@@ -6742,6 +6742,10 @@ function openFillSheet(signer,fieldId){
 }
 function closeFillSheet(){
   fillOpen=false; fillWide=false; fillOrder=null; userZoom=false;
+  /* clean return to the editor: filling selected the current field
+     internally, but closing must not reopen its edit panel or leave
+     selection handles widening it visually */
+  selectedId=null; propsExpanded=false; quickPlace=null;
   stripUnconfirmedAutoDates();   /* leaving mid-date keeps nothing automatic */
   document.body.classList.remove("fillMode");
   $("#fillSheet").classList.remove("on","sigBig");
@@ -6756,6 +6760,11 @@ function closeFillSheet(){
   }else setZoom(1);
   window.scrollTo(0,0);
   renderFields(); refreshSignerUI(); updateHint();
+  hideQuickBar();
+  const mini=$("#miniBar"), props=$("#propsBar");
+  if(mini) mini.classList.remove("on","checkSel");
+  if(props) props.classList.remove("on","checkSel");
+  document.body.classList.remove("hasSelection");
   schedulePrecreateLinks();   /* my values are in: prepare the pass-on link */
 }
 /* tapping/dragging another field of the same signer on the document
@@ -7437,6 +7446,7 @@ function promotePreLink(rec,req){
   normalizeFilledConfirmed();
   trackedForms=[rec].concat(trackedForms.filter(r=>r.id!==rec.id)).slice(0,TRACK_MAX);
   deskLinkId=rec.id;
+  seedSeenDone(rec);
   saveTracked();
   startOwnerPoll();
   pendingFallback=null;
@@ -8540,6 +8550,7 @@ function updateControlLive(rec){
 }
 function openControlScreen(){
   if(recipientOnly) return;   /* שליטה belongs to the creator only */
+  markMyFormsSeen();
   closeFinishPop();   /* the table is never behind a popup */
   normalizeFilledConfirmed();
   $("#signInner").classList.remove("fillInner");
@@ -10142,6 +10153,10 @@ function noteLocalSlotProgress(allDone){
       }
     }
     if(changed) saveTracked();
+    if(allDone){
+      const cp=typeof creatorPhone==="function"?creatorPhone():"";
+      if(cp) loadMyForms(cp,true);
+    }
   }catch(e){ /* the server status still refreshes the table */ }
 }
 /* after refresh, home / tracking refresh EVERY tracked form from
@@ -10213,7 +10228,8 @@ function updateTrackHome(){
   /* silent fetch so the nav badge knows about new completions */
   try{
     const cp=typeof creatorPhone==="function"?creatorPhone():"";
-    if(cp&&!myFormsLoading&&(!myFormsCache||myFormsCache.phone!==cp))
+    if(cp&&!myFormsLoading&&(!myFormsCache||myFormsCache.phone!==cp||
+       Date.now()-myFormsLoadedAt>15000))
       loadMyForms(cp);
   }catch(e){}
   const sub=$("#trackHomeSub"); if(!sub) return;
@@ -10477,6 +10493,7 @@ async function sendViaServer(pack,sender,next,mode,opts){
     if(opts.silent) return rec;   /* prepared / slot link, not yet the creator's table */
     trackedForms=[rec].concat(trackedForms.filter(r=>r.id!==rec.id)).slice(0,TRACK_MAX);
     deskLinkId=rec.id;
+    seedSeenDone(rec);
     saveTracked();
     startOwnerPoll();
     pendingFallback=null;
@@ -10518,6 +10535,7 @@ function stopTrackPoll(){
 }
 function openTrackScreen(opts){
   if(recipientOnly) return;   /* tracking belongs to the creator only */
+  markMyFormsSeen();
   closeFinishPop();   /* the table is never behind a popup */
   opts=opts||{};
   stopTrackPoll();
@@ -10621,7 +10639,8 @@ function recCountersHtml(rec){
 /* «הטפסים שלי»: the creator's phone is his key — from any device
    he sees his forms, their links and who filled. Lookup returns
    status only, never the owner token or the document itself. */
-let myFormsCache=null, myFormsLoading=false;
+let myFormsCache=null, myFormsLoading=false, myFormsLoadedAt=0,
+    myFormsReloadQueued=false;
 function seenDoneMap(){
   try{ return JSON.parse(localStorage.getItem("vrkSeenDone")||"{}"); }
   catch(e){ return {}; }
@@ -10630,17 +10649,41 @@ function formDoneCount(r){
   return r.mode==="many"?(r.summary?r.summary.completed||0:0)
     :(r.status==="completed"?1:0);
 }
+function seedSeenDone(rec){
+  if(!rec||!rec.id) return;
+  try{
+    const seen=seenDoneMap();
+    if(seen[rec.id]==null){
+      seen[rec.id]=rec.mode==="many"
+        ? (Array.isArray(rec.children)?rec.children:[])
+            .filter(c=>c.status==="completed").length
+        : (rec.status==="completed"?1:0);
+      localStorage.setItem("vrkSeenDone",JSON.stringify(seen));
+    }
+  }catch(e){}
+}
+/* Opening הטפסים שלי is what clears the badge — a silent fetch
+   must never mark completions seen before the creator saw them. */
+function markMyFormsSeen(){
+  try{
+    if(myFormsCache&&Array.isArray(myFormsCache.forms)){
+      const seen=seenDoneMap();
+      for(const r of myFormsCache.forms) seen[r.id]=formDoneCount(r);
+      localStorage.setItem("vrkSeenDone",JSON.stringify(seen));
+      localStorage.setItem("vrkSeenDoneInit","1");
+      myFormsCache.newTotal=0;
+    }
+  }catch(e){}
+  updateSendTabBadge();
+}
 function myFormsHtml(){
   const p=creatorPhone();
   let rows="";
   if(myFormsLoading&&p&&!(myFormsCache&&myFormsCache.phone===p))
     rows='<div class="sub"><span class="saveState busy">טוען את הטפסים…</span></div>';
   else if(myFormsCache&&myFormsCache.phone===p){
-    if(myFormsCache.error)
-      rows='<div class="sub">'+esc(myFormsCache.error)+'</div>';
-    else if(!myFormsCache.forms.length)
-      rows='<div class="sub">עדיין אין טפסים על המספר הזה. יוצרים טופס וקישור — והוא יופיע כאן.</div>';
-    else rows=myFormsCache.forms.map((r,i)=>{
+    if(myFormsCache.forms&&myFormsCache.forms.length)
+      rows=myFormsCache.forms.map((r,i)=>{
       let chip,cls;
       if(r.mode==="many"){
         if(r.summary&&r.summary.completed>0){
@@ -10681,7 +10724,12 @@ function myFormsHtml(){
           ? '<button data-my-dl="'+i+'">⬇ הורדה</button>'
           : '<button data-my-open="'+i+'">צפייה</button>')+
         '</div></div>';
-    }).join("");
+      }).join("");
+    else if(myFormsCache.error&&
+            !(typeof trackedForms!=="undefined"&&trackedForms.length))
+      rows='<div class="sub">'+esc(myFormsCache.error)+'</div>';
+    else if(!myFormsCache.error)
+      rows='<div class="sub">עדיין אין טפסים על המספר הזה. יוצרים טופס וקישור — והוא יופיע כאן.</div>';
   }
   return '<div class="myForms"><h3>הטפסים שלי</h3>'+
     '<div class="sub">הטלפון שלך הוא המפתח: איתו מוצאים את הטפסים והקישורים שלך '+
@@ -10691,31 +10739,47 @@ function myFormsHtml(){
     '<button id="myFormsBtn" class="primary">הצג את הטפסים שלי</button></div>'+
     '<div id="myFormsList">'+rows+'</div></div>';
 }
-async function loadMyForms(p){
-  if(myFormsLoading) return;
+async function loadMyForms(p,force){
+  if(myFormsLoading){ if(force) myFormsReloadQueued=true; return; }
   myFormsLoading=true;
-  if(!(myFormsCache&&myFormsCache.phone===p))
+  if(!(myFormsCache&&myFormsCache.phone===p&&
+       myFormsCache.forms&&myFormsCache.forms.length))
     document.querySelectorAll("#myFormsList").forEach(h=>
       h.innerHTML='<div class="sub"><span class="saveState busy">טוען את הטפסים…</span></div>');
   try{
     const data=await apiJson("/api/forms/mine?phone="+encodeURIComponent(p));
     myFormsCache={phone:p,forms:Array.isArray(data.forms)?data.forms:[]};
     const seenMap=seenDoneMap();
+    let baselineInit=false;
+    try{ baselineInit=localStorage.getItem("vrkSeenDoneInit")==="1"; }catch(e){}
     let newTotal=0; myFormsCache.newById={};
     for(const r of myFormsCache.forms){
-      const nd=seenMap[r.id]==null?0:
-        Math.max(0,formDoneCount(r)-seenMap[r.id]);
+      /* a form born here was seeded at 0, so its first completion
+         counts even before any baseline visit; a form first seen
+         after a baseline visit counts in full; historical forms
+         before the first visit do not badge all at once */
+      const nd=seenMap[r.id]==null
+        ? (baselineInit?formDoneCount(r):0)
+        : Math.max(0,formDoneCount(r)-seenMap[r.id]);
       myFormsCache.newById[r.id]=nd; newTotal+=nd;
-      seenMap[r.id]=formDoneCount(r);
     }
     myFormsCache.newTotal=newTotal;
-    try{ localStorage.setItem("vrkSeenDone",JSON.stringify(seenMap)); }catch(e){}
     const sub=$("#trackHomeSub");
     if(sub&&newTotal) sub.textContent=newTotal+" השלמות חדשות מאז הביקור האחרון ✓";
+    /* already looking at הטפסים שלי / שליטה: seen now, badge clears,
+       while newById stays for the list being rendered */
+    if($("#sendMode").classList.contains("on")||
+       $("#signMode").classList.contains("on"))
+      markMyFormsSeen();
   }catch(e){
-    myFormsCache={phone:p,error:"לא הצלחנו להביא את הטפסים כרגע. בודקים חיבור ומנסים שוב."};
+    const prev=(myFormsCache&&myFormsCache.phone===p)?myFormsCache:null;
+    myFormsCache={phone:p,
+      forms:(prev&&Array.isArray(prev.forms))?prev.forms:[],
+      newById:(prev&&prev.newById)||{},
+      newTotal:(prev&&prev.newTotal)||0,
+      error:"לא הצלחנו להביא את הטפסים כרגע. בודקים חיבור ומנסים שוב."};
   }
-  myFormsLoading=false;
+  myFormsLoading=false; myFormsLoadedAt=Date.now();
   updateSendTabBadge();
   /* every rendered copy of the list (home + control) refreshes —
      a stale «טוען את הטפסים…» must never survive the load */
@@ -10725,6 +10789,10 @@ async function loadMyForms(p){
     const fresh=tmp.querySelector("#myFormsList").innerHTML;
     hosts.forEach(h=>{ h.innerHTML=fresh; });
     wireMyCopy();
+  }
+  if(myFormsReloadQueued){
+    myFormsReloadQueued=false;
+    loadMyForms(p,true);
   }
 }
 function updateSendTabBadge(){
@@ -10749,7 +10817,8 @@ function wireMyForms(){
   /* phone already known and nothing loaded yet (or just approved a
      form): bring the dashboard by itself — the form is just there */
   const p=creatorPhone();
-  if(p&&(!myFormsCache||myFormsCache.phone!==p)) loadMyForms(p);
+  if(p&&(!myFormsCache||myFormsCache.phone!==p||
+         Date.now()-myFormsLoadedAt>15000)) loadMyForms(p);
 }
 function wireMyCopy(){
   document.querySelectorAll("[data-my-copy]").forEach(b=>
@@ -12260,8 +12329,9 @@ $("#sampleBtn").addEventListener("click",async()=>{
     else if(tab==="send"){
       const bd=$a("#sendTabBadge");
       if(bd){ bd.classList.remove("on"); bd.textContent=""; }
-      try{ if(typeof myFormsCache!=="undefined"&&myFormsCache)
-        myFormsCache.newTotal=0; }catch(e){}
+      try{ if(typeof markMyFormsSeen==="function") markMyFormsSeen();
+        else if(typeof myFormsCache!=="undefined"&&myFormsCache)
+          myFormsCache.newTotal=0; }catch(e){}
       if(typeof pdfDoc!=="undefined" && pdfDoc
          && typeof fields!=="undefined" && fields.length){
         leaveHome(); openControlScreen();
