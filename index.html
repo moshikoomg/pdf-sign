@@ -569,6 +569,25 @@ try{if(new URLSearchParams(location.search).get("form"))
   .saveState{font-size:12.5px;font-weight:800;color:var(--good);white-space:nowrap;flex:none}
   .saveState.busy{color:#b54708}
   .saveState.err{color:var(--accent)}
+  .saveState.busy::before{content:"";display:inline-block;width:11px;height:11px;
+    margin-inline-end:5px;vertical-align:-1px;border-radius:50%;
+    border:2px solid #f3d9b8;border-top-color:#b54708;animation:linkSpin .8s linear infinite}
+  /* global save pill: from the moment of an action until «נשמר ✓» /
+     «הושלם ✓» — on every screen, never silence, never uncertainty */
+  #savePill{position:fixed;inset-inline-start:12px;z-index:125;display:none;
+    bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    align-items:center;gap:8px;max-width:min(92vw,420px);padding:10px 14px;
+    border-radius:999px;background:#14532d;color:#fff;font-weight:800;font-size:14.5px;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}
+  #savePill.on{display:flex}
+  #savePill.busy{background:#92400e}
+  #savePill.err{background:#991b1b;pointer-events:auto}
+  #savePill .spin{width:16px;height:16px;flex:none;border-radius:50%;
+    border:3px solid rgba(255,255,255,.35);border-top-color:#fff;
+    animation:linkSpin .8s linear infinite}
+  #savePill button{min-height:40px;border-radius:999px;border:none;padding:6px 14px;
+    background:#fff;color:#991b1b;font-weight:800;font-size:14px}
+  @media (prefers-reduced-motion:reduce){#savePill .spin,.saveState.busy::before{animation:none}}
   /* link entry: phone first, then fill — so whoever checks can
      see who is filling and reach them on WhatsApp if needed */
   .phoneEntryInput{width:100%;font-size:24px;font-weight:800;text-align:center;
@@ -759,6 +778,20 @@ try{if(new URLSearchParams(location.search).get("form"))
   .myFormRow .who{flex:1;min-width:140px;font-weight:800;line-height:1.35}
   .myFormRow .who small{display:block;color:var(--muted);font-weight:600;font-size:13px}
   .myFormRow button{min-height:48px;border-radius:12px}
+  /* dashboard card per form — phone first: name, clear coloured
+     status, date, who filled, big action buttons. No dense table. */
+  .myFormCard{background:var(--panel2);border:1px solid var(--line);
+    border-radius:16px;padding:14px;margin-top:10px;display:grid;gap:8px}
+  .myFormCard .ttl{font-weight:800;font-size:16.5px;line-height:1.35;overflow-wrap:anywhere}
+  .myFormCard .meta{color:var(--muted);font-weight:600;font-size:13.5px;line-height:1.45}
+  .stChip{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;
+    padding:4px 12px;background:#e5e7eb;color:#374151}
+  .stChip.done{background:#dcfce7;color:#14532d}
+  .stChip.open{background:#fff7e6;color:#92400e}
+  .myFormActs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .myFormActs button{min-height:52px;border-radius:13px;font-size:15px;font-weight:800;padding:8px 6px}
+  @media (max-width:640px){.myFormActs{grid-template-columns:1fr 1fr}
+    .myFormActs button:first-child{grid-column:1/-1}}
   #downloadBtn,#trackBtn{font-weight:800}
   @media (max-width:640px){ .trackBtns{grid-template-columns:1fr} .linkRow button{flex:1} }
   .bulkBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
@@ -1682,7 +1715,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.6</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.7</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1904,7 +1937,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
   <ol class="homeSteps" aria-label="איך זה עובד"><li><b>1</b> מעלים PDF</li><li><b>2</b> מסמנים שדות</li><li><b>3</b> שולחים קישור</li></ol>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.6</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.7</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1966,7 +1999,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 1.6</p>
+  <p class="privacy">גרסה 1.7</p>
  </div>
 </section>
 
@@ -5432,13 +5465,60 @@ function beginFieldDrag(ev,f,isHandle,wasSelected,startPt,handleSide){
    entry is the key tying them to this slot — it rides with every
    progress post, is remembered on this device, and lets whoever
    checks reach them on WhatsApp. ---- */
-let saveStateTxt="", saveStateCls="";
+let saveStateTxt="", saveStateCls="", savePillTimer=null;
+function savePillEl(){
+  let el=document.getElementById("savePill");
+  if(!el){
+    el=document.createElement("div"); el.id="savePill";
+    el.setAttribute("role","status"); el.setAttribute("aria-live","polite");
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function retrySaveNow(){
+  setSaveState("שומר…","busy");
+  try{
+    if(remoteFormId){
+      if(typeof allSignersDone==="function"&&allSignersDone()) saveRemoteProgress();
+      else pushProgressToServer(true);
+    }else if(typeof preLinkAllowed==="function"&&preLinkAllowed())
+      precreateAllLinks(true);
+    else setSaveState("⚠️ לא נשמר — בדקו חיבור ונסו שוב","err");
+  }catch(e){ setSaveState("⚠️ לא נשמר — בדקו חיבור ונסו שוב","err"); }
+}
+/* one visible save state everywhere: spinner + «שומר…» from the
+   action, then «נשמר ✓» / «הושלם ✓», and on failure «לא נשמר»
+   with a retry button. The pill shows it on every screen; the
+   inline [data-save-state] labels show the same words. */
 function setSaveState(txt,cls){
   saveStateTxt=txt||""; saveStateCls=cls||"";
   document.querySelectorAll("[data-save-state]").forEach(el=>{
     el.textContent=saveStateTxt;
     el.className="saveState"+(saveStateCls?" "+saveStateCls:"");
   });
+  const pill=savePillEl();
+  if(savePillTimer){ clearTimeout(savePillTimer); savePillTimer=null; }
+  if(!saveStateTxt){ pill.className=""; pill.innerHTML=""; return; }
+  pill.className="on"+(saveStateCls?" "+saveStateCls:"");
+  if(saveStateCls==="busy")
+    pill.innerHTML='<span class="spin" aria-hidden="true"></span><span>'+
+      esc(saveStateTxt)+'</span>';
+  else if(saveStateCls==="err"){
+    pill.innerHTML='<span>'+esc(saveStateTxt)+'</span>'+
+      '<button type="button" id="savePillRetry">נסה שוב</button>';
+    const b=document.getElementById("savePillRetry");
+    if(b) b.addEventListener("click",retrySaveNow);
+  }else{
+    pill.innerHTML='<span>'+esc(saveStateTxt)+'</span>';
+    /* success stays a moment so it is seen, then quietly leaves;
+       a new save replaces it immediately */
+    savePillTimer=setTimeout(()=>{
+      savePillTimer=null;
+      if(saveStateCls!=="busy"&&saveStateCls!=="err"){
+        pill.className=""; pill.innerHTML="";
+      }
+    },2800);
+  }
 }
 function saveStateHtml(){
   return '<span class="saveState'+(saveStateCls?" "+saveStateCls:"")+
@@ -5553,7 +5633,7 @@ async function pushProgressToServer(force){
     }
     if(remoteCompleteState!=="done"){
       remoteSaveState="error"; updateRemoteBanner();
-      setSaveState("⚠️ לא נשמר — ננסה שוב","err");
+      setSaveState("⚠️ לא נשמר — נסו שוב","err");
       if(progressRetryTimer) clearTimeout(progressRetryTimer);
       progressRetryTimer=setTimeout(()=>{
         progressRetryTimer=null; pushProgressToServer();
@@ -6661,6 +6741,8 @@ function preLinkStatusText(){
 /* the creator chose this prepared link: only now does it enter
    the owner's table and become the document's link */
 function promotePreLink(rec,req){
+  setSaveState("הושלם ✓ נשמר","");   /* approved: saved, in the dashboard */
+  myFormsCache=null;                  /* dashboard refetches: form is there now */
   docMeta=(req.pack&&req.pack.meta)||req.meta;
   chainOrder=((req.meta&&req.meta.order)||orderedSigners()).slice();
   normalizeFilledConfirmed();
@@ -6698,6 +6780,7 @@ async function createPassLink(mode){
      single upload is awaited here — never a duplicate */
   linkBusy=true;
   pendingFallback={pack:req.pack,sender:req.filledSide,next:req.next,mode:mode};
+  setSaveState("שומר… יוצר קישור","busy");
   openLinkScreen({loading:true,mode:mode,next:req.next});
   try{
     for(let attempt=0;attempt<3;attempt++){
@@ -6712,6 +6795,7 @@ async function createPassLink(mode){
       /* content changed while uploading: prepare the current one */
       pendingFallback={pack:req.pack,sender:req.filledSide,next:req.next,mode:mode};
     }
+    setSaveState("⚠️ לא נשמר — נסו שוב","err");
     openLinkScreen({error:true,mode:mode});
   }finally{ linkBusy=false; }
 }
@@ -6870,7 +6954,9 @@ function openLinkScreen(state){
       '<button id="linkSystemShare" class="choiceBtn"><span class="choiceTtl">שיתוף… (כל האפליקציות)</span></button>'+
       '<button id="linkCopy" class="choiceBtn"><span class="choiceTtl">'+(state.workspace?"העתק קישור אישי":"העתק קישור")+'</span></button>'+
       '<textarea id="linkInput" class="linkInput" readonly rows="2" aria-label="הקישור" style="margin-top:12px">'+esc(rec.link)+'</textarea>'+
-      (recipientOnly?"":titleInputHtml()+
+      (recipientOnly?"":'<div class="sub">נשמר ✓ הטופס כבר בדשבורד שלך — «הטפסים שלי».</div>'+
+        titleInputHtml()+
+        '<button id="linkDash" class="choiceBtn"><span class="choiceTtl">הטפסים שלי ←</span></button>'+
         '<button id="linkTable" class="linkGhost">לטבלת מי מילא ←</button>');
   showFinishPop(body);
   if(window.__linkWaitTimer){ clearInterval(window.__linkWaitTimer); window.__linkWaitTimer=null; }
@@ -6890,6 +6976,8 @@ function openLinkScreen(state){
   if(ss) ss.addEventListener("click",()=>systemShareLink(rec));
   const lt=$("#linkTable");
   if(lt) lt.addEventListener("click",()=>{ closeFinishPop(); openControlScreen(); });
+  const ld=$("#linkDash");
+  if(ld) ld.addEventListener("click",()=>{ closeFinishPop(); openTrackScreen(); });
   const rt=$("#linkRetry");
   if(rt) rt.addEventListener("click",()=>{
     const p=pendingFallback;
@@ -9504,10 +9592,15 @@ async function sendViaServer(pack,sender,next,mode,opts){
     saveTracked();
     startOwnerPoll();
     pendingFallback=null;
+    setSaveState("הושלם ✓ נשמר","");
+    myFormsCache=null;
     openLinkScreen({rec:rec});
     return rec;
   }catch(e){
-    if(!opts.silent) openLinkScreen({error:true,mode:mode});
+    if(!opts.silent){
+      setSaveState("⚠️ לא נשמר — נסו שוב","err");
+      openLinkScreen({error:true,mode:mode});
+    }
     return null;
   }finally{ if(!opts.silent) linkBusy=false; }
 }
@@ -9640,25 +9733,51 @@ function recCountersHtml(rec){
 /* «הטפסים שלי»: the creator's phone is his key — from any device
    he sees his forms, their links and who filled. Lookup returns
    status only, never the owner token or the document itself. */
-let myFormsCache=null;
+let myFormsCache=null, myFormsLoading=false;
 function myFormsHtml(){
   const p=creatorPhone();
   let rows="";
-  if(myFormsCache&&myFormsCache.phone===p){
+  if(myFormsLoading&&p)
+    rows='<div class="sub"><span class="saveState busy">טוען את הטפסים…</span></div>';
+  else if(myFormsCache&&myFormsCache.phone===p){
     if(myFormsCache.error)
       rows='<div class="sub">'+esc(myFormsCache.error)+'</div>';
     else if(!myFormsCache.forms.length)
       rows='<div class="sub">עדיין אין טפסים על המספר הזה. יוצרים טופס וקישור — והוא יופיע כאן.</div>';
-    else rows=myFormsCache.forms.map(r=>{
-      const st=r.mode==="many"
-        ? (r.summary&&r.summary.total
-            ? r.summary.completed+" השלימו, "+r.summary.opened+" פתחו (מתוך "+r.summary.total+")"
-            : "ממתין שיפתחו")
-        : r.status==="completed"?"הושלם ✓":r.status==="opened"?"נפתח, ממלאים":"ממתין שיפתחו";
-      const who=(r.fillers&&r.fillers.length)?" · מילא: "+r.fillers.join(", "):"";
-      return '<div class="myFormRow"><span class="who">'+esc(cleanFormTitle(r.title))+
-        '<small>'+esc(st+who)+'</small></span>'+
-        '<button data-my-copy="'+esc(r.link)+'">העתק קישור</button></div>';
+    else rows=myFormsCache.forms.map((r,i)=>{
+      let chip,cls;
+      if(r.mode==="many"){
+        if(r.summary&&r.summary.completed>0){
+          chip=r.summary.completed+" השלימו ✓";
+          cls="done";
+        }else if(r.summary&&r.summary.opened>0){
+          chip=r.summary.opened+" פתחו, ממלאים"; cls="open";
+        }else{ chip="ממתין שיפתחו"; cls=""; }
+      }else if(r.status==="completed"){ chip="הושלם ✓"; cls="done"; }
+      else if(r.status==="opened"){ chip="נפתח, ממלאים"; cls="open"; }
+      else{ chip="ממתין שיפתחו"; cls=""; }
+      const counts=(r.mode==="many"&&r.summary&&r.summary.total)
+        ? "מתוך "+r.summary.total+" שפתחו":"";
+      const who=(r.fillers&&r.fillers.length)
+        ? "מילא: "+r.fillers.join(", "):"";
+      const when=r.created_at
+        ? new Date(r.created_at).toLocaleDateString("he-IL",
+            {day:"numeric",month:"numeric",year:"numeric"}) :"";
+      const meta=[when?"נוצר "+when:"",counts,who].filter(Boolean).join(" · ");
+      const local=(typeof trackedForms!=="undefined"?trackedForms:[])
+        .find(t=>t.id===r.id);
+      const canDl=!!(local&&local.ownerToken&&r.status==="completed");
+      return '<div class="myFormCard">'+
+        '<div class="ttl">'+esc(cleanFormTitle(r.title))+'</div>'+
+        '<div><span class="stChip '+cls+'">'+esc(chip)+'</span></div>'+
+        (meta?'<div class="meta">'+esc(meta)+'</div>':"")+
+        '<div class="myFormActs">'+
+        '<button class="primary" data-my-wa="'+i+'">💬 וואטסאפ</button>'+
+        '<button data-my-copy="'+esc(r.link)+'">העתק קישור</button>'+
+        (canDl
+          ? '<button data-my-dl="'+i+'">⬇ הורדה</button>'
+          : '<button data-my-open="'+i+'">צפייה</button>')+
+        '</div></div>';
     }).join("");
   }
   return '<div class="myForms"><h3>הטפסים שלי</h3>'+
@@ -9669,32 +9788,68 @@ function myFormsHtml(){
     '<button id="myFormsBtn" class="primary">הצג את הטפסים שלי</button></div>'+
     '<div id="myFormsList">'+rows+'</div></div>';
 }
+async function loadMyForms(p){
+  if(myFormsLoading) return;
+  myFormsLoading=true;
+  const host0=$("#myFormsList");
+  if(host0) host0.innerHTML=
+    '<div class="sub"><span class="saveState busy">טוען את הטפסים…</span></div>';
+  try{
+    const data=await apiJson("/api/forms/mine?phone="+encodeURIComponent(p));
+    myFormsCache={phone:p,forms:Array.isArray(data.forms)?data.forms:[]};
+  }catch(e){
+    myFormsCache={phone:p,error:"לא הצלחנו להביא את הטפסים כרגע. בודקים חיבור ומנסים שוב."};
+  }
+  myFormsLoading=false;
+  const host=$("#myFormsList");
+  if(host){
+    const tmp=document.createElement("div"); tmp.innerHTML=myFormsHtml();
+    host.innerHTML=tmp.querySelector("#myFormsList").innerHTML;
+    wireMyCopy();
+  }
+}
 function wireMyForms(){
   const btn=$("#myFormsBtn"); if(!btn) return;
   btn.addEventListener("click",async()=>{
     const p=saveCreatorPhone($("#myPhone").value);
     if(!p){ toast("רשמו מספר נייד תקין, למשל 050-1234567"); $("#myPhone").focus(); return; }
     btn.disabled=true; btn.textContent="מחפש…";
-    try{
-      const data=await apiJson("/api/forms/mine?phone="+encodeURIComponent(p));
-      myFormsCache={phone:p,forms:Array.isArray(data.forms)?data.forms:[]};
-    }catch(e){
-      myFormsCache={phone:p,error:"לא הצלחנו להביא את הטפסים כרגע. בודקים חיבור ומנסים שוב."};
-    }
-    const host=$("#myFormsList");
-    if(host){
-      const tmp=document.createElement("div"); tmp.innerHTML=myFormsHtml();
-      host.innerHTML=tmp.querySelector("#myFormsList").innerHTML;
-      wireMyCopy();
-    }
+    await loadMyForms(p);
     btn.disabled=false; btn.textContent="הצג את הטפסים שלי";
     schedulePrecreateLinks();
   });
   wireMyCopy();
+  /* phone already known and nothing loaded yet (or just approved a
+     form): bring the dashboard by itself — the form is just there */
+  const p=creatorPhone();
+  if(p&&(!myFormsCache||myFormsCache.phone!==p)) loadMyForms(p);
 }
 function wireMyCopy(){
   document.querySelectorAll("[data-my-copy]").forEach(b=>
     b.addEventListener("click",()=>copyLinkText(b.dataset.myCopy,b)));
+  const formAt=b=>(myFormsCache&&myFormsCache.forms[+b.dataset.myWa])||
+    (myFormsCache&&myFormsCache.forms[+b.dataset.myOpen])||
+    (myFormsCache&&myFormsCache.forms[+b.dataset.myDl])||null;
+  document.querySelectorAll("[data-my-wa]").forEach(b=>
+    b.addEventListener("click",()=>{
+      const r=formAt(b); if(!r) return;
+      shareLink({mode:r.mode,title:cleanFormTitle(r.title),link:r.link,
+        requiredSigners:[]});
+    }));
+  document.querySelectorAll("[data-my-open]").forEach(b=>
+    b.addEventListener("click",()=>{
+      const r=formAt(b); if(!r) return;
+      let win=null;
+      try{ win=window.open(r.link,"_blank"); }catch(e){}
+      if(!win) copyLinkText(r.link,b);   /* blocked: never a dead tap */
+    }));
+  document.querySelectorAll("[data-my-dl]").forEach(b=>
+    b.addEventListener("click",()=>{
+      const r=formAt(b); if(!r) return;
+      const local=(typeof trackedForms!=="undefined"?trackedForms:[])
+        .find(t=>t.id===r.id);
+      if(local) downloadTrackedPdf(local);
+    }));
 }
 function wireTrackList(){
   document.querySelectorAll("[data-track-id]").forEach(b=>
@@ -10483,6 +10638,7 @@ async function saveRemoteProgress(){
   if(progressRetryTimer){ clearTimeout(progressRetryTimer); progressRetryTimer=null; }
   remoteSavedSig=sig; remoteSaveState="sending";
   remoteCompleteState="sending"; updateRemoteBanner();
+  setSaveState("שומר…","busy");
   /* a partial save already in flight lands first, so /progress
      can never arrive after /complete and undo it */
   for(let i=0;i<40&&progressBusy;i++)
@@ -10525,7 +10681,7 @@ async function saveRemoteProgress(){
     progressSavedSig=progressSig();
     rememberFillerLocal();
     clearDraftLocal();   /* on the server now; the device draft is done */
-    setSaveState("נשמר ✓","");
+    setSaveState("הושלם ✓ נשמר בשרת","");
     noteLocalSlotProgress(true);   /* admin table here: slot completed for everyone */
     updateRemoteBanner();
     return true;
@@ -10533,6 +10689,7 @@ async function saveRemoteProgress(){
     remoteSaveState="error"; remoteSavedSig="";
     remoteCompleteState="error";
     updateRemoteBanner();
+    setSaveState("⚠️ לא נשמר — נסו שוב","err");
     return false;
   }
 }
