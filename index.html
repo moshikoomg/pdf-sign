@@ -1413,10 +1413,11 @@ try{if(new URLSearchParams(location.search).get("form"))
     background:#14532d;color:#fff;border-radius:16px;font-weight:700;
     box-shadow:0 8px 24px rgba(20,60,35,.22)}
   #toast.on{display:block}
-  body>#toast.on{position:fixed;top:12px;inset-inline:0;z-index:130;margin:0 auto}
+  body>#toast.on{position:fixed;top:12px;inset-inline:0;z-index:130;margin:0 auto;width:fit-content;max-width:min(92vw,480px)}
   header #toast{order:9;width:calc(100% - 8px);max-width:760px;margin:2px auto 5px}
   body.toastEditor #workspace.on{top:var(--toastShift,0px)}
-  .fillScreen>#toast{margin:8px auto;align-self:center}
+  .fillScreen>#toast{margin:8px auto;align-self:center;position:sticky;bottom:84px;z-index:85}
+  #fillSheetInner>#toast{position:sticky;bottom:84px;z-index:85}
   #fillSheetInner>#toast{grid-column:1/-1;width:calc(100% - 8px);margin:2px auto 5px}
   #empty>#toast{grid-column:1/-1;margin:10px auto}
   .signInner>#toast,.sendInner>#toast,.moreInner>#toast,
@@ -1683,6 +1684,23 @@ try{if(new URLSearchParams(location.search).get("form"))
   body.finalPreview .field:not(.filled){display:none}
   .sigAltBtn{margin-top:8px;min-height:44px}
   .reqMark{color:#b91c1c;font-size:14px;font-weight:800}
+  .field.reqField{outline:2px solid #dc2626;outline-offset:1px}
+  .reqStar{color:#fecaca;font-weight:900;margin-inline-start:2px}
+  .newBadge{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;
+    padding:2px 10px;font-size:13px;font-weight:800;margin-inline-start:8px}
+  .remindBtn{background:#fff7ed;border:1.5px solid #ea580c;color:#9a3412;font-weight:800}
+  .autoNote{color:var(--muted);font-size:13.5px;font-weight:700;align-self:center}
+  .linkRow{flex-wrap:wrap!important;max-width:100%}
+  .linkRow input,.linkRow textarea{min-width:0!important;flex:1 1 140px}
+  .linkRow button{flex:0 1 auto}
+  /* one finish on mobile: the thumb FAB (review bar replaces it) */
+  @media (max-width:900px){ #toSignBtn{display:none!important}
+    #finishFab{bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))} }
+  #zoomCtl{opacity:.45}
+  #workspace{min-height:60vh}
+  #empty .homeSteps{min-height:180px}
+  .field:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+  :root{--muted:#3f5245}
   #propRequired.active{background:#b91c1c;color:#fff;border-color:#b91c1c}
   .autoDateNote{grid-column:1/-1;background:#e8f7ee;border:1.5px solid #22c55e;
     color:#14532d;border-radius:12px;padding:8px 12px;font-size:14px;
@@ -1736,7 +1754,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.9</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.0</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1799,7 +1817,8 @@ try{if(new URLSearchParams(location.search).get("form"))
 </div>
 <div id="reviewBar">
   <div class="txt" id="reviewTxt"></div>
-  <button id="reviewDone" class="primary" aria-label="סיום הסקירה — השדות נשארים">✓ סיום סקירה</button>
+  <button id="reviewUndo" aria-label="ביטול הזיהוי האוטומטי">ביטול זיהוי</button>
+  <button id="reviewDone" class="primary" aria-label="סיום הסקירה — מעבר לשיתוף">סיום ✓</button>
 </div>
 
 <div id="quiz" role="dialog" aria-label="שאלון קצר לפני העריכה">
@@ -1964,7 +1983,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
   <ol class="homeSteps" aria-label="איך זה עובד"><li><b>1</b> מעלים PDF</li><li><b>2</b> מסמנים שדות</li><li><b>3</b> שולחים קישור</li></ol>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.9</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.0</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -2026,7 +2045,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 1.9</p>
+  <p class="privacy">גרסה 2.0</p>
  </div>
 </section>
 
@@ -2071,7 +2090,8 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
 </section>
 <div id="finishPop" role="dialog" aria-modal="true" aria-label="סיום"><div class="finishBox" id="finishBox"></div></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="stepLive" class="hidden" aria-live="polite"></div>
 <input type="file" id="pdfInput" accept="application/pdf,.pdf" class="hidden" />
 <input type="file" id="packInput" accept=".json,.html,.htm,application/json,text/html" class="hidden" />
 <input type="file" id="sigImgInput" accept="image/*" class="hidden" />
@@ -3012,7 +3032,7 @@ function toast(msg){
     host=modal.querySelector(".modalBox");
   else if(sign&&sign.classList.contains("on")){
     const fs=sign.querySelector(".fillScreen");
-    if(fs){ host=fs; before=fs.querySelector(".docStage"); }
+    if(fs){ host=fs; before=fs.querySelector(".fillNav")||fs.querySelector(".docStage"); }
     else host=$("#signInner");
   }
   else if(send&&send.classList.contains("on")) host=$("#sendInner");
@@ -3210,15 +3230,17 @@ async function loadPdf(bytes, name, opts){
   updateFieldCount(true);
   refreshSignerUI(); renderFields(); updateHint();
   scrollPageTop();
-  if(!fields.length && !opts.goSign && isDesktop()){
-    /* desktop one screen: no questionnaire sheet over the document —
-       the smart-detection offer appears over the centre instead */
-    loadTextItems().then(()=>offerSmartDetection().catch(()=>{}));
-  }else if(!fields.length && !opts.goSign){
-    /* fresh document to prepare: 2–3 quick questions that save editing,
-       while detection already runs in the background */
-    showQuiz();
-    loadTextItems().then(()=>detectFields().catch(()=>{}));
+  if(!fields.length && !opts.goSign){
+    /* 3 clicks: upload -> fields already marked -> finish/share.
+       Detection applies itself; «ביטול זיהוי» in the review bar
+       removes it all for manual marking. */
+    loadTextItems().then(async()=>{
+      try{
+        const found=await detectFields();
+        if(found&&found.length&&!fields.length) await applySmartDetection();
+        else if(!fields.length) offerSmartDetection().catch(()=>{});
+      }catch(e){}
+    });
   }else if(!opts.goSign) loadTextItems();
   if(opts.goSign){
     /* link/file opened: straight to the first field — with the
@@ -3782,6 +3804,11 @@ function classifyCells(cells,items,pageW,pageH){
        cell — a heading, never a fill field */
     if(Math.abs(c.y-minCellY)<4&&rowCount(c.y)>=3&&lines.length<=2&&
        (tBot-tTop)>=c.h*0.45&&c.h<=44) continue;
+    /* header row of a real grid: first row, a matching row below,
+       one short line of print — a heading even if text is small */
+    if(Math.abs(c.y-minCellY)<4&&rowCount(c.y)>=3&&lines.length<=1&&
+       label.length<=38&&c.h<=44&&
+       cells.some(o=>o.y>c.y+8&&rowCount(o.y)>=3)) continue;
     /* label strip on top, blank below it */
     if(c.y+c.h-tBot>=11&&tTop-c.y<=c.h*0.55&&lines.length<=2&&
        label.length<=(lines.length===1&&c.h<=30?120:76)&&c.h<=170&&
@@ -3834,7 +3861,7 @@ function classifyCells(cells,items,pageW,pageH){
 function findChecks(h,v,items,rp,rtl){
   const checks=[];
   for(const s of h){
-    if(s.w<6.5||s.w>19||s.y<60) continue;
+    if(s.w<6.5||s.w>19||s.y<66) continue;
     const bot=h.find(o=>Math.abs(o.y-(s.y+s.w))<3&&
       Math.min(o.x+o.w,s.x+s.w)-Math.max(o.x,s.x)>=s.w-3.5);
     if(!bot) continue;
@@ -3866,7 +3893,7 @@ function findUnderlines(h,items,cells,pageW,pageH,rtl,rp){
        form with one short line detected nothing. Short segments
        must prove themselves with a known label below. */
     if(s.w<14||s.w>pageW*0.96||s.y<52) continue;
-    if(s.y>pageH-28&&s.w>pageW*0.5) continue;
+    if(s.y>pageH-16&&s.w>pageW*0.5) continue;
     /* top border of a derived cell: the cell logic owns it */
     if(cells.some(c=>Math.abs(c.y-s.y)<3&&
         Math.min(c.x+c.w,s.x+s.w)-Math.max(c.x,s.x)>0.5*Math.min(c.w,s.w))) continue;
@@ -3941,7 +3968,7 @@ function completeLabelLines(geo,segs,items,p,rtl,rp){
   const out=geo.slice();
   for(const s of segs.h){
     /* short labelled lines count here too (see findUnderlines) */
-    if(s.w<14||s.w>p.wPt*0.62||s.y<52||s.y>p.hPt-24) continue;
+    if(s.w<14||s.w>p.wPt*0.62||s.y<52||s.y>p.hPt-14) continue;
     /* already covered by a candidate sitting on this line? */
     const covered=out.some(g=>{
       const ox=Math.min(g.x+g.w,s.x+s.w)-Math.max(g.x,s.x);
@@ -4174,6 +4201,12 @@ function geoToCandidate(p,g,items){
   if(type==="signature"&&h<26){ y=Math.max(4,onLine?y-(26-h):y-(26-h)/2); h=26; }
   if(type==="date"&&h<18){ y=Math.max(4,onLine?y-(18-h):y-(18-h)/2); h=18; }
   if(type==="check"){ const cs=clamp(Math.max(w,h),12,30); x=x+w/2-cs/2; y=y+h/2-cs/2; w=cs; h=cs; }
+  /* rotated page: a tall narrow text/date frame is the rotation
+     talking — lay it horizontal again, inside the page */
+  if((type==="text"||type==="date")&&w<26&&h>70){
+    const cx=x+w/2, cy=y+h/2;
+    w=Math.min(220,h); h=24; x=cx-w/2; y=cy-h/2;
+  }
   w=Math.min(w,p.wPt); h=Math.min(h,p.hPt);
   x=clamp(x,0,Math.max(0,p.wPt-w)); y=clamp(y,0,Math.max(0,p.hPt-h));
   const f=candidateField(type,p,x,y,w,h,
@@ -4197,6 +4230,7 @@ async function detectFieldsInner(){
   const pageList=pages.slice(0,bigFile?8:16);
   window.__smartTruncated=pages.length>pageList.length;
   window.__smartScanned=false;
+  let smartTextTotal=0, smartPagesWithText=0;
   const detectDeadline=Date.now()+14000;
   /* AcroForm first: if the PDF carries its own fields, they are
      authoritative — geometry only adds what widgets cannot say
@@ -4260,10 +4294,14 @@ async function detectFieldsInner(){
       }
     }
     geo=dedupeGeo(geo);
+    smartTextTotal+=items.length;
+    if(items.length>=5) smartPagesWithText++;
     if(items.length<5&&!widgets.length){
-      window.__smartScanned=true;
+      /* sparse page: geometry only. «Scanned» is decided after the
+         loop from the WHOLE document — one sparse page in a text
+         document, or hitting the page/time ceiling, is not scanned */
       geo=geo.filter(g=>g.kind==="check"||g.kind==="line");
-      if(!smartOcrAllowed) geo=[];
+      if(!smartOcrAllowed&&!window.__smartTruncated) geo=[];
     }
     if(widgetTotal>=3&&!widgets.length) geo=[];
     else if(widgetTotal>=3&&widgets.length){
@@ -4312,6 +4350,22 @@ async function detectFieldsInner(){
           x=Math.max(4,lineSeg.x); w=Math.min(lineSeg.w,p.wPt-x-4);
           y=Math.max(4,lineSeg.y-fh+2);
         }
+        if(type==="signature"){
+          /* a printed signature BOX: top+bottom rules around the
+             label row — sit INSIDE the box, never floating above it */
+          const tops=segs.h.filter(sg=>sg.w>=70&&sg.y<it.y+it.h&&
+              sg.y>it.y-80&&Math.min(sg.x+sg.w,x+w)-Math.max(sg.x,x)>40)
+            .sort((a,b)=>b.y-a.y);
+          const bots=segs.h.filter(sg=>sg.w>=70&&sg.y>=it.y+it.h-4&&
+              sg.y<it.y+it.h+60&&Math.min(sg.x+sg.w,x+w)-Math.max(sg.x,x)>40)
+            .sort((a,b)=>a.y-b.y);
+          if(tops.length&&bots.length&&bots[0].y-tops[0].y>=24&&
+             bots[0].y-tops[0].y<=130){
+            const bx=Math.max(tops[0].x,bots[0].x);
+            const bw=Math.min(tops[0].x+tops[0].w,bots[0].x+bots[0].w)-bx;
+            if(bw>=60){ x=bx+2; w=bw-4; y=tops[0].y+2; }
+          }
+        }
         if(w<56||y<10||y+fh>p.hPt-14) continue;
         const rect={x:x,y:y,w:w,h:fh};
         if(items.some(o=>o!==it&&geoOverlap(o,rect))) continue;
@@ -4323,18 +4377,31 @@ async function detectFieldsInner(){
     /* last word: no labelled fill line (תאריך/חתימה/שם/ת״ז) is
        left without a field, whatever earlier passes decided */
     geo=dedupeGeo(completeLabelLines(geo,segs,items,p,rtl,rp));
+    /* one signature only: a Sig/chatima widget owns the signature —
+       never also derive a second signature field beside it */
+    if(widgets.some(w=>w.fieldType==="Sig"||
+        /chatima|signature|חתימה/i.test(w.label||"")))
+      geo=geo.filter(g=>g.kind==="acro"||
+        !(ruleForText(g.label||"")&&ruleForText(g.label).type==="signature"));
     if(widgets.length) geo=geo.filter(g=>g.kind==="acro"||!widgets.some(w=>{
       const ox=Math.min(w.x+w.w,g.x+g.w)-Math.max(w.x,g.x);
       const oy=Math.min(w.y+w.h,g.y+g.h)-Math.max(w.y,g.y);
       return ox>0&&oy>0&&ox*oy>0.25*Math.min(w.w*w.h,g.w*g.h);
     }));
-    for(const g of geo) cands.push(geoToCandidate(p,g,items));
+    for(const g of geo){
+      /* title-zone junk: a tiny unlabelled square on the heading
+         is print, not a field — never first in the fill queue */
+      if(g.y<66&&g.w<=22&&g.h<=22&&!ruleForText(g.label||"")) continue;
+      cands.push(geoToCandidate(p,g,items));
+    }
   }
   const rtl=docIsRtl();
+  window.__smartScanned=!widgetTotal&&smartPagesWithText===0&&
+    smartTextTotal<5&&!window.__smartTruncated;
   if(smartIncomplete){ smartIncomplete=false; return cands.slice(0,220); }
   if(cands.length>220) window.__smartTruncated=true;
   smartCache=cands
-    .sort((a,b)=>a.page-b.page||Math.round((a.y+a.h)/18)-Math.round((b.y+b.h)/18)||(rtl?b.x-a.x:a.x-b.x))
+    .sort((a,b)=>a.page-b.page||Math.round((a.y+a.h/2)/30)-Math.round((b.y+b.h/2)/30)||((a.type==="signature"?1:0)-(b.type==="signature"?1:0))||(rtl?b.x-a.x:a.x-b.x))
     .slice(0,220);
   return smartCache;
 }
@@ -4343,7 +4410,7 @@ async function offerSmartDetection(){
   if(smartDismissed||fields.length) return;
   const found=await detectFields();
   if(!found.length||fields.length||smartDismissed) return;
-  $("#smartBannerTxt").textContent="נמצאו "+found.length+" שדות"+(window.__smartTruncated?" (רק חלק מהעמודים/שדות נסרקו — השאר מסמנים ידנית)":"")+". להוסיף?";
+  $("#smartBannerTxt").textContent="נמצאו "+found.length+" שדות"+(window.__smartTruncated?" — הקובץ גדול, זיהוי חלקי, הוסיפו שדות ידנית לשאר":"")+". להוסיף?";
   $("#smartBanner").classList.add("on");
 }
 async function applySmartDetection(){
@@ -4357,7 +4424,9 @@ async function applySmartDetection(){
     hideSmartBanner();
     const fresh=found.filter(c=>!fields.some(f=>f.page===c.page&&overlaps(f,c)));
     if(!fresh.length){
-      if(window.__smartScanned&&!fields.length)
+      if(window.__smartTruncated&&!fields.length)
+        toast("הקובץ גדול — הזיהוי חלקי ולא מצא שדות בחלק שנסרק. הוסיפו שדות ידנית: הקישו על מקום במסמך.");
+      else if(window.__smartScanned&&!fields.length)
         toast("המסמך סרוק, אין זיהוי אוטומטי — סמנו ידנית: הקישו על מקום במסמך.");
       else if(fields.length) toast("כל מקומות המילוי כבר מסומנים במסמך ✓");
       else{
@@ -4435,6 +4504,11 @@ function hideReviewBar(){ const b=$("#reviewBar"); if(b) b.classList.remove("on"
 function endReview(){
   reviewMode=false; hideReviewBar(); renderFields();
 }
+$("#reviewUndo").addEventListener("click",()=>{
+  fields=[]; selectedId=null; reviewMode=false; smartDismissed=true;
+  hideReviewBar(); renderFields(); updateFieldCount(); commitHistory();
+  toast("הזיהוי בוטל — סמנו שדות ידנית בהקשה על המסמך.");
+});
 $("#reviewDone").addEventListener("click",()=>{
   endReview();
   if(fields.length) finishForm();   /* one direct action */
@@ -4550,6 +4624,7 @@ function renderFields(){
     const el=document.createElement("div");
     el.className="field"+(f.id===selectedId?" selected":"")+(f.value?" filled":"")+
       (reviewMode?" review":"")+(f.w*s<92?" narrow":"")+
+      (f.required?" reqField":"")+
       (f.type==="check"?" checkField":"");
     el.dataset.id=f.id;
     el.title=displaySigner(f.signer)+" · "+f.label;
@@ -4593,7 +4668,7 @@ function renderFields(){
        Those are the creator's editor tools and return on exit. */
     el.innerHTML=fillOpen?inner:
       '<span class="tag" style="background:'+color+'" title="'+esc(displaySigner(f.signer))+' · '+esc(f.label)+' — הקשה לבחירת צבע ליד הסימון">'+
-        TYPE_ICON[f.type]+'</span>'+
+        TYPE_ICON[f.type]+(f.required?'<span class="reqStar" title="שדה חובה">✱</span>':"")+'</span>'+
       inner+
       '<button class="fieldDup" title="שכפול השדה — הקישו וגררו את העותק למקום הנכון" aria-label="שכפול שדה '+esc(f.label)+' וגרירת העותק">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'+
@@ -5586,6 +5661,7 @@ function savePillEl(){
   }
   return el;
 }
+let saveBusyWatchdog=null;
 function retrySaveNow(){
   setSaveState("שומר…","busy");
   try{
@@ -5609,6 +5685,20 @@ function setSaveState(txt,cls){
   });
   const pill=savePillEl();
   if(savePillTimer){ clearTimeout(savePillTimer); savePillTimer=null; }
+  if(saveBusyWatchdog){ clearTimeout(saveBusyWatchdog); saveBusyWatchdog=null; }
+  /* a busy pill must never outlive the save: if completion already
+     landed (or lands while this shows), flip to done; if nothing
+     resolves it in 25s, say so with a retry instead of spinning */
+  if(saveStateCls==="busy") saveBusyWatchdog=setTimeout(()=>{
+    saveBusyWatchdog=null;
+    if(saveStateCls!=="busy") return;
+    if(typeof remoteCompleteState!=="undefined"&&remoteCompleteState==="done")
+      setSaveState("הושלם ✓ נשמר בשרת","");
+    else if(typeof remoteSaveState!=="undefined"&&
+            (remoteSaveState==="done"||remoteSaveState==="saved"))
+      setSaveState("נשמר בשרת ✓","");
+    else setSaveState("⚠️ לא נשמר — נסו שוב","err");
+  },25000);
   if(!saveStateTxt){ pill.className=""; pill.innerHTML=""; return; }
   pill.className="on"+(saveStateCls?" "+saveStateCls:"");
   if(saveStateCls==="busy")
@@ -5684,7 +5774,7 @@ function askCreatorPhone(cb){
 function refreshCreatorPhoneHome(){
   const sub=$("#creatorPhoneHomeSub"); if(!sub) return;
   const p=creatorPhone();
-  sub.textContent=p?("נשמר במכשיר: "+p+" — כדי להראות לך מי מילא")
+  sub.textContent=p?("נשמר במכשיר: "+p+" · שנה מספר — הקישו כאן")
                    :"פעם אחת — כדי להראות לך מי מילא ולמצוא את הטפסים שלך";
 }
 function progressSigFor(fieldList,confirmed,phone){
@@ -5698,7 +5788,12 @@ function progressSig(){
 function scheduleAutosave(){
   if(remoteFormId){
     saveDraftLocal();   /* instant on this device, server right after */
-    if(remoteStatus==="completed"||remoteCompleteState==="done") return;
+    if(remoteStatus==="completed"||remoteCompleteState==="done"){
+      setSaveState("הושלם ✓ נשמר בשרת",""); return;
+    }
+    if(typeof allSignersDone==="function"&&allSignersDone()){
+      completeRemoteForm(); return;
+    }
     setSaveState("שומר בשרת…","busy");
     if(autosaveTimer) clearTimeout(autosaveTimer);
     autosaveTimer=setTimeout(()=>{
@@ -5713,8 +5808,11 @@ function scheduleAutosave(){
    /complete alone does that, when every required side finished. */
 async function pushProgressToServer(force){
   if(!remoteFormId||remoteStatus==="completed"||
-     remoteCompleteState==="done"||remoteCompleteState==="sending")
+     remoteCompleteState==="done"||remoteCompleteState==="sending"){
+    if(remoteCompleteState==="done"||remoteStatus==="completed")
+      setSaveState("הושלם ✓ נשמר בשרת","");
     return false;
+  }
   if(!API_BASE){ setSaveState("נשמר במכשיר ✓",""); return false; }
   const sig=progressSig();
   if(!force&&sig===progressSavedSig){
@@ -6134,7 +6232,7 @@ let fillOrder=null;   /* snapshot of the fill queue order, taken on open */
 function myQueue(name){
   const rtl=docIsRtl();
   const sorted=fields.filter(f=>f.signer===name)
-               .sort((a,b)=>a.page-b.page||Math.round((a.y+a.h)/18)-Math.round((b.y+b.h)/18)||(rtl?b.x-a.x:a.x-b.x));
+               .sort((a,b)=>a.page-b.page||Math.round((a.y+a.h/2)/30)-Math.round((b.y+b.h/2)/30)||((a.type==="signature"?1:0)-(b.type==="signature"?1:0))||(rtl?b.x-a.x:a.x-b.x));
   /* while filling, the order is FROZEN: dragging the current field
      past the next one must not re-sort the queue mid-drag and turn
      "current field" into a different field under the finger */
@@ -7655,6 +7753,20 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize",()=>{
   if(cur) requestAnimationFrame(()=>centerFieldNow(cur));
 });
 document.addEventListener("keydown",e=>{
+    if(e.key==="Tab"){
+      const m=$("#modal");
+      if(m&&m.classList.contains("on")){
+        const els=[...m.querySelectorAll("button,input,select,textarea,a[href],[tabindex]")]
+          .filter(el=>!el.disabled&&el.offsetParent!==null);
+        if(els.length){
+          const first=els[0], last=els[els.length-1];
+          if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
+          else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+        }
+      }
+    }
+});
+document.addEventListener("keydown",e=>{
   const tag=(document.activeElement||{}).tagName;
   if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT") return;
   if((e.key==="Delete"||e.key==="Backspace") && selectedId!=null && !fillOpen && !$("#signMode").classList.contains("on")){
@@ -7728,6 +7840,7 @@ $("#finishFab").addEventListener("click",finishForm);
    signer's own side when the link names one. The simple start
    screen below remains as the intentional back/escape route. */
 function renderRemoteCompleted(){
+  setSaveState("הושלם ✓ נשמר בשרת","");
   $("#signInner").classList.remove("fillInner");
   $("#signMode").classList.add("on");
   $("#signMode").scrollTop=0;
@@ -7825,7 +7938,17 @@ function renderPhoneEntry(next){
   $("#phoneStart").addEventListener("click",go);
   inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
   $("#phoneSkip").addEventListener("click",()=>{
-    phoneEntryDone=true; next();
+    phoneEntryDone=true;
+    /* no phone: this device still remembers its slot, so reopening
+       the general link here returns to the same copy */
+    try{
+      if(remoteTemplateId&&remoteFormId){
+        const m=JSON.parse(localStorage.getItem("vrkSlotByTemplate")||"{}");
+        m[remoteTemplateId]=remoteFormId;
+        localStorage.setItem("vrkSlotByTemplate",JSON.stringify(m));
+      }
+    }catch(e){}
+    next();
   });
   setTimeout(()=>inp.focus({preventScroll:true}),80);
 }
@@ -8086,7 +8209,7 @@ function startCards(filter){
   const rtlQ=docIsRtl();
   signQueue=fields.filter(f=>!filter||
     (Array.isArray(filter)?filter.includes(f.signer):f.signer===filter))
-                  .sort((a,b)=>a.page-b.page||Math.round((a.y+a.h)/18)-Math.round((b.y+b.h)/18)||(rtlQ?b.x-a.x:a.x-b.x));
+                  .sort((a,b)=>a.page-b.page||Math.round((a.y+a.h/2)/30)-Math.round((b.y+b.h/2)/30)||((a.type==="signature"?1:0)-(b.type==="signature"?1:0))||(rtlQ?b.x-a.x:a.x-b.x));
   if(!signQueue.length){ toast("אין שדות לחותם הזה."); return; }
   /* no prefill: each date appears only on arrival at its field */
   const firstEmpty=signQueue.findIndex(f=>!f.value);
@@ -8459,6 +8582,10 @@ function updateCardProgress(){
   if(bar) bar.style.width=(total?done/total*100:0)+"%";
 }
 async function renderCard(){
+  try{ const sl=$("#stepLive");
+    if(sl&&signQueue.length) sl.textContent="שלב "+(signIndex+1)+" מתוך "+signQueue.length+
+      ": "+(signQueue[signIndex]?signQueue[signIndex].label:"");
+  }catch(e){}
   cardFinal=false; document.body.classList.remove("cardFinal");
   const f=signQueue[signIndex];
   const total=signQueue.length;
@@ -9022,6 +9149,21 @@ async function buildSignedPdfBlob(optFields,optBytes){
           rotate:PDFLib.degrees(deg)});
       }
     }
+    /* small stamp in the bottom margin: when + which form */
+    try{
+      const pagesAll=doc.getPages();
+      const last=pagesAll[pagesAll.length-1];
+      const cb=last.getCropBox();
+      const now=new Date(), pad=n=>String(n).padStart(2,"0");
+      const stamp=now.getDate()+"."+(now.getMonth()+1)+"."+now.getFullYear()+
+        " "+pad(now.getHours())+":"+pad(now.getMinutes())+
+        ((typeof remoteFormId!=="undefined"&&remoteFormId)
+          ?" · "+String(remoteFormId).slice(0,8):"");
+      const sf=textFont||await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+      const sw=sf.widthOfTextAtSize(stamp,7);
+      last.drawText(stamp,{x:cb.x+cb.width-sw-18,y:cb.y+10,size:7,
+        font:sf,color:PDFLib.rgb(0.45,0.5,0.47)});
+    }catch(e){}
     const out=await doc.save({useObjectStreams:true});
     return new Blob([out],{type:"application/pdf"});
   }catch(e){
@@ -9572,8 +9714,9 @@ function fmtWhen(ts){
   if(!ts) return "";
   const d=new Date(ts);
   if(isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("he-IL")+" "+
-    d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"});
+  const pad=n=>String(n).padStart(2,"0");
+  return d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear()+", "+
+    pad(d.getHours())+":"+pad(d.getMinutes());
 }
 function childFillerName(c){
   return cleanPersonName(c.fillerName||c.name||c.signerName||"")||
@@ -9670,7 +9813,7 @@ function childrenRows(rec){
            with a ready note and their personal slot link */
         :phone?'<button class="rowBtn" data-child-wa="'+esc(phone)+
           '" data-child-id="'+esc(c.id)+
-          '" data-child-name="'+esc(nm||"")+'">💬 וואטסאפ</button>'
+          '" data-child-name="'+esc(nm||"")+'">🔔 תזכורת בוואטסאפ</button>'
         :""};
   });
 }
@@ -9964,6 +10107,14 @@ function recCountersHtml(rec){
    he sees his forms, their links and who filled. Lookup returns
    status only, never the owner token or the document itself. */
 let myFormsCache=null, myFormsLoading=false;
+function seenDoneMap(){
+  try{ return JSON.parse(localStorage.getItem("vrkSeenDone")||"{}"); }
+  catch(e){ return {}; }
+}
+function formDoneCount(r){
+  return r.mode==="many"?(r.summary?r.summary.completed||0:0)
+    :(r.status==="completed"?1:0);
+}
 function myFormsHtml(){
   const p=creatorPhone();
   let rows="";
@@ -9997,12 +10148,19 @@ function myFormsHtml(){
       const local=(typeof trackedForms!=="undefined"?trackedForms:[])
         .find(t=>t.id===r.id);
       const canDl=!!(local&&local.ownerToken&&r.status==="completed");
+      const newDone=(myFormsCache&&myFormsCache.newById&&
+        myFormsCache.newById[r.id])||0;
+      const notDone=r.mode==="many"
+        ? !(r.summary&&r.summary.total&&r.summary.completed>=r.summary.total)
+        : r.status!=="completed";
       return '<div class="myFormCard">'+
-        '<div class="ttl">'+esc(cleanFormTitle(r.title))+'</div>'+
+        '<div class="ttl">'+esc(cleanFormTitle(r.title))+
+        (newDone?'<span class="newBadge">'+newDone+' השלמות חדשות</span>':"")+'</div>'+
         '<div><span class="stChip '+cls+'">'+esc(chip)+'</span></div>'+
         (meta?'<div class="meta">'+esc(meta)+'</div>':"")+
         '<div class="myFormActs">'+
         '<button class="primary" data-my-wa="'+i+'">💬 וואטסאפ</button>'+
+        (notDone?'<button class="remindBtn" data-my-remind="'+i+'">🔔 תזכורת בוואטסאפ</button>':"")+
         '<button data-my-copy="'+esc(r.link)+'">העתק קישור</button>'+
         (canDl
           ? '<button data-my-dl="'+i+'">⬇ הורדה</button>'
@@ -10027,6 +10185,18 @@ async function loadMyForms(p){
   try{
     const data=await apiJson("/api/forms/mine?phone="+encodeURIComponent(p));
     myFormsCache={phone:p,forms:Array.isArray(data.forms)?data.forms:[]};
+    const seenMap=seenDoneMap();
+    let newTotal=0; myFormsCache.newById={};
+    for(const r of myFormsCache.forms){
+      const nd=seenMap[r.id]==null?0:
+        Math.max(0,formDoneCount(r)-seenMap[r.id]);
+      myFormsCache.newById[r.id]=nd; newTotal+=nd;
+      seenMap[r.id]=formDoneCount(r);
+    }
+    myFormsCache.newTotal=newTotal;
+    try{ localStorage.setItem("vrkSeenDone",JSON.stringify(seenMap)); }catch(e){}
+    const sub=$("#trackHomeSub");
+    if(sub&&newTotal) sub.textContent=newTotal+" השלמות חדשות מאז הביקור האחרון ✓";
   }catch(e){
     myFormsCache={phone:p,error:"לא הצלחנו להביא את הטפסים כרגע. בודקים חיבור ומנסים שוב."};
   }
@@ -10039,6 +10209,7 @@ async function loadMyForms(p){
   }
 }
 function wireMyForms(){
+  /* badge/recent on home: silent fetch when the phone is known */
   const btn=$("#myFormsBtn"); if(!btn) return;
   btn.addEventListener("click",async()=>{
     const p=saveCreatorPhone($("#myPhone").value);
@@ -10065,6 +10236,14 @@ function wireMyCopy(){
       const r=formAt(b); if(!r) return;
       shareLink({mode:r.mode,title:cleanFormTitle(r.title),link:r.link,
         requiredSigners:[]});
+    }));
+  document.querySelectorAll("[data-my-remind]").forEach(b=>
+    b.addEventListener("click",()=>{
+      const r=(myFormsCache&&myFormsCache.forms[+b.dataset.myRemind])||null;
+      if(!r) return;
+      const text="שלום, תזכורת קטנה: הטופס «"+cleanFormTitle(r.title)+
+        "» עדיין לא הושלם. אפשר למלא מהטלפון כאן — מה שכבר מולא נשמר: "+r.link+". תודה!";
+      shareTextFallback(text,r.link,cleanFormTitle(r.title)+" — תזכורת");
     }));
   document.querySelectorAll("[data-my-open]").forEach(b=>
     b.addEventListener("click",()=>{
@@ -10099,7 +10278,7 @@ function renderManyTrackScreen(rec,opts){
     esc(rec.link)+'</textarea><button id="trackCopy">העתק קישור</button></div>'+
     '<div class="trackBtns">'+
     '<button id="trackWa" class="primary">💬 שלח בוואטסאפ</button>'+
-    '<button id="trackRefresh">↻ בדוק עכשיו מי מילא</button>'+
+    '<span class="autoNote">מתעדכן לבד</span>'+
     '<button id="trackTitleBtn">✎ כותרת לטופס</button></div>'+
     childrenHtml(rec)+myFormsHtml()+
     trackListHtml(rec.id)+'</div>';
@@ -10109,7 +10288,6 @@ function renderManyTrackScreen(rec,opts){
   wireChildDownloads($("#manyTrack"),rec);
   $("#trackCopy").addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
   $("#trackWa").addEventListener("click",()=>shareLink(rec));
-  $("#trackRefresh").addEventListener("click",()=>refreshTrackStatus(rec,false));
   const ttb=$("#trackTitleBtn");
   if(ttb) ttb.addEventListener("click",()=>
     askRecTitle(rec,()=>renderManyTrackScreen(rec,{})));
@@ -10167,7 +10345,8 @@ function renderTrackScreen(rec,opts){
       'value="'+esc(rec.toPhone||"")+'" aria-label="מספר טלפון של המשתמש הבא" style="direction:rtl;text-align:start" />'+
       '<button id="trackWa" class="primary">💬 שלח בוואטסאפ</button></div>'+
       '<div class="trackBtns">'+
-      '<button id="trackRefresh">↻ בדוק עכשיו אם מילא</button>'+
+      (done?"":'<button id="trackRemind" class="remindBtn">🔔 תזכורת בוואטסאפ</button>')+
+      '<span class="autoNote">מתעדכן לבד</span>'+
       '<button id="trackTitleBtn">✎ כותרת לטופס</button>'+
       '<button id="trackDl" class="'+(done?"primary":"")+'" '+(done?"":"disabled")+'>⬇ הורדת PDF חתום</button></div>'+
       '<div class="linkRow"><input id="trackEmail" inputmode="email" placeholder="מייל לשליחת הטופס החתום" '+
@@ -10205,7 +10384,16 @@ function renderTrackScreen(rec,opts){
     if(phone){ openWhatsApp(text,rec.link,phone); return; }
     await shareTextFallback(text,rec.link,rec.title+" — לחתימה");
   });
-  $("#trackRefresh").addEventListener("click",()=>refreshTrackStatus(rec,false));
+  const trm=$("#trackRemind");
+  if(trm) trm.addEventListener("click",async()=>{
+    rec.toPhone=phoneInp.value.trim(); saveTracked();
+    const text="שלום"+(rec.next?" "+rec.next:"")+", תזכורת קטנה: הטופס «"+
+      cleanFormTitle(rec.title)+"» עדיין לא הושלם. אפשר למלא כאן — מה שכבר מולא נשמר: "+
+      rec.link+". תודה!";
+    const phone=waPhone(rec.toPhone);
+    if(phone){ openWhatsApp(text,rec.link,phone); return; }
+    await shareTextFallback(text,rec.link,cleanFormTitle(rec.title)+" — תזכורת");
+  });
   const ttb2=$("#trackTitleBtn");
   if(ttb2) ttb2.addEventListener("click",()=>
     askRecTitle(rec,()=>renderTrackScreen(rec,{})));
@@ -10759,10 +10947,21 @@ async function initRemoteForm(){
     let visitor="";
     try{
       visitor=localStorage.getItem("vrkVisitor")||"";
-      if(!visitor){ visitor=Math.random().toString(36).slice(2)+Date.now().toString(36);
-        localStorage.setItem("vrkVisitor",visitor); }
+      if(!visitor){
+        const cm=document.cookie.match(/(?:^|; )vrkVisitor=([^;]+)/);
+        if(cm) visitor=decodeURIComponent(cm[1]);
+      }
+      if(!visitor) visitor=Math.random().toString(36).slice(2)+Date.now().toString(36);
+      try{ localStorage.setItem("vrkVisitor",visitor); }catch(e){}
+      try{ document.cookie="vrkVisitor="+encodeURIComponent(visitor)+
+        ";max-age=31536000;path=/;SameSite=Lax"; }catch(e){}
     }catch(e){}
-    const data=await apiJson("/api/forms/"+encodeURIComponent(id)+
+    let fetchId=id;
+    try{
+      const m=JSON.parse(localStorage.getItem("vrkSlotByTemplate")||"{}");
+      if(m[id]&&m[id]!==id) fetchId=m[id];
+    }catch(e){}
+    const data=await apiJson("/api/forms/"+encodeURIComponent(fetchId)+
       (visitor?"?visitor="+encodeURIComponent(visitor):""));
     const pack=data&&data.pack;
     if(!pack||pack.app!=="vrk-pdf"||!pack.pdfBase64) throw new Error("bad_pack");
@@ -10771,10 +10970,18 @@ async function initRemoteForm(){
        to that child, never to the shared template. */
     remoteFormId=(data.id&&typeof data.id==="string")?data.id:id;
     remoteTemplateId=(typeof data.templateId==="string")?data.templateId:"";
+    if(remoteTemplateId&&remoteFormId!==remoteTemplateId){
+      try{
+        const m=JSON.parse(localStorage.getItem("vrkSlotByTemplate")||"{}");
+        m[remoteTemplateId]=remoteFormId;
+        localStorage.setItem("vrkSlotByTemplate",JSON.stringify(m));
+      }catch(e){}
+    }
     /* opening the general link created MY slot: the address now
        points at the slot itself, so refresh / re-entry returns to
        the same slot and never spawns a new one */
-    if(data.templateId&&remoteFormId!==id) replaceFormUrl(remoteFormId);
+    if((data.templateId||fetchId!==id)&&remoteFormId!==id) replaceFormUrl(remoteFormId);
+    if(fetchId!==id&&!remoteTemplateId) remoteTemplateId=id;
     remoteMode=data.mode||(pack.meta&&pack.meta.mode)||"";
     remoteStatus=data.status||"";
     remoteCompleteState=data.status==="completed"?"done":"";
@@ -10862,7 +11069,14 @@ function remotePackObject(){
    while the next colour has not filled a thing. While a required
    side remains, the filler passes a fresh link onward instead
    (createPassLink). Nobody sends a file back. */
-async function saveRemoteProgress(){
+let remoteCompletePromise=null;
+function saveRemoteProgress(){
+  if(remoteCompletePromise) return remoteCompletePromise;
+  remoteCompletePromise=saveRemoteProgressInner()
+    .finally(()=>{ remoteCompletePromise=null; });
+  return remoteCompletePromise;
+}
+async function saveRemoteProgressInner(){
   if(!remoteFormId) return false;
   const missReq=missingRequired(fields.filter(f=>confirmedSigners.includes(f.signer)));
   if(missReq.length){ requiredBlockToast(missReq); return false; }
@@ -10870,8 +11084,9 @@ async function saveRemoteProgress(){
   if(!allSignersDone()) return false;
   const sig=JSON.stringify(fields.map(f=>[f.id,f.value]))+
     "|"+confirmedSigners.join(",");
-  if(sig===remoteSavedSig&&(remoteSaveState==="done"||remoteSaveState==="sending"))
-    return true;
+  if(sig===remoteSavedSig&&remoteSaveState==="done"){
+    setSaveState("הושלם ✓ נשמר בשרת",""); return true;
+  }
   if(!API_BASE){ remoteSaveState="error"; updateRemoteBanner(); return false; }
   if(autosaveTimer){ clearTimeout(autosaveTimer); autosaveTimer=null; }
   if(progressRetryTimer){ clearTimeout(progressRetryTimer); progressRetryTimer=null; }
