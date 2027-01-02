@@ -1897,6 +1897,63 @@ try{if(new URLSearchParams(location.search).get("form"))
     .doneOvSpin{animation:none}
     .fillProg>div{transition:none}
   }
+
+  /* ---- v2.2 live-test fixes: no horizontal overflow, locked
+     editor/modal background, small field buttons, clean saving ---- */
+  html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
+  body{width:100%}
+  #empty,.moreInner,.sendInner,.signInner,.finalInner{
+    width:100%;max-width:540px;margin-inline:auto;min-width:0}
+  .moreInner,.sendInner,.signInner,.finalInner{max-width:720px}
+  #empty{padding-inline:16px}
+  .actionCard,.drop,.homeBadges,.homeSteps,.moreCard,.ctlCard,.choiceCard{
+    width:100%;max-width:100%;min-width:0}
+  .aTxt{min-width:0;overflow-wrap:anywhere}
+  #tabBar{left:0;right:0;width:min(540px,100%);max-width:100%}
+  #tabBar .tabBtn{flex:1 1 0;min-width:0}
+  #sendMode,#signMode,#moreScreen,#finalApproval{
+    left:0;right:0;width:100%;max-width:100%}
+  header{width:100%;max-width:100%}
+  header .bar{max-width:100%;min-width:0}
+  .signerChips{max-width:100%;overflow-x:auto;overflow-y:hidden}
+  #dock{left:0;right:0;width:100%;max-width:100%}
+  #dock .tool{min-width:0}
+  body.hasDoc:not(.appHome),body.popOpen,body.modalOpen{overflow:hidden}
+  body.appHome:not(.popOpen):not(.modalOpen){overflow-y:auto}
+  #finishPop,#modal{padding:16px}
+  .finishBox,.modalBox{width:min(100%,560px);max-width:100%;
+    max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+  #miniBar{width:calc(100% - 16px);max-width:min(720px,calc(100% - 16px));
+    flex-wrap:wrap}
+  #miniBar button{min-width:0}
+  #propsBar{width:min(680px,100%);max-width:100%;
+    max-height:calc(100dvh - 12px)}
+  #propsBar .sheetActions{position:sticky;bottom:0;background:var(--panel);
+    padding:8px 0 calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:3}
+  .fieldX,.fieldDup{width:24px;height:24px;min-width:24px;min-height:24px;
+    font-size:13px;padding:0}
+  .fieldX::before,.fieldDup::before{inset:-3px}
+  .fieldDup svg{width:13px;height:13px}
+  .field .tag{min-height:18px;padding:0 4px;font-size:11px}
+  .field::before{inset:-6px}
+  #savePill{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;
+    max-width:min(92vw,420px)}
+  #doneOverlay{background:var(--bg);z-index:220}
+  body:has(#doneOverlay.on) #savePill,
+  body:has(#doneOverlay.on) #toast{display:none!important}
+  #draftCard{border:2px solid #15803d;background:#f0fdf4}
+  #draftCard .draftActs{display:grid;grid-template-columns:1fr auto;gap:8px;
+    margin-top:10px}
+  #draftCard .draftActs button{min-height:52px;border-radius:14px;font-weight:800}
+  @media (max-width:1023px){
+    #workspace{width:100%;max-width:100%}
+    #deskSide{display:none!important}
+  }
+  @media (min-width:1024px){
+    #workspace{max-width:calc(100vw - 384px)}
+    #miniBar{width:min(720px,calc(100vw - 410px))}
+  }
 </style>
 </head>
 <body>
@@ -1911,7 +1968,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.1</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.2</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -2117,6 +2174,14 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="aTxt"><span data-i18n="resumeDoc">המשך במסמך</span><small id="resumeName"></small></span>
     <span class="chev" aria-hidden="true">‹</span>
   </button>
+  <div class="moreCard" id="draftCard" hidden>
+    <h3>יש טיוטה שלא הסתיימה</h3>
+    <p id="draftTxt"></p>
+    <div class="draftActs">
+      <button type="button" id="draftContinue" class="primary">המשך מהטיוטה</button>
+      <button type="button" id="draftDelete">מחיקה</button>
+    </div>
+  </div>
   <div class="drop" id="drop">
     <button type="button" class="actionCard primaryCard" id="pickPdfBtn">
       <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -2141,7 +2206,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
   <ol class="homeSteps" aria-label="איך זה עובד"><li><b>1</b> מעלים PDF</li><li><b>2</b> מסמנים שדות</li><li><b>3</b> שולחים קישור</li></ol>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.1</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.2</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -2203,7 +2268,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 2.1</p>
+  <p class="privacy">גרסה 2.2</p>
  </div>
 </section>
 
@@ -3382,6 +3447,7 @@ async function loadPdf(bytes, name, opts){
      first paint already shows the final proportional size */
   if(!recipientOnly) fields.forEach(f=>{ if(f.value) autoFitFont(f); });
   $("#empty").style.display="none";
+  document.body.classList.remove("appHome");
   $("#toolbar").classList.add("on");
   $("#workspace").classList.add("on");
   document.body.classList.add("hasDoc");
@@ -4226,6 +4292,11 @@ function dedupeGeo(fields){
       if(ox<=0||oy<=0) return false;
       if(ox*oy>0.55*Math.min(o.w*o.h,f.w*f.h)) return true;
       if(ox>0.8*Math.min(o.w,f.w)&&oy>0.4*Math.min(o.h,f.h)) return true;
+      /* vector + raster + label passes can describe the SAME line
+         a few points apart: same row + real x-overlap = one field */
+      const rowGap=Math.abs((o.y+o.h/2)-(f.y+f.h/2));
+      if(rowGap<Math.max(12,0.65*Math.min(o.h,f.h))&&
+         ox>0.25*Math.min(o.w,f.w)) return true;
       const cx=f.x+f.w/2,cy=f.y+f.h/2;
       return cx>o.x&&cx<o.x+o.w&&cy>o.y&&cy<o.y+o.h;
     });
@@ -4376,6 +4447,29 @@ function geoToCandidate(p,g,items){
   if(g.required) f.required=true;
   f._geo=g.kind;
   return f;
+}
+function normFieldLabel(v){
+  return String(v||"").replace(/[\s:：_-]+/g,"").toLowerCase();
+}
+function sameDetectedField(a,b){
+  if(!a||!b||a.page!==b.page) return false;
+  const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
+  const oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
+  if(ox>0&&oy>0&&ox*oy>0.16*Math.min(a.w*a.h,b.w*b.h)) return true;
+  const rowGap=Math.abs((a.y+a.h/2)-(b.y+b.h/2));
+  if(rowGap<28&&ox>0.2*Math.min(a.w,b.w)) return true;
+  return a.type===b.type&&normFieldLabel(a.label)&&
+    normFieldLabel(a.label)===normFieldLabel(b.label)&&rowGap<36&&
+    Math.abs((a.x+a.w/2)-(b.x+b.w/2))<90;
+}
+function dedupeCandidates(list){
+  const out=[];
+  for(const c of list||[]){
+    const i=out.findIndex(o=>sameDetectedField(o,c));
+    if(i<0) out.push(c);
+    else if(c.w*c.h>out[i].w*out[i].h) out[i]=c;
+  }
+  return out;
 }
 function detectFields(){
   if(smartCache) return Promise.resolve(smartCache);
@@ -4559,7 +4653,7 @@ async function detectFieldsInner(){
     smartTextTotal<5&&!window.__smartTruncated;
   if(smartIncomplete){ smartIncomplete=false; return cands.slice(0,220); }
   if(cands.length>220) window.__smartTruncated=true;
-  smartCache=cands
+  smartCache=dedupeCandidates(cands)
     .sort((a,b)=>a.page-b.page||Math.round((a.y+a.h/2)/30)-Math.round((b.y+b.h/2)/30)||((a.type==="signature"?1:0)-(b.type==="signature"?1:0))||(rtl?b.x-a.x:a.x-b.x))
     .slice(0,220);
   return smartCache;
@@ -4581,7 +4675,8 @@ async function applySmartDetection(){
   try{
     const found=await detectFields();
     hideSmartBanner();
-    const fresh=found.filter(c=>!fields.some(f=>f.page===c.page&&overlaps(f,c)));
+    const fresh=dedupeCandidates(found)
+      .filter(c=>!fields.some(f=>sameDetectedField(f,c)));
     if(!fresh.length){
       if(window.__smartTruncated&&!fields.length)
         toast("הקובץ גדול — הזיהוי חלקי ולא מצא שדות בחלק שנסרק. הוסיפו שדות ידנית: הקישו על מקום במסמך.");
@@ -4829,9 +4924,11 @@ function renderFields(){
       '<span class="tag" style="background:'+color+'" title="'+esc(displaySigner(f.signer))+' · '+esc(f.label)+' — הקשה לבחירת צבע ליד הסימון">'+
         TYPE_ICON[f.type]+(f.required?'<span class="reqStar" title="שדה חובה">✱</span>':"")+'</span>'+
       inner+
+      (f.id===selectedId?
       '<button class="fieldDup" title="שכפול השדה — הקישו וגררו את העותק למקום הנכון" aria-label="שכפול שדה '+esc(f.label)+' וגרירת העותק">'+
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'+
-      '<button class="fieldX" title="הסרת השדה" aria-label="הסרת שדה '+esc(f.label)+'">✕</button>'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>':"")+
+      ((f.id===selectedId||reviewMode)?
+      '<button class="fieldX" title="הסרת השדה" aria-label="הסרת שדה '+esc(f.label)+'">✕</button>':"")+
       '<span class="handle handleL" data-side="l" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>'+
       '<span class="handle handleR" data-side="r" title="גררו את העיגול לשליטה בגודל אזור הכתיבה" aria-hidden="true"></span>';
     el.addEventListener("pointerdown", ev=>onFieldPointerDown(ev,f,el));
@@ -5822,6 +5919,7 @@ function savePillEl(){
 }
 let saveBusyWatchdog=null;
 function retrySaveNow(){
+  progressFailStreak=0;
   setSaveState("שומר…","busy");
   try{
     if(remoteFormId){
@@ -5887,7 +5985,8 @@ function saveStateHtml(){
 const DRAFT_KEY="vrk-pdf-draft-";
 const FILLERS_KEY="vrk-pdf-fillers";
 let autosaveTimer=null, progressRetryTimer=null, progressBusy=false,
-    progressQueued=false, progressSavedSig="", remoteTemplateId="";
+    progressQueued=false, progressSavedSig="", remoteTemplateId="",
+    progressFailStreak=0;
 /* the filler's phone, written at the link entry: the name is
    already inside the form, the phone is the key back to this slot
    and what lets whoever checks reach them (or their partner) on
@@ -5993,7 +6092,7 @@ async function pushProgressToServer(force){
       {method:"POST",headers:{"Content-Type":"application/json"},
        body:JSON.stringify({pack:remotePackObject(),
          phone:cleanPhone(myPhone)||""})});
-    progressSavedSig=sig;
+    progressSavedSig=sig; progressFailStreak=0;
     if(remoteCompleteState!=="done"){
       remoteSaveState="saved"; updateRemoteBanner();
       setSaveState("נשמר בשרת ✓","");
@@ -6007,12 +6106,20 @@ async function pushProgressToServer(force){
       return true;
     }
     if(remoteCompleteState!=="done"){
-      remoteSaveState="error"; updateRemoteBanner();
-      setSaveState("⚠️ לא נשמר — נסו שוב","err");
+      progressFailStreak++;
+      /* transient server/network hiccups retry quietly first —
+         the red banner appears only after repeated failure */
+      if(progressFailStreak<3){
+        remoteSaveState="sending"; updateRemoteBanner();
+        setSaveState("שומר בשרת…","busy");
+      }else{
+        remoteSaveState="error"; updateRemoteBanner();
+        setSaveState("⚠️ לא נשמר — נסו שוב","err");
+      }
       if(progressRetryTimer) clearTimeout(progressRetryTimer);
       progressRetryTimer=setTimeout(()=>{
-        progressRetryTimer=null; pushProgressToServer();
-      },4000);
+        progressRetryTimer=null; pushProgressToServer(true);
+      },progressFailStreak<3?1800:5000);
     }
     return false;
   }finally{
@@ -6098,6 +6205,75 @@ document.addEventListener("visibilitychange",()=>{
 });
 window.addEventListener("pagehide",flushAutosave);
 
+
+/* ---- editor draft: refresh/crash mid-editing loses nothing.
+   PDF bytes + fields live in IndexedDB on this device only;
+   home offers to continue or delete. Remote/recipient forms
+   already resume from the server and are never drafted here. ---- */
+let editorDraftTimer=null, editorDraftCache=null;
+function draftDb(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){ reject(new Error("no idb")); return; }
+    const req=indexedDB.open("vrk-pdf-sign",1);
+    req.onupgradeneeded=()=>{ req.result.createObjectStore("drafts"); };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function draftStore(mode,value){
+  const db=await draftDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("drafts",mode);
+    const st=tx.objectStore("drafts");
+    const req=mode==="readwrite"
+      ? (value===null?st.delete("editor"):st.put(value,"editor"))
+      : st.get("editor");
+    req.onsuccess=()=>resolve(req.result||null);
+    req.onerror=()=>reject(req.error);
+    tx.oncomplete=()=>db.close();
+  });
+}
+function scheduleEditorDraft(){
+  if(recipientOnly||remoteFormId||!pdfBytes||!pdfDoc) return;
+  if(editorDraftTimer) clearTimeout(editorDraftTimer);
+  editorDraftTimer=setTimeout(async()=>{
+    editorDraftTimer=null;
+    if(recipientOnly||remoteFormId||!pdfBytes) return;
+    try{
+      const draft={t:Date.now(),name:fileName,
+        bytes:pdfBytes.buffer.slice(pdfBytes.byteOffset,
+          pdfBytes.byteOffset+pdfBytes.byteLength),
+        fields:JSON.parse(JSON.stringify(fields)),
+        confirmed:confirmedSigners.slice(),
+        meta:docMeta,signer:currentSigner};
+      await draftStore("readwrite",draft);
+      editorDraftCache=draft; refreshDraftCard();
+    }catch(e){}
+  },500);
+}
+async function refreshDraftCard(){
+  const card=$("#draftCard"); if(!card) return;
+  if(recipientOnly||remoteFormId){ card.hidden=true; return; }
+  try{
+    if(!editorDraftCache) editorDraftCache=await draftStore("readonly");
+  }catch(e){ editorDraftCache=null; }
+  const d=editorDraftCache;
+  if(!d||!d.bytes){ card.hidden=true; return; }
+  /* the open document IS the draft — no need to offer it */
+  if(pdfDoc&&d.name===fileName&&fields.length===(d.fields||[]).length){
+    card.hidden=true; return;
+  }
+  $("#draftTxt").textContent="«"+(d.name||"מסמך")+"» · "+
+    ((d.fields||[]).length)+" שדות · נשמרה "+
+    new Date(d.t||Date.now()).toLocaleString("he-IL");
+  card.hidden=false;
+}
+async function clearEditorDraft(){
+  editorDraftCache=null;
+  try{ await draftStore("readwrite",null); }catch(e){}
+  refreshDraftCard();
+}
+
 /* history */
 function commitHistory(){
   history=history.slice(0,hIndex+1);
@@ -6105,6 +6281,7 @@ function commitHistory(){
   if(history.length>60) history.shift();
   hIndex=history.length-1;
   $("#undoBtn").disabled = hIndex<=0;
+  scheduleEditorDraft();
   scheduleAutosave();   /* every change saves by itself, right away */
 }
 function undo(){
@@ -6492,6 +6669,18 @@ function syncFillToField(f){
   if(idx>=0&&idx!==fillIndex){ fillIndex=idx; fillFocus=false; renderFillSheet(); }
 }
 function fillCurrent(){ const q=myQueue(fillSigner); return q[clamp(fillIndex,0,Math.max(0,q.length-1))]; }
+function confirmFinishIfIncomplete(queue, proceed){
+  const list=(queue||[]).filter(Boolean);
+  const empty=list.filter(f=>!fieldFilled(f));
+  const sigs=list.filter(f=>f.type==="signature");
+  const noSig=sigs.length>0&&!sigs.some(f=>fieldFilled(f));
+  if(!empty.length&&!noSig){ proceed(); return; }
+  const parts=[];
+  if(empty.length) parts.push("נשארו "+empty.length+" שדות ריקים");
+  if(noSig) parts.push("בלי חתימה");
+  askConfirm(parts.join(", ")+". לסיים בכל זאת?",
+    "סיום בכל זאת","המשך מילוי",proceed);
+}
 function finishFillSide(){
   markFinished(fillSigner);
   scheduleAutosave();   /* finished state saves to the server immediately */
@@ -6587,7 +6776,7 @@ function renderFillSheet(){
     if(cur&&isDateField(cur)){ if(cur.autoDate){ cur.value=null; cur.autoDate=false; } cur.dateCleared=true; }
     const qq=myQueue(fillSigner);
     if(fillIndex<qq.length-1){ fillIndex++; fillFocus=true; renderFillSheet(); }
-    else finishFillSide();
+    else confirmFinishIfIncomplete(qq,finishFillSide);
   };
   $("#fillSkip").addEventListener("click",skipFillField);
   $("#fillDone").addEventListener("click",()=>{
@@ -6600,7 +6789,7 @@ function renderFillSheet(){
       renderFillSheet(); return;
     }
     stripUnconfirmedAutoDates();
-    finishFillSide();
+    confirmFinishIfIncomplete(myQueue(fillSigner),finishFillSide);
   });
   wireMore("fill",(act,arg)=>{
     if(act==="skip"){ skipFillField(); }
@@ -7954,23 +8143,45 @@ document.addEventListener("keydown",e=>{
 });
 
 /* modal */
-let modalCb=null;
+let modalCb=null, modalConfirmCb=null;
+function askConfirm(title, okLabel, cancelLabel, cb){
+  $("#modalTitle").textContent=title;
+  const mi=$("#modalInput"); mi.hidden=true;
+  $("#modalOk").textContent=okLabel||"אישור";
+  $("#modalCancel").textContent=cancelLabel||"ביטול";
+  $("#modal").classList.add("on");
+  document.body.classList.add("modalOpen");
+  modalConfirmCb=cb; modalCb=null;
+  setTimeout(()=>$("#modalOk").focus({preventScroll:true}),50);
+}
+function closeModal(){
+  $("#modal").classList.remove("on");
+  document.body.classList.remove("modalOpen");
+  $("#modalInput").hidden=false;
+  $("#modalOk").textContent="אישור";
+  $("#modalCancel").textContent="ביטול";
+  modalCb=null; modalConfirmCb=null;
+}
 function askText(title, initial, cb){
   $("#modalTitle").textContent=title;
   const mi=$("#modalInput");
   mi.type="text"; mi.inputMode=""; mi.placeholder=""; mi.dir=""; mi.style.textAlign="";
-  mi.value=initial||"";
+  mi.value=initial||""; mi.hidden=false;
+  $("#modalOk").textContent="אישור";
+  $("#modalCancel").textContent="ביטול";
   $("#modal").classList.add("on");
-  modalCb=cb;
+  document.body.classList.add("modalOpen");
+  modalCb=cb; modalConfirmCb=null;
   setTimeout(()=>{ $("#modalInput").focus(); $("#modalInput").select(); },50);
 }
 $("#modalOk").addEventListener("click",()=>{
   const v=$("#modalInput").value.trim();
-  $("#modal").classList.remove("on");
-  if(v && modalCb) modalCb(v);
-  modalCb=null;
+  const cb=modalCb, ccb=modalConfirmCb;
+  closeModal();
+  if(ccb) ccb();
+  else if(v && cb) cb(v);
 });
-$("#modalCancel").addEventListener("click",()=>{ $("#modal").classList.remove("on"); modalCb=null; });
+$("#modalCancel").addEventListener("click",closeModal);
 $("#modalInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#modalOk").click(); });
 $("#addSignerBtn").addEventListener("click",()=>{
   const next="חותם "+(signersList().length+1);
@@ -8824,9 +9035,11 @@ async function renderCard(){
     const miss=requiredBlockToast(signQueue);
     if(miss.length){ signIndex=signQueue.indexOf(miss[0]); renderCard(); return; }
     stripUnconfirmedAutoDates();
-    markFinished([...new Set(signQueue.map(x=>x.signer))]);
-    scheduleAutosave();   /* finished state saves to the server immediately */
-    showFinalApproval("סיימתי ✓",()=>renderSummary());
+    confirmFinishIfIncomplete(signQueue,()=>{
+      markFinished([...new Set(signQueue.map(x=>x.signer))]);
+      scheduleAutosave();
+      showFinalApproval("סיימתי ✓",()=>renderSummary());
+    });
   };
   const skipCardField=()=>{
     if(f.required&&!fieldFilled(f)){
@@ -11341,6 +11554,17 @@ $("#downloadBtn").addEventListener("click",downloadCurrentPdf);
 $("#trackBtn").addEventListener("click",()=>openTrackScreen());
 $("#creatorPhoneHomeBtn").addEventListener("click",()=>askCreatorPhone());
 refreshCreatorPhoneHome();
+refreshDraftCard();
+$("#draftContinue").addEventListener("click",async()=>{
+  const d=editorDraftCache||await draftStore("readonly").catch(()=>null);
+  if(!d||!d.bytes){ toast("הטיוטה לא נמצאה."); refreshDraftCard(); return; }
+  const ok=await loadPdf(new Uint8Array(d.bytes),d.name||"מסמך",
+    {fields:d.fields||[],confirmed:d.confirmed||[],meta:d.meta||null});
+  if(ok){ toast("הטיוטה נפתחה — ממשיכים מאיפה שעצרתם ✓"); refreshDraftCard(); }
+});
+$("#draftDelete").addEventListener("click",async()=>{
+  await clearEditorDraft(); toast("הטיוטה נמחקה.");
+});
 $("#trackHomeBtn").addEventListener("click",()=>{
   if(pdfDoc&&fields.length) openControlScreen(); else openTrackScreen(); });
 initRemoteForm();
@@ -11826,7 +12050,7 @@ $("#sampleBtn").addEventListener("click",async()=>{
   const bytes=await doc.save();
   uid=1;
   const ok=await loadPdf(bytes,"טופס-לדוגמה",{fields:[]});
-  if(ok) toast("טופס לדוגמה מוכן ✓ ✨ «הכול» מסמן את כל השדות בכחול.");
+  if(ok) toast("טופס לדוגמה מוכן ✓ השדות מסומנים אוטומטית בכחול.");
   else toast("לא הצלחנו לפתוח את טופס הדוגמה. נסו שוב.");
   }catch(e){
     toast("לא הצלחנו להכין טופס לדוגמה. בדקו חיבור ונסו שוב.");
