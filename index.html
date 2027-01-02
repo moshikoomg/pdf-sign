@@ -581,6 +581,40 @@ try{if(new URLSearchParams(location.search).get("form"))
     display:flex;align-items:center;justify-content:center;font-size:28px;color:#16337a;font-weight:800;flex:none}
   .checkBig.on{border-color:var(--good);border-style:solid}
   .checkBig.on .box{border-color:var(--good)}
+  /* ---- clean digital form filling (1.2): the filler sees a regular
+     digital form — one big field card, label above, large writing
+     area below. The original page is only a small preview showing
+     where the value lands; values still embed exactly in the
+     creator's marked positions in the final PDF. ---- */
+  .formScroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
+    gap:10px;padding:12px 12px 10px;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
+  .formCard{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:18px 16px 16px;display:grid;gap:10px}
+  .formCardLabel{font-size:27px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+  .formCardHint{color:var(--muted);font-size:14.5px;font-weight:600;line-height:1.4}
+  .formCard input[type=text],.formCard input[type=date]{width:100%;font-size:24px;
+    font-weight:700;padding:14px;min-height:66px;border-radius:14px;box-sizing:border-box}
+  .formCard .checkBig{min-height:84px;font-size:21px;border-radius:16px}
+  .formCard .checkBig .box{width:48px;height:48px;font-size:34px}
+  .formCard .padWrap canvas{height:min(38dvh,380px)}
+  .previewWrap{display:grid;gap:5px}
+  .previewCap{color:var(--muted);font-size:13px;font-weight:700;text-align:center}
+  .fillScreen .docStage{flex:none;height:21dvh;min-height:118px;border:1px solid var(--line);
+    border-radius:16px;background:var(--panel)}
+  .fillScreen.sigBig .docStage{flex:none;height:14dvh;min-height:92px}
+  .fillScreen.sigBig .padWrap canvas{height:min(38dvh,380px)}
+  .fillScreen .fillPanel{border-top:none;box-shadow:none;background:transparent;
+    max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
+  #fillSheet{max-height:82dvh}
+  #fillSheet .formCard{box-shadow:none;border:none;padding:8px 4px 2px}
+  #fillSheet .formCard input[type=text],#fillSheet .formCard input[type=date]{font-size:24px;min-height:66px;padding:14px}
+  #fillSheetInner .formCard .checkBig{min-height:84px}
+  @media (max-width:640px){
+    .formCardLabel{font-size:24px}
+    .formCard input[type=text],.formCard input[type=date]{font-size:22px;min-height:62px}
+    .fillScreen .docStage{height:19dvh}
+  }
+
   .signerPick{display:flex;flex-direction:column;gap:10px;margin-top:16px}
   .signerPick button{justify-content:flex-start;min-height:64px;font-size:17px;border-radius:14px;padding:12px 16px;text-align:start;flex-wrap:wrap}
   .signerPick .meta{margin-inline-start:auto;font-size:13.5px;color:var(--muted);font-weight:500}
@@ -1621,7 +1655,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1ד · שדה קרוב וממוקד עם הקשר, כתב לא ענק · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.2 · מילוי כמו טופס דיגיטלי נקי, שדה אחד גדול בכל פעם, העמוד רק תצוגה מקדימה · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1842,7 +1876,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.1ד · שדה קרוב וממוקד עם הקשר, כתב לא ענק · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.2 · מילוי כמו טופס דיגיטלי נקי, שדה אחד גדול בכל פעם, העמוד רק תצוגה מקדימה · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1904,7 +1938,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 1.1.2027ד · שדה קרוב וממוקד עם הקשר, כתב לא ענק · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</p>
+  <p class="privacy">גרסה 1.2 · מילוי כמו טופס דיגיטלי נקי, שדה אחד גדול בכל פעם, העמוד רק תצוגה מקדימה · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</p>
  </div>
 </section>
 
@@ -5971,7 +6005,7 @@ function renderFillSheet(){
   if(kindOf(f)==="date") menuItems.push(["today","היום ("+formatDate(todayIso())+")"]);
   if(f.value) menuItems.push(["clear","נקה"]);
   if(f.type==="signature") menuItems.push(["upload","העלאת תמונת חתימה"]);
-  menuItems.push(["zoom",fillWide?"🔍 קרוב לשדה":"🔍 עמוד מלא"]);
+  menuItems.push(["zoom",fillWide?"🔍 עמוד מלא":"🔍 קרוב לשדה"]);
   sheet.classList.add("on");
   /* signature only: the sheet grows so the pad fills most of the
      screen; every other field keeps the slim panel */
@@ -5979,13 +6013,15 @@ function renderFillSheet(){
   document.body.classList.add("fillMode");
   /* form above, panel below: input, kind row + size, Next. Nothing else. */
   $("#fillSheetInner").innerHTML=
-    '<div class="fillTop"><span class="ttl">'+esc(f.label)+'</span>'+
+    '<div class="fillTop"><span class="ttl">מילוי טופס</span>'+
     '<span class="cnt" id="fillCountTxt">שדה '+(fillIndex+1)+' מתוך '+q.length+
     ' · מולאו '+done+' מתוך '+q.length+'</span>'+saveStateHtml()+
     moreMenuHtml("fill",menuItems)+
     '<button id="fillClose" aria-label="סגירת המילוי וחזרה לעריכה">✕</button></div>'+
     '<div class="fillProg"><div id="fillProgBar" style="width:'+(done/q.length*100)+'%"></div></div>'+
-    inputHtml+autoDateNoteHtml(f)+
+    '<div class="formCard"><div class="formCardLabel">'+esc(f.label)+'</div>'+
+    '<div class="formCardHint">מלאו כאן, כמו טופס דיגיטלי רגיל — זה יופיע על הטופס במקום המסומן.</div>'+
+    inputHtml+autoDateNoteHtml(f)+'</div>'+
     ctlHtml("fill",f)+
     '<div class="fillNav">'+
     '<button type="button" id="fillBack" class="backBtn" '+(fillIndex===0?"disabled ":"")+
@@ -5995,7 +6031,7 @@ function renderFillSheet(){
       'aria-label="סיימתי — סיום גם בלי למלא או לחתום על הכול">סיימתי ✓</button>'+
     '<button id="fillNext" class="primary nextBtn">הבא ←</button>'+
     '</div>';
-  setZoom(finalPreview||fillWide?1:(userZoom?zoom:fillZoomFor(f)));   /* 👁 סופי = whole page; a hand-chosen size stays */
+  setZoom(userZoom?zoom:(fillWide?fillZoomFor(f):1));   /* clean form card is primary; page behind = whole-page preview, close crop only on demand */
   renderFields();
   ensureFieldVisible(f);
   requestAnimationFrame(()=>ensureFieldSafe(f));
@@ -8056,14 +8092,20 @@ async function renderCard(){
     '<div class="fillTop">'+(recipientOnly
       ? '<span style="width:38px;flex:none"></span>'
       : '<button id="signBack" aria-label="יציאה">→</button>')+
-    '<span class="ttl">'+esc(f.label)+'</span>'+
+    '<span class="ttl">מילוי טופס</span>'+
     '<span class="cnt" id="cardCountTxt">שדה '+(signIndex+1)+' מתוך '+total+
     ' · מולאו '+filledCount+' מתוך '+total+'</span>'+saveStateHtml()+
     moreMenuHtml("card",menuItems)+'</div>'+
     '<div class="fillProg"><div id="cardProgBar" style="width:'+(filledCount/total*100)+'%"></div></div>'+
-    '<div class="docStage" id="docStage" aria-label="הטופס — גרירה מזיזה את התצוגה בלבד">'+
-      '<div class="docStageInner" id="docStageInner"></div></div>'+
-    '<div class="fillPanel">'+inputHtml+autoDateNoteHtml(f)+
+    '<div class="formScroll">'+
+    '<div class="formCard"><div class="formCardLabel">'+esc(f.label)+'</div>'+
+    '<div class="formCardHint">מלאו כאן, כמו טופס דיגיטלי רגיל — זה יופיע על הטופס במקום המסומן.</div>'+
+    inputHtml+autoDateNoteHtml(f)+'</div>'+
+    '<div class="previewWrap"><div class="previewCap">כך זה יופיע על הטופס</div>'+
+    '<div class="docStage" id="docStage" aria-label="תצוגה מקדימה של הטופס — גרירה מזיזה את התצוגה בלבד">'+
+      '<div class="docStageInner" id="docStageInner"></div></div></div>'+
+    '</div>'+
+    '<div class="fillPanel">'+
     ctlHtml("card",f)+
     '<div class="fillNav">'+
     '<button type="button" id="cardBack" class="backBtn" '+(signIndex===0?"disabled ":"")+'aria-label="אחורה — חזרה לשדה הקודם">→ אחורה</button>'+
