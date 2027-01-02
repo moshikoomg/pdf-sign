@@ -2013,7 +2013,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.5</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.6</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -2251,7 +2251,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
   <ol class="homeSteps" aria-label="איך זה עובד"><li><b>1</b> מעלים PDF</li><li><b>2</b> מסמנים שדות</li><li><b>3</b> שולחים קישור</li></ol>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.5</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.6</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -2313,7 +2313,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 2.5</p>
+  <p class="privacy">גרסה 2.6</p>
  </div>
 </section>
 
@@ -10766,11 +10766,13 @@ async function loadMyForms(p,force){
     myFormsCache.newTotal=newTotal;
     const sub=$("#trackHomeSub");
     if(sub&&newTotal) sub.textContent=newTotal+" השלמות חדשות מאז הביקור האחרון ✓";
-    /* already looking at הטפסים שלי / שליטה: seen now, badge clears,
-       while newById stays for the list being rendered */
-    if($("#sendMode").classList.contains("on")||
-       $("#signMode").classList.contains("on"))
-      markMyFormsSeen();
+    /* NO auto-mark here (2.6 fix): #signMode is shared by the fill
+       screen and the control screen, so a silent fetch finishing
+       while the creator-as-filler completes a form on this same
+       device marked the new completion "seen" and the tab badge
+       never appeared. Seen is marked ONLY by a real opening of
+       הטפסים שלי / שליטה: the tab click, openTrackScreen and
+       openControlScreen each call markMyFormsSeen() themselves. */
   }catch(e){
     const prev=(myFormsCache&&myFormsCache.phone===p)?myFormsCache:null;
     myFormsCache={phone:p,
