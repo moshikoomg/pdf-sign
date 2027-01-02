@@ -4323,6 +4323,11 @@ async function detectFieldsInner(){
     /* last word: no labelled fill line (תאריך/חתימה/שם/ת״ז) is
        left without a field, whatever earlier passes decided */
     geo=dedupeGeo(completeLabelLines(geo,segs,items,p,rtl,rp));
+    if(widgets.length) geo=geo.filter(g=>g.kind==="acro"||!widgets.some(w=>{
+      const ox=Math.min(w.x+w.w,g.x+g.w)-Math.max(w.x,g.x);
+      const oy=Math.min(w.y+w.h,g.y+g.h)-Math.max(w.y,g.y);
+      return ox>0&&oy>0&&ox*oy>0.25*Math.min(w.w*w.h,g.w*g.h);
+    }));
     for(const g of geo) cands.push(geoToCandidate(p,g,items));
   }
   const rtl=docIsRtl();
