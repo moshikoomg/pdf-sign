@@ -1736,7 +1736,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.8</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.9</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1964,7 +1964,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
   <ol class="homeSteps" aria-label="איך זה עובד"><li><b>1</b> מעלים PDF</li><li><b>2</b> מסמנים שדות</li><li><b>3</b> שולחים קישור</li></ol>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.8</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.9</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -2026,7 +2026,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 1.8</p>
+  <p class="privacy">גרסה 1.9</p>
  </div>
 </section>
 
@@ -4329,7 +4329,7 @@ async function detectFieldsInner(){
   if(smartIncomplete){ smartIncomplete=false; return cands.slice(0,220); }
   if(cands.length>220) window.__smartTruncated=true;
   smartCache=cands
-    .sort((a,b)=>a.page-b.page||Math.round(a.y/18)-Math.round(b.y/18)||(rtl?b.x-a.x:a.x-b.x))
+    .sort((a,b)=>a.page-b.page||Math.round((a.y+a.h)/18)-Math.round((b.y+b.h)/18)||(rtl?b.x-a.x:a.x-b.x))
     .slice(0,220);
   return smartCache;
 }
@@ -6129,7 +6129,7 @@ let fillOrder=null;   /* snapshot of the fill queue order, taken on open */
 function myQueue(name){
   const rtl=docIsRtl();
   const sorted=fields.filter(f=>f.signer===name)
-               .sort((a,b)=>a.page-b.page||Math.round(a.y/18)-Math.round(b.y/18)||(rtl?b.x-a.x:a.x-b.x));
+               .sort((a,b)=>a.page-b.page||Math.round((a.y+a.h)/18)-Math.round((b.y+b.h)/18)||(rtl?b.x-a.x:a.x-b.x));
   /* while filling, the order is FROZEN: dragging the current field
      past the next one must not re-sort the queue mid-drag and turn
      "current field" into a different field under the finger */
@@ -8081,7 +8081,7 @@ function startCards(filter){
   const rtlQ=docIsRtl();
   signQueue=fields.filter(f=>!filter||
     (Array.isArray(filter)?filter.includes(f.signer):f.signer===filter))
-                  .sort((a,b)=>a.page-b.page||Math.round(a.y/18)-Math.round(b.y/18)||(rtlQ?b.x-a.x:a.x-b.x));
+                  .sort((a,b)=>a.page-b.page||Math.round((a.y+a.h)/18)-Math.round((b.y+b.h)/18)||(rtlQ?b.x-a.x:a.x-b.x));
   if(!signQueue.length){ toast("אין שדות לחותם הזה."); return; }
   /* no prefill: each date appears only on arrival at its field */
   const firstEmpty=signQueue.findIndex(f=>!f.value);
@@ -8949,10 +8949,23 @@ async function buildSignedPdfBlob(optFields,optBytes){
        the signed file. Strip annotations + AcroForm instead — the
        printed page underneath stays clean, values draw on top. */
     try{
+      const form=doc.getForm();
+      for(const field of form.getFields().slice()){
+        let v=null; try{ v=field.acroField.getValue(); }catch(e){}
+        const empty=!v||v.toString()==="/Off"||v.toString()==="()";
+        if(empty){ try{ form.removeField(field); }catch(e){} }
+      }
+      if(form.getFields().length) form.flatten();
       const annots=PDFLib.PDFName.of("Annots");
       for(const page of doc.getPages()) page.node.delete(annots);
       doc.catalog.delete(PDFLib.PDFName.of("AcroForm"));
-    }catch(e){}
+    }catch(e){
+      try{
+        const annots=PDFLib.PDFName.of("Annots");
+        for(const page of doc.getPages()) page.node.delete(annots);
+        doc.catalog.delete(PDFLib.PDFName.of("AcroForm"));
+      }catch(e2){}
+    }
     const textFont=await loadTextFont(doc);
     const embedCache=new Map();
     const embedPngCached=async(u)=>{
@@ -8985,9 +8998,9 @@ async function buildSignedPdfBlob(optFields,optBytes){
       const crop=page.getCropBox(), rot=((page.getRotation().angle%360)+360)%360;
       const W0=crop.width, H0=crop.height;
       let dx, dy, deg=0;
-      if(rot===90){ dx=W0-yTop; dy=x; deg=90; }
-      else if(rot===180){ dx=W0-x; dy=yTop+h; deg=180; }
-      else if(rot===270){ dx=yTop; dy=H0-x; deg=270; }
+      if(rot===90){ dx=yTop+h; dy=x; deg=90; }
+      else if(rot===180){ dx=W0-x; dy=H0-yTop; deg=180; }
+      else if(rot===270){ dx=W0-yTop-h; dy=H0-x; deg=270; }
       else { dx=x; dy=H0-yTop-h; }
       if(drawText!=null){
         ensureStyle(f);
