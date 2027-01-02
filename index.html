@@ -1991,14 +1991,43 @@ try{if(new URLSearchParams(location.search).get("form"))
     .ownerTable .whoCell{flex-wrap:wrap}
     .ownerTable .whoCell small{flex-basis:100%;text-align:end}
   }
-  /* numeric badge on the הטפסים שלי tab */
-  #tabBar .tabBtn{position:relative}
-  .tabBadge{position:absolute;top:2px;inset-inline-end:calc(50% - 26px);
-    min-width:20px;height:20px;padding:0 5px;border-radius:999px;
-    background:#dc2626;color:#fff;font-size:12px;font-weight:800;
+  /* numeric badge on the הטפסים שלי tab — 2.7: anchored to the
+     tab's top corner (not a centred calc that could drift off the
+     icon), white ring so it reads on any tab state, pointer-events
+     off so it never eats the tap, and updateSendTabBadge also sets
+     an inline display so no stray cascade can hide a live badge */
+  #tabBar .tabBtn{position:relative;overflow:visible}
+  .tabBadge{position:absolute;top:1px;inset-inline-end:7px;
+    min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+    background:#dc2626;color:#fff;font-size:13px;font-weight:800;
     display:none;align-items:center;justify-content:center;line-height:1;
-    box-shadow:0 2px 6px rgba(220,38,38,.45);z-index:2}
+    border:2px solid #fff;pointer-events:none;
+    box-shadow:0 2px 6px rgba(220,38,38,.45);z-index:5}
   .tabBadge.on{display:inline-flex}
+  /* ===== 2.7 slim modern (Moshe): fewer words, calmer sizes, one
+     accent, airy cards. One primary action per screen; secondary
+     explanations that the icon/context already says are hidden. */
+  .appHello{font-size:clamp(24px,6vw,32px);letter-spacing:-.02em;margin:10px 0 4px}
+  .appHelloSub{font-size:14.5px;margin:0 0 14px}
+  .appSub{font-size:12.5px}
+  .homeBadges{display:none!important}
+  .dropHint{display:none}
+  .actionCard{min-height:54px;padding:10px 14px;border-radius:16px;
+    box-shadow:0 1px 3px rgba(16,40,24,.06)}
+  .actionCard .aTxt small{font-size:12px}
+  .bigBtn{min-height:48px}
+  .choiceBtn{min-height:52px;padding:10px 14px}
+  .choiceBtn small{display:none}
+  .card{border-radius:18px;box-shadow:0 2px 10px rgba(16,40,24,.06)}
+  .tabBtn{min-height:50px;font-size:12px}
+  .tabBtn svg{width:23px;height:23px}
+  .tabBtn .plusDisc{width:44px;height:44px;margin-top:-18px}
+  .homeSteps{margin:10px 0 4px}
+  .formCardLabel{font-size:20px}
+  .secTitle{font-size:17px;margin:18px 0 8px}
+  .step p,.modeCard p,.use p{display:none}
+  .privacy{font-size:12px}
+  .moreCard p,.moreCard li{font-size:13.5px}
 </style>
 </head>
 <body>
@@ -2013,7 +2042,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.6</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.7</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -2213,7 +2242,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button type="button" class="installPill installBtn" data-i18n="installApp">התקנה למסך הבית</button>
   </div>
   <h1 class="appHello" data-i18n="appHello">טופס לחתימה, בלי להסתבך</h1>
-  <p class="appHelloSub" data-i18n="appHelloSub">מעלים PDF, מסמנים איפה ממלאים, שולחים קישור. הממלא ממלא מהטלפון — שדה אחד בכל פעם.</p>
+  <p class="appHelloSub" data-i18n="appHelloSub">מעלים PDF, מסמנים שדות, שולחים קישור.</p>
   <button type="button" id="resumeBtn" class="actionCard resumeCard" hidden>
     <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
     <span class="aTxt"><span data-i18n="resumeDoc">המשך במסמך</span><small id="resumeName"></small></span>
@@ -2230,7 +2259,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   <div class="drop" id="drop">
     <button type="button" class="actionCard primaryCard" id="pickPdfBtn">
       <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span>
-      <span class="aTxt"><span data-i18n="pickPdf">העלאת טופס PDF</span><small data-i18n="newFormSub">מתחילים כאן — בחירת קובץ מהטלפון או מהמחשב</small></span>
+      <span class="aTxt"><span data-i18n="pickPdf">העלאת טופס PDF</span><small data-i18n="newFormSub">מהטלפון או מהמחשב</small></span>
       <span class="chev" aria-hidden="true">‹</span>
     </button>
     <p class="dropHint" data-i18n="dropTitle">גררו לכאן קובץ PDF</p>
@@ -2242,7 +2271,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </button>
   <button type="button" id="creatorPhoneHomeBtn" class="actionCard whiteCard">
     <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
-    <span class="aTxt">הטלפון שלי<small id="creatorPhoneHomeSub">פעם אחת — כדי להראות לך מי מילא ולמצוא את הטפסים שלך</small></span>
+    <span class="aTxt">הטלפון שלי<small id="creatorPhoneHomeSub">למעקב אחרי מי מילא</small></span>
     <span class="chev" aria-hidden="true">‹</span>
   </button>
   <div class="homeBadges">
@@ -2251,7 +2280,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
   <ol class="homeSteps" aria-label="איך זה עובד"><li><b>1</b> מעלים PDF</li><li><b>2</b> מסמנים שדות</li><li><b>3</b> שולחים קישור</li></ol>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.6</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 2.7</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -2259,7 +2288,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   <h2 class="moreH" data-i18n="moreTitle">עוד</h2>
   <div class="moreCard" id="installCard">
     <h3>📱 <span data-i18n="installApp">התקנה למסך הבית</span></h3>
-    <p id="installState">מתקינים פעם אחת — ואז חתימת PDF נפתחת מהאייקון במסך הבית, במסך מלא כמו אפליקציה.</p>
+    <p id="installState">אייקון במסך הבית, כמו אפליקציה.</p>
     <button type="button" class="primary installBig installBtn" data-i18n="installApp">התקנה למסך הבית</button>
     <div id="iosSteps">
       <p><b>באייפון (Safari):</b></p>
@@ -2311,9 +2340,9 @@ try{if(new URLSearchParams(location.search).get("form"))
     <div class="use"><h3 data-i18n="use2t">עורכי דין ומשרדים</h3><p data-i18n="use2d">שליחת מסמכים לחתימת לקוחות בלי הדפסה, בלי סריקה ובלי תוכנה בתשלום.</p></div>
     <div class="use"><h3 data-i18n="use3t">טפסים ועסקים</h3><p data-i18n="use3d">טפסי הצטרפות, אישורים והצהרות — הלקוח ממלא מהטלפון תוך דקה.</p></div>
   </div>
-  <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
+  <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב. כל מילוי נשמר מיד.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 2.6</p>
+  <p class="privacy">גרסה 2.7</p>
  </div>
 </section>
 
@@ -2420,7 +2449,7 @@ heroTitle:"מעלים חוזה או טופס PDF, מסמנים איפה חותמ
 heroLead:"הזיהוי החכם מסמן את מקומות המילוי בכחול — צד אחד כברירת מחדל, בלי לנחש. רוצים עוד משתמש? מקישים על שדה ובוחרים צבע אחר ליד הסימון, ורק אז הוא נוסף. כל השדות כחולים: ממלאים ומורידים PDF חתום, או שולחים קישור לרבים. נוסף אדום: אחרי הכחול קופץ קישור למשתמש הבא.",
 badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה",badgePrivate:"בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה",
 dropTitle:"גררו לכאן קובץ PDF",dropSub:"או בחרו קובץ מהמכשיר. קיבלתם קובץ לחתימה? פתחו אותו כאן ותיכנסו ישר למסך החתימה.",
-appHello:"טופס לחתימה, בלי להסתבך",appHelloSub:"מעלים PDF, מסמנים איפה ממלאים, שולחים קישור. הממלא ממלא מהטלפון — שדה אחד בכל פעם.",newFormSub:"מתחילים כאן — בחירת קובץ מהטלפון או מהמחשב",installApp:"התקנה למסך הבית",tabHome:"בית",tabNew:"טופס חדש",tabSend:"הטפסים שלי",tabMore:"עוד",resumeDoc:"המשך במסמך",moreTitle:"עוד",pickPdf:"העלאת טופס PDF",pickPack:"פתיחת קובץ לחתימה",sample:"טופס לדוגמה",
+appHello:"טופס לחתימה, בלי להסתבך",appHelloSub:"מעלים PDF, מסמנים שדות, שולחים קישור.",newFormSub:"מהטלפון או מהמחשב",installApp:"התקנה למסך הבית",tabHome:"בית",tabNew:"טופס חדש",tabSend:"הטפסים שלי",tabMore:"עוד",resumeDoc:"המשך במסמך",moreTitle:"עוד",pickPdf:"העלאת טופס PDF",pickPack:"פתיחת קובץ לחתימה",sample:"טופס לדוגמה",
 howTitle:"איך זה עובד",step1t:"מעלים קובץ",step1d:"חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.",
 step2t:"מסמנים שדות",step2d:"הזיהוי החכם מסמן את מקומות המילוי בכחול — צד אחד. מסירים מיותר ב־✕. למשתמש נוסף מקישים על שדה ובוחרים צבע אחר ליד הסימון.",
 step3t:"מסיימים",step3d:"שולחים קישור כללי אחד לקבוצה — כל זוג או אדם שפותח מקבל משבצת אישית נפרדת. בטופס של שני צדדים הראשון ממלא את הצד שלו ושולח לבן/בת הזוג את הקישור האישי של המשבצת שלהם.",
@@ -2428,7 +2457,7 @@ step4t:"מקבלים PDF חתום",step4d:"כשכל הצבעים שסימנתם 
 useTitle:"למי זה מתאים",use1t:"חוזים והסכמים",use1d:"שכירות, עבודה, שירותים ומכירה — צד אחד כחול, ועוד משתמש רק אם בחרתם לו צבע.",
 use2t:"עורכי דין ומשרדים",use2d:"שליחת מסמכים לחתימת לקוחות בלי הדפסה, בלי סריקה ובלי תוכנה בתשלום.",
 use3t:"טפסים ועסקים",use3d:"טפסי הצטרפות, אישורים והצהרות — הלקוח ממלא מהטלפון תוך דקה.",
-privacy:"עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.",
+privacy:"עובד מכל טלפון או מחשב. כל מילוי נשמר מיד.",
 footer:"שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב",
 sendToSigner:"שליטה",toSign:"סיום ✓",placingFor:"צבע:",addSigner:"＋ חותם",rename:"שם…",fillMine:"✍️ מלא את החלק שלי",finalPreview:"👁 איך ייראה סופי",saveSendOther:"סיום ✓",
 type_signature:"חתימה",type_text:"טקסט",type_date:"תאריך",type_check:"סימון V",smart:"זיהוי חכם",
@@ -6095,8 +6124,8 @@ function askCreatorPhone(cb){
 function refreshCreatorPhoneHome(){
   const sub=$("#creatorPhoneHomeSub"); if(!sub) return;
   const p=creatorPhone();
-  sub.textContent=p?("נשמר במכשיר: "+p+" · שנה מספר — הקישו כאן")
-                   :"פעם אחת — כדי להראות לך מי מילא ולמצוא את הטפסים שלך";
+  sub.textContent=p?(p+" · שינוי")
+                   :"למעקב אחרי מי מילא";
 }
 function progressSigFor(fieldList,confirmed,phone){
   return JSON.stringify((fieldList||[]).map(f=>
@@ -7627,6 +7656,10 @@ async function copyLinkText(link,btn){
 function openLinkScreen(state){
   state=state||{};
   const rec=state.rec||null;
+  /* whichever creation path produced this link, showing the
+     creator his link screen is a birth event on this device:
+     seed the badge baseline here too, not only in promote */
+  if(rec&&rec.ownerToken&&!recipientOnly) seedSeenDone(rec);
   const mode=state.mode||(rec&&rec.mode)||"chain";
   let body="";
   if(state.loading)
@@ -7641,14 +7674,10 @@ function openLinkScreen(state){
     body='<h2>'+(state.workspace?"הקישור האישי של המשבצת מוכן ✓"
       :mode==="many"?"קישור לרבים מוכן ✓":"הקישור למשתמש הבא מוכן ✓")+'</h2>'+
       '<div class="sub">'+(state.workspace
-        ? "שולחים את הקישור הזה לבן/בת הזוג — לא את הקישור הכללי. שניכם באותה משבצת: הוא רואה מה כבר מולא, ממלא רק את הצד שלו, ו«הושלם» יופיע רק כשכולם סיימו."
+        ? "קישור אישי למשבצת שלכם — לא הקישור הכללי."
         :mode==="many"
-        ? (orderedSigners().length>1
-          ? "זה הקישור הכללי לקבוצה. כל זוג או אדם שפותח מקבל משבצת אישית נפרדת — הראשון ממלא צד ושולח לבן/בת הזוג את הקישור האישי של המשבצת שלהם. אצלך בטבלה רואים איזו משבצת הושלמה ומי ממתין."
-          : "כל מי שפותח מקבל משבצת אישית נפרדת, נקייה משלו. אצלך בטבלה רואים מי מילא ומי לא.")
-        : "מקבל הקישור רואה את סטטוס שני הצדדים וממלא רק את ה"+
-          esc(colorName(rec.next||state.next||"חותם 2"))+
-          " שלו — שום שדה לא מולא בשבילו. אצלך בטבלה רואים מי מילא ומי לא.")+'</div>'+
+        ? "משבצת אישית לכל פותח. המעקב אצלך בטבלה."
+        : "המקבל ממלא רק את הצד שלו. המעקב אצלך בטבלה.")+'</div>'+
       '<button id="linkShare" class="primary choiceBtn"><span class="choiceTtl">'+(state.workspace?"שלח לבן/בת הזוג בוואטסאפ":"העבר ישר לוואטסאפ")+'</span></button>'+
       '<button id="linkSystemShare" class="choiceBtn"><span class="choiceTtl">שיתוף… (כל האפליקציות)</span></button>'+
       '<button id="linkCopy" class="choiceBtn"><span class="choiceTtl">'+(state.workspace?"העתק קישור אישי":"העתק קישור")+'</span></button>'+
@@ -10649,9 +10678,32 @@ function formDoneCount(r){
   return r.mode==="many"?(r.summary?r.summary.completed||0:0)
     :(r.status==="completed"?1:0);
 }
+function bornIdSet(){
+  const ids=new Set();
+  try{
+    const arr=JSON.parse(localStorage.getItem("vrkBornIds")||"[]");
+    if(Array.isArray(arr)) for(const id of arr) ids.add(id);
+  }catch(e){}
+  try{
+    if(typeof trackedForms!=="undefined"&&Array.isArray(trackedForms))
+      for(const r of trackedForms) if(r&&r.id) ids.add(r.id);
+  }catch(e){}
+  return ids;
+}
 function seedSeenDone(rec){
   if(!rec||!rec.id) return;
   try{
+    /* remember the birth on this device in its own tiny key: the
+       seen-baseline alone proved fragile (2.5/2.6 tab badge never
+       appeared when the seed/init pair was lost), while a form born
+       here must always count its completions until first viewing */
+    let arr=[];
+    try{ arr=JSON.parse(localStorage.getItem("vrkBornIds")||"[]"); }catch(e){}
+    if(!Array.isArray(arr)) arr=[];
+    if(!arr.includes(rec.id)){
+      arr.push(rec.id);
+      try{ localStorage.setItem("vrkBornIds",JSON.stringify(arr.slice(-200))); }catch(e){}
+    }
     const seen=seenDoneMap();
     if(seen[rec.id]==null){
       seen[rec.id]=rec.mode==="many"
@@ -10666,6 +10718,10 @@ function seedSeenDone(rec){
    must never mark completions seen before the creator saw them. */
 function markMyFormsSeen(){
   try{
+    /* the visit itself is the baseline event — set the flag even
+       when the cache is still empty (tab tap fires before the
+       fetch lands; 2.6 lost the flag exactly there) */
+    try{ localStorage.setItem("vrkSeenDoneInit","1"); }catch(e){}
     if(myFormsCache&&Array.isArray(myFormsCache.forms)){
       const seen=seenDoneMap();
       for(const r of myFormsCache.forms) seen[r.id]=formDoneCount(r);
@@ -10750,6 +10806,7 @@ async function loadMyForms(p,force){
     const data=await apiJson("/api/forms/mine?phone="+encodeURIComponent(p));
     myFormsCache={phone:p,forms:Array.isArray(data.forms)?data.forms:[]};
     const seenMap=seenDoneMap();
+    const bornIds=bornIdSet();
     let baselineInit=false;
     try{ baselineInit=localStorage.getItem("vrkSeenDoneInit")==="1"; }catch(e){}
     let newTotal=0; myFormsCache.newById={};
@@ -10758,8 +10815,11 @@ async function loadMyForms(p,force){
          counts even before any baseline visit; a form first seen
          after a baseline visit counts in full; historical forms
          before the first visit do not badge all at once */
+      /* a form born on this device counts its completions even
+         if the seed/baseline pair was lost (the 2.5/2.6 failure:
+         logic tests passed, the live badge never appeared) */
       const nd=seenMap[r.id]==null
-        ? (baselineInit?formDoneCount(r):0)
+        ? ((baselineInit||bornIds.has(r.id))?formDoneCount(r):0)
         : Math.max(0,formDoneCount(r)-seenMap[r.id]);
       myFormsCache.newById[r.id]=nd; newTotal+=nd;
     }
@@ -10783,6 +10843,17 @@ async function loadMyForms(p,force){
   }
   myFormsLoading=false; myFormsLoadedAt=Date.now();
   updateSendTabBadge();
+  /* if the creator is already looking at הטפסים שלי / שליטה when
+     this fetch lands, the visit counts as seen — mark it now, with
+     the fresh cache, not only on the tap that opened the screen
+     before the data existed. The fill screen shares #signMode but
+     is never a visit: it carries .fillInner / no #ctlStatus. */
+  try{
+    const sendOn=$("#sendMode")&&$("#sendMode").classList.contains("on");
+    const ctlOn=$("#signMode")&&$("#signMode").classList.contains("on")&&
+      document.querySelector("#ctlStatus");
+    if(sendOn||ctlOn) markMyFormsSeen();
+  }catch(e){}
   /* every rendered copy of the list (home + control) refreshes —
      a stale «טוען את הטפסים…» must never survive the load */
   const hosts=document.querySelectorAll("#myFormsList");
@@ -10802,8 +10873,21 @@ function updateSendTabBadge(){
   const n=(myFormsCache&&myFormsCache.newTotal)||0;
   b.textContent=n>99?"99+":String(n);
   b.classList.toggle("on",n>0);
+  /* inline display as well as the class: a live badge must survive
+     any single CSS rule that disagrees with it */
+  b.style.display=n>0?"inline-flex":"none";
   b.setAttribute("aria-label",n?n+" השלמות חדשות":"");
 }
+/* live-test hook: read the badge chain end to end from the console */
+window.__badgeDebug=function(){
+  const b=document.getElementById("sendTabBadge");
+  return {newTotal:(myFormsCache&&myFormsCache.newTotal)||0,
+    newById:(myFormsCache&&myFormsCache.newById)||{},
+    seen:seenDoneMap(),born:[...bornIdSet()],
+    init:(()=>{ try{ return localStorage.getItem("vrkSeenDoneInit"); }catch(e){ return null; } })(),
+    badge:b?{text:b.textContent,cls:b.className,display:b.style.display,
+      computed:getComputedStyle(b).display}:null};
+};
 function wireMyForms(){
   /* badge/recent on home: silent fetch when the phone is known */
   const btn=$("#myFormsBtn"); if(!btn) return;
@@ -10869,7 +10953,7 @@ function renderManyTrackScreen(rec,opts){
     '<span class="who">קישור לרבים</span></div><div class="card" id="manyTrack">'+
     '<h2>מי מילא — «'+esc(cleanFormTitle(rec.title))+'»</h2>'+
     '<div class="sub">'+esc(trackScopeNote(rec))+
-    ' · קישור כללי אחד לקבוצה. כל זוג או אדם שפותח מקבל משבצת אישית נפרדת — הראשון ממלא צד ושולח לבן/בת הזוג את הקישור האישי של המשבצת שלהם.</div>'+
+    ' · משבצת אישית לכל פותח</div>'+
     '<label class="hint" for="trackLink">הקישור לרבים:</label>'+
     '<div class="linkRow"><textarea id="trackLink" readonly rows="2" aria-label="הקישור לרבים">'+
     esc(rec.link)+'</textarea><button id="trackCopy">העתק קישור</button></div>'+
@@ -10950,8 +11034,8 @@ function renderTrackScreen(rec,opts){
       'value="'+esc(rec.toEmail||"")+'" aria-label="מייל לשליחת הטופס החתום" style="direction:rtl;text-align:start" />'+
       '<button id="trackEmailBtn" '+(done?"":"disabled")+'>✉️ שלח למייל</button></div>'+
       '<div class="hint" id="trackHint">'+(done
-        ?"הכול מולא ✓ אפשר להוריד את ה־PDF החתום או לשלוח אותו למייל."
-        :"הטבלה מתעדכנת לבד. ההורדה תיפתח כשהממלא יסיים.")+'</div>'+
+        ?"אפשר להוריד PDF חתום."
+        :"מתעדכן לבד.")+'</div>'+
       '<div id="trackEmailNote"></div>';
   }
   html+=myFormsHtml()+trackListHtml(rec?rec.id:null);
