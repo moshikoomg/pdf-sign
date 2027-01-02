@@ -1649,6 +1649,25 @@ try{if(new URLSearchParams(location.search).get("form"))
   .stageField.cur{cursor:default;touch-action:auto}
   .stageField.cur:active{cursor:default}
   .stageField .sHandle{display:none!important}
+
+  /* ---- v1.4 home order: upload first, my forms second ---- */
+  #empty .appHello{margin-top:22px}
+  #empty .appHelloSub{margin-bottom:16px}
+  #trackHomeBtn{background:#fff;border:1px solid var(--line);box-shadow:0 8px 22px rgba(20,60,35,.07);
+    min-height:76px;justify-content:flex-start;font-size:17px;color:var(--ink);margin-top:10px}
+  #trackHomeBtn .aIcon{display:flex}
+  #trackHomeBtn .chev{display:block}
+  .homeSteps{list-style:none;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+    margin:16px 0 0;padding:0;color:var(--muted);font-size:14px;font-weight:700}
+  .homeSteps li{display:flex;align-items:center;gap:6px}
+  .homeSteps b{width:22px;height:22px;border-radius:50%;background:#e8f7ee;color:#14532d;
+    display:inline-flex;align-items:center;justify-content:center;font-size:12.5px}
+  @media (max-width:640px){ .dropHint{display:none} #empty .appHello{font-size:27px;margin-top:16px} }
+  @media (min-width:1024px){ #empty .homeSteps{grid-column:1} }
+  .linkSpin{width:44px;height:44px;margin:14px auto;border-radius:50%;
+    border:5px solid #d9f2e2;border-top-color:#16a34a;animation:linkSpin 0.9s linear infinite}
+  @keyframes linkSpin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.linkSpin{animation:none}}
 </style>
 </head>
 <body>
@@ -1663,7 +1682,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.3 · מסך מילוי דחוס: שדה אחד גדול, בלי הסברים מיותרים · יוצר הטופס רושם טלפון פעם אחת ורואה ב«הטפסים שלי» מי מילא · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · נשמר בשרת מיד אחרי כל מילוי</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.4</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1859,8 +1878,8 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="appSub" data-i18n="brandSub">טפסים וחתימות</span></span>
     <button type="button" class="installPill installBtn" data-i18n="installApp">התקנה למסך הבית</button>
   </div>
-  <h1 class="appHello" data-i18n="appHello">מה חותמים היום?</h1>
-  <p class="appHelloSub" data-i18n="appHelloSub">ברירת המחדל: צד אחד, כחול. רוצים עוד משתמש? בוחרים צבע אחר ליד הסימון — ורק אז הוא נוסף.</p>
+  <h1 class="appHello" data-i18n="appHello">טופס לחתימה, בלי להסתבך</h1>
+  <p class="appHelloSub" data-i18n="appHelloSub">מעלים PDF, מסמנים איפה ממלאים, שולחים קישור. הממלא ממלא מהטלפון — שדה אחד בכל פעם.</p>
   <button type="button" id="resumeBtn" class="actionCard resumeCard" hidden>
     <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
     <span class="aTxt"><span data-i18n="resumeDoc">המשך במסמך</span><small id="resumeName"></small></span>
@@ -1869,14 +1888,14 @@ try{if(new URLSearchParams(location.search).get("form"))
   <div class="drop" id="drop">
     <button type="button" class="actionCard primaryCard" id="pickPdfBtn">
       <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span>
-      <span class="aTxt"><span data-i18n="pickPdf">טופס חדש</span><small data-i18n="newFormSub">בחירת PDF</small></span>
+      <span class="aTxt"><span data-i18n="pickPdf">העלאת טופס PDF</span><small data-i18n="newFormSub">מתחילים כאן — בחירת קובץ מהטלפון או מהמחשב</small></span>
       <span class="chev" aria-hidden="true">‹</span>
     </button>
     <p class="dropHint" data-i18n="dropTitle">גררו לכאן קובץ PDF</p>
   </div>
   <button type="button" id="trackHomeBtn" class="actionCard whiteCard">
     <span class="aIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
-    <span class="aTxt">שליטה<small id="trackHomeSub"></small></span>
+    <span class="aTxt">הטפסים שלי<small id="trackHomeSub">מי מילא · קישורים · שליטה</small></span>
     <span class="chev" aria-hidden="true">‹</span>
   </button>
   <div class="homeBadges">
@@ -1884,7 +1903,8 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.3 · מסך מילוי דחוס: שדה אחד גדול, בלי הסברים מיותרים · יוצר הטופס רושם טלפון פעם אחת ורואה ב«הטפסים שלי» מי מילא · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · נשמר בשרת מיד אחרי כל מילוי</span></p>
+  <ol class="homeSteps" aria-label="איך זה עובד"><li><b>1</b> מעלים PDF</li><li><b>2</b> מסמנים שדות</li><li><b>3</b> שולחים קישור</li></ol>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.4</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1946,7 +1966,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 1.3 · מסך מילוי דחוס: שדה אחד גדול, בלי הסברים מיותרים · יוצר הטופס רושם טלפון פעם אחת ורואה ב«הטפסים שלי» מי מילא · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · נשמר בשרת מיד אחרי כל מילוי</p>
+  <p class="privacy">גרסה 1.4</p>
  </div>
 </section>
 
@@ -1959,7 +1979,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span data-i18n="tabNew">טופס חדש</span></button>
   <button type="button" class="tabBtn" data-tab="send" aria-label="שליטה">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>
-    <span data-i18n="tabSend">שליטה</span></button>
+    <span data-i18n="tabSend">הטפסים שלי</span></button>
   <button type="button" class="tabBtn" data-tab="more" aria-label="עוד">
     <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
     <span data-i18n="tabMore">עוד</span></button>
@@ -2051,7 +2071,7 @@ heroTitle:"מעלים חוזה או טופס PDF, מסמנים איפה חותמ
 heroLead:"הזיהוי החכם מסמן את מקומות המילוי בכחול — צד אחד כברירת מחדל, בלי לנחש. רוצים עוד משתמש? מקישים על שדה ובוחרים צבע אחר ליד הסימון, ורק אז הוא נוסף. כל השדות כחולים: ממלאים ומורידים PDF חתום, או שולחים קישור לרבים. נוסף אדום: אחרי הכחול קופץ קישור למשתמש הבא.",
 badgeFree:"חינם לגמרי",badgeNoSignup:"בלי הרשמה",badgePrivate:"בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה",
 dropTitle:"גררו לכאן קובץ PDF",dropSub:"או בחרו קובץ מהמכשיר. קיבלתם קובץ לחתימה? פתחו אותו כאן ותיכנסו ישר למסך החתימה.",
-appHello:"מה חותמים היום?",appHelloSub:"ברירת המחדל: צד אחד, כחול. רוצים עוד משתמש? בוחרים צבע אחר ליד הסימון — ורק אז הוא נוסף.",newFormSub:"בחירת PDF",installApp:"התקנה למסך הבית",tabHome:"בית",tabNew:"טופס חדש",tabSend:"שליטה",tabMore:"עוד",resumeDoc:"המשך במסמך",moreTitle:"עוד",pickPdf:"טופס חדש",pickPack:"פתיחת קובץ לחתימה",sample:"טופס לדוגמה",
+appHello:"טופס לחתימה, בלי להסתבך",appHelloSub:"מעלים PDF, מסמנים איפה ממלאים, שולחים קישור. הממלא ממלא מהטלפון — שדה אחד בכל פעם.",newFormSub:"מתחילים כאן — בחירת קובץ מהטלפון או מהמחשב",installApp:"התקנה למסך הבית",tabHome:"בית",tabNew:"טופס חדש",tabSend:"הטפסים שלי",tabMore:"עוד",resumeDoc:"המשך במסמך",moreTitle:"עוד",pickPdf:"העלאת טופס PDF",pickPack:"פתיחת קובץ לחתימה",sample:"טופס לדוגמה",
 howTitle:"איך זה עובד",step1t:"מעלים קובץ",step1d:"חוזה, טופס או כל PDF — מהטלפון או מהמחשב, בלי חשבון ובלי סיסמה.",
 step2t:"מסמנים שדות",step2d:"הזיהוי החכם מסמן את מקומות המילוי בכחול — צד אחד. מסירים מיותר ב־✕. למשתמש נוסף מקישים על שדה ובוחרים צבע אחר ליד הסימון.",
 step3t:"מסיימים",step3d:"שולחים קישור כללי אחד לקבוצה — כל זוג או אדם שפותח מקבל משבצת אישית נפרדת. בטופס של שני צדדים הראשון ממלא את הצד שלו ושולח לבן/בת הזוג את הקישור האישי של המשבצת שלהם.",
@@ -2676,7 +2696,8 @@ function sanitizeFields(list){
       label:String(f.label||TYPE_LABEL[f.type]).slice(0,80),
       signer:String(f.signer||"חותם 1").slice(0,60), value:null,
       format:f.format, fontSize:f.fontSize, font:f.font, align:f.align,
-      color:f.color, maxLength:f.maxLength, sample:f.sample, bold:f.bold, sizeSet:!!f.sizeSet };
+      color:f.color, maxLength:f.maxLength, sample:f.sample, bold:f.bold, sizeSet:!!f.sizeSet,
+      dateCleared:!!f.dateCleared };
     ensureStyle(clean);
     if(f.value && !f.autoDate && typeof f.value==="object"){   /* unconfirmed auto-date never travels */
       if(f.type==="signature"){ const u=safeDataUrl(f.value.dataUrl); if(u) clean.value={dataUrl:u}; }
@@ -2692,6 +2713,8 @@ function sanitizeFields(list){
       const fit=fitFontSize(clean,fieldValueText(clean));
       if(fit<clean.fontSize){ clean.fontSize=Math.max(1,Math.floor(fit)); clean.sizeSet=true; }
     }
+    if(out.some(x=>x.id===clean.id))
+      clean.id=Math.max(...out.map(x=>x.id))+1;
     out.push(clean);
   }
   return out;
@@ -3014,12 +3037,13 @@ async function loadPdf(bytes, name, opts){
     if(recipientOnly) recipientError("הרכיבים עדיין נטענים.");
     else toast("הרכיבים עדיין נטענים — בדקו חיבור לאינטרנט ונסו שוב בעוד רגע.");
     return false; }
+  let newBytes, newDoc;
   try{
-    pdfBytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    newBytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     /* cMapUrl/standardFontDataUrl: without them, PDFs that rely on
        predefined CMaps or on the non-embedded standard fonts render
        with missing/wrong glyphs. Fetched only when a file needs them. */
-    pdfDoc = await pdfjsLib.getDocument({data: pdfBytes.slice(),
+    newDoc = await pdfjsLib.getDocument({data: newBytes.slice(),
       cMapUrl: PDFJS_BASE + "cmaps/", cMapPacked: true,
       standardFontDataUrl: PDFJS_BASE + "standard_fonts/"}).promise;
   }catch(e){
@@ -3027,6 +3051,7 @@ async function loadPdf(bytes, name, opts){
     else toast("לא הצלחנו לפתוח את הקובץ. ודאו שזה PDF תקין ולא מוגן בסיסמה.");
     return false;
   }
+  pdfBytes = newBytes; pdfDoc = newDoc;
   fileName = cleanFormTitle(name||"מסמך");
   fields = sanitizeFields(opts.fields || []);
   /* reopening my personal link on this device: whatever I already
@@ -3038,7 +3063,8 @@ async function loadPdf(bytes, name, opts){
     ? opts.confirmed.filter(n=>typeof n==="string").map(n=>n.slice(0,60))
         .filter(n=>fields.some(f=>f.signer===n)) : [];
   docMeta = (opts.meta && typeof opts.meta==="object") ? opts.meta : null;
-  if(docMeta&&cleanPhone(docMeta.fillerPhone)) myPhone=cleanPhone(docMeta.fillerPhone);
+  /* the second person never inherits the first filler's phone:
+     myPhone comes only from this device's own draft/entry */
   chainOrder = docMeta && Array.isArray(docMeta.order)
     ? docMeta.order.filter(n=>typeof n==="string").map(n=>n.slice(0,60)) : [];
   uid = fields.reduce((m,f)=>Math.max(m,f.id+1),1);
@@ -4067,6 +4093,7 @@ function detectFields(){
 async function detectFieldsInner(){
   await loadTextItems();
   const pageList=pages.slice(0,16);
+  window.__smartTruncated=pages.length>16;
   /* AcroForm first: if the PDF carries its own fields, they are
      authoritative — geometry only adds what widgets cannot say
      (a signature line) and covers pages without widgets. */
@@ -4180,6 +4207,7 @@ async function detectFieldsInner(){
   }
   const rtl=docIsRtl();
   if(smartIncomplete){ smartIncomplete=false; return cands.slice(0,220); }
+  if(cands.length>220) window.__smartTruncated=true;
   smartCache=cands
     .sort((a,b)=>a.page-b.page||(Math.abs(a.y-b.y)>24?a.y-b.y:(rtl?b.x-a.x:a.x-b.x)))
     .slice(0,220);
@@ -4190,7 +4218,7 @@ async function offerSmartDetection(){
   if(smartDismissed||fields.length) return;
   const found=await detectFields();
   if(!found.length||fields.length||smartDismissed) return;
-  $("#smartBannerTxt").textContent="נמצאו "+found.length+" שדות. להוסיף?";
+  $("#smartBannerTxt").textContent="נמצאו "+found.length+" שדות"+(window.__smartTruncated?" (רק חלק מהעמודים/שדות נסרקו — השאר מסמנים ידנית)":"")+". להוסיף?";
   $("#smartBanner").classList.add("on");
 }
 async function applySmartDetection(){
@@ -5518,6 +5546,11 @@ async function pushProgressToServer(force){
     rememberFillerLocal();
     return true;
   }catch(e){
+    if(e&&e.data&&e.data.error==="already_completed"){
+      remoteStatus="completed"; remoteSaveState="done";
+      setSaveState("נשמר בשרת ✓",""); updateRemoteBanner();
+      return true;
+    }
     if(remoteCompleteState!=="done"){
       remoteSaveState="error"; updateRemoteBanner();
       setSaveState("⚠️ לא נשמר — ננסה שוב","err");
@@ -6735,7 +6768,8 @@ function openLinkScreen(state){
   let body="";
   if(state.loading)
     body='<h2>'+(mode==="many"?"יוצר קישור לרבים…":"יוצר קישור למשתמש הבא…")+'</h2>'+
-      '<div class="sub">רגע אחד…</div>';
+      '<div class="linkSpin" role="status" aria-label="יוצר קישור"></div>'+
+      '<div class="sub">זה עובד — לא ללחוץ שוב. <span id="linkWaitSec">0</span> שניות…</div>';
   else if(state.error)
     body='<h2>לא נוצר קישור</h2>'+
       '<div class="sub">לא הצלחנו להגיע לשרת. בודקים חיבור ומנסים שוב.</div>'+
@@ -6758,6 +6792,15 @@ function openLinkScreen(state){
       (recipientOnly?"":titleInputHtml()+
         '<button id="linkTable" class="linkGhost">לטבלת מי מילא ←</button>');
   showFinishPop(body);
+  if(window.__linkWaitTimer){ clearInterval(window.__linkWaitTimer); window.__linkWaitTimer=null; }
+  if(state.loading){
+    const t0=Date.now();
+    window.__linkWaitTimer=setInterval(()=>{
+      const el=$("#linkWaitSec");
+      if(!el){ clearInterval(window.__linkWaitTimer); window.__linkWaitTimer=null; return; }
+      el.textContent=String(Math.round((Date.now()-t0)/1000));
+    },500);
+  }
   const cp=$("#linkCopy");
   if(cp) cp.addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
   const sh=$("#linkShare");
@@ -8168,7 +8211,8 @@ async function renderCard(){
     showFinalApproval("סיימתי ✓",()=>renderSummary());
   };
   const skipCardField=()=>{
-    if(isDateField(f)){ if(f.autoDate){ f.value=null; f.autoDate=false; } f.dateCleared=true; }
+    if(isDateField(f)){ f.value=null; f.autoDate=false; f.dateCleared=true;
+      const inp=$("#cardInput"); if(inp) inp.value=""; }
     else saveCard(f,false);
     if(isLast) finishCard();
     else { signIndex++; renderCard(); }
@@ -8554,7 +8598,6 @@ async function buildSignedPdfBlob(optFields,optBytes){
     }
     for(const f of filled){
       const page=doc.getPage(f.page-1);
-      const ph=page.getHeight();
       let png, w=f.w, h=f.h, x=f.x, yTop=f.y;
       if(f.type==="signature"){
         const u=safeDataUrl(f.value.dataUrl);
@@ -8570,7 +8613,18 @@ async function buildSignedPdfBlob(optFields,optBytes){
       }else{
         png=await doc.embedPng(dataUrlBytes(textPng(f.value.text,f)));
       }
-      page.drawImage(png,{x:x, y:ph-yTop-h, width:w, height:h});
+      /* field coords live in the pdf.js viewport (rotated, crop
+         origin); pdf-lib draws in raw user space. Convert per
+         page rotation so scanned/rotated pages print in place. */
+      const crop=page.getCropBox(), rot=((page.getRotation().angle%360)+360)%360;
+      const W0=crop.width, H0=crop.height;
+      let dx, dy, deg=0;
+      if(rot===90){ dx=W0-yTop; dy=x; deg=90; }
+      else if(rot===180){ dx=W0-x; dy=yTop+h; deg=180; }
+      else if(rot===270){ dx=yTop; dy=H0-x; deg=270; }
+      else { dx=x; dy=H0-yTop-h; }
+      page.drawImage(png,{x:crop.x+dx, y:crop.y+dy, width:w, height:h,
+        rotate:PDFLib.degrees(deg)});
     }
     const out=await doc.save();
     return new Blob([out],{type:"application/pdf"});
@@ -9111,7 +9165,7 @@ function manyDoneCount(rec){
 function updateTrackHome(){
   const sub=$("#trackHomeSub"); if(!sub) return;
   const r=trackedForms[0];
-  sub.textContent=!r?""
+  sub.textContent=!r?"מי מילא · קישורים · שליטה"
     :r.mode==="many" ? (cleanFormTitle(r.title)+" · קישור לרבים · "+manyStatusText(r))
     : (cleanFormTitle(r.title)+" · "+recStatusText(r));
 }
@@ -9303,7 +9357,13 @@ function wireChildDownloads(root,rec){
 }
 function apiUrl(path){ return API_BASE.replace(/\/+$/,"")+path; }
 async function apiJson(path,opts){
-  const res=await fetch(apiUrl(path),opts||{});
+  opts=Object.assign({},opts||{});
+  if(!opts.signal&&window.AbortController){
+    const ctl=new AbortController();
+    opts.signal=ctl.signal;
+    setTimeout(()=>ctl.abort(),30000);   /* never spin forever */
+  }
+  const res=await fetch(apiUrl(path),opts);
   let data=null;
   try{ data=await res.json(); }catch(e){}
   if(!res.ok){
@@ -10375,12 +10435,20 @@ async function saveRemoteProgress(){
     /* close the whole slot: the original copy the admin tracks
        and every personal link of it — re-entering any of them
        shows «הושלם» with both sides, never a blank refill */
-    for(const slotId of slotIds)
-      await apiJson("/api/forms/"+encodeURIComponent(slotId)+"/complete",
-        {method:"POST",headers:{"Content-Type":"application/json"},
-         body:JSON.stringify({pack:pack,
-           progress:false,filledBy:confirmedSigners.slice(),
-           fillerName:myName,fillerNames:myNames})});
+    for(const slotId of slotIds){
+      try{
+        await apiJson("/api/forms/"+encodeURIComponent(slotId)+"/complete",
+          {method:"POST",headers:{"Content-Type":"application/json"},
+           body:JSON.stringify({pack:pack,
+             progress:false,filledBy:confirmedSigners.slice(),
+             fillerName:myName,fillerNames:myNames,
+             phone:cleanPhone(myPhone)||""})});
+      }catch(e){
+        /* already completed on the server = done, not an error:
+           a retry after a lost response must not look like failure */
+        if(!(e&&e.data&&e.data.error==="already_completed")) throw e;
+      }
+    }
     remoteSaveState="done";
     remoteCompleteState="done";
     remoteStatus="completed";
