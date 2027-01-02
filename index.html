@@ -433,10 +433,10 @@ try{if(new URLSearchParams(location.search).get("form"))
     background:#e8f7ee;border:1.5px solid #22c55e;color:#14532d;padding:6px 8px}
   .finalBtn[aria-pressed="true"]{background:#14532d;border-color:#14532d;color:#fff}
   .fillTop{display:flex;align-items:center;gap:5px}
-  .fillTop .ttl{flex:1;min-width:0;font-weight:800;font-size:15.5px;
+  .fillTop .ttl{flex:1;min-width:0;font-weight:700;font-size:13px;color:var(--muted);white-space:nowrap;text-overflow:ellipsis;
     overflow-wrap:anywhere;line-height:1.3}
   .fillTop .cnt{color:var(--muted);font-size:13px;font-weight:700;flex:none}
-  .fillTop>button{min-width:38px;min-height:38px;border-radius:11px;font-size:17px;padding:3px;flex:none}
+  .fillTop>button{min-width:44px;min-height:44px;border-radius:11px;font-size:17px;padding:3px;flex:none}
   .fillProg{height:3px;background:var(--line);overflow:hidden}
   .fillProg>div{height:100%;background:#067647;transition:width .25s}
   #fillSheet input[type=text],#fillSheet input[type=date],
@@ -461,7 +461,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     white-space:normal;line-height:1.2}
   /* the ⋯ menu: prev / skip / full page / clear / send — off the main screen */
   .moreWrap{position:relative;flex:none}
-  .moreBtn{min-width:38px;min-height:38px;border-radius:11px;font-size:20px;font-weight:800;padding:3px}
+  .moreBtn{min-width:44px;min-height:44px;border-radius:11px;font-size:20px;font-weight:800;padding:3px}
   .moreMenu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:30;display:none;
     flex-direction:column;gap:2px;min-width:224px;max-width:86vw;background:var(--panel);
     border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px}
@@ -587,32 +587,32 @@ try{if(new URLSearchParams(location.search).get("form"))
      where the value lands; values still embed exactly in the
      creator's marked positions in the final PDF. ---- */
   .formScroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
-    gap:10px;padding:12px 12px 10px;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
-  .formCard{background:var(--panel);border:1px solid var(--line);border-radius:20px;
-    box-shadow:var(--shadow);padding:18px 16px 16px;display:grid;gap:10px}
-  .formCardLabel{font-size:27px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
-  .formCardHint{color:var(--muted);font-size:14.5px;font-weight:600;line-height:1.4}
+    gap:8px;padding:8px 10px 6px;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
+  .formCard{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:12px 14px;display:grid;gap:7px}
+  .formCardLabel{font-size:22px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+  .formCardHint{color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.35}
   .formCard input[type=text],.formCard input[type=date]{width:100%;font-size:24px;
-    font-weight:700;padding:14px;min-height:66px;border-radius:14px;box-sizing:border-box}
+    font-weight:700;padding:12px 14px;min-height:60px;border-radius:14px;box-sizing:border-box}
   .formCard .checkBig{min-height:84px;font-size:21px;border-radius:16px}
   .formCard .checkBig .box{width:48px;height:48px;font-size:34px}
   .formCard .padWrap canvas{height:min(38dvh,380px)}
-  .previewWrap{display:grid;gap:5px}
-  .previewCap{color:var(--muted);font-size:13px;font-weight:700;text-align:center}
-  .fillScreen .docStage{flex:none;height:21dvh;min-height:118px;border:1px solid var(--line);
+  .previewWrap{display:grid;gap:3px}
+  .previewCap{color:var(--muted);font-size:12px;font-weight:700;text-align:center}
+  .fillScreen .docStage{flex:none;height:15dvh;min-height:92px;border:1px solid var(--line);
     border-radius:16px;background:var(--panel)}
-  .fillScreen.sigBig .docStage{flex:none;height:14dvh;min-height:92px}
+  .fillScreen.sigBig .docStage{flex:none;height:11dvh;min-height:72px}
   .fillScreen.sigBig .padWrap canvas{height:min(38dvh,380px)}
   .fillScreen .fillPanel{border-top:none;box-shadow:none;background:transparent;
     max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
   #fillSheet{max-height:82dvh}
-  #fillSheet .formCard{box-shadow:none;border:none;padding:8px 4px 2px}
-  #fillSheet .formCard input[type=text],#fillSheet .formCard input[type=date]{font-size:24px;min-height:66px;padding:14px}
+  #fillSheet .formCard{box-shadow:none;border:none;padding:4px 2px 0}
+  #fillSheet .formCard input[type=text],#fillSheet .formCard input[type=date]{font-size:22px;min-height:60px;padding:12px 14px}
   #fillSheetInner .formCard .checkBig{min-height:84px}
   @media (max-width:640px){
-    .formCardLabel{font-size:24px}
-    .formCard input[type=text],.formCard input[type=date]{font-size:22px;min-height:62px}
-    .fillScreen .docStage{height:19dvh}
+    .formCardLabel{font-size:21px}
+    .formCard input[type=text],.formCard input[type=date]{font-size:22px;min-height:60px}
+    .fillScreen .docStage{height:14dvh}
   }
 
   .signerPick{display:flex;flex-direction:column;gap:10px;margin-top:16px}
@@ -751,6 +751,14 @@ try{if(new URLSearchParams(location.search).get("form"))
   .trackList .st{margin-inline-start:auto;font-size:13px;font-weight:800;border-radius:999px;
     padding:3px 11px;background:#fff7e6;color:#92400e}
   .trackList .st.done{background:#dcfce7;color:#14532d}
+  .myForms{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .myForms h3{margin:0 0 4px;font-size:17px}
+  .myForms .sub{margin-bottom:10px}
+  .myFormRow{display:flex;align-items:center;gap:8px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:13px;padding:10px;margin-top:8px;flex-wrap:wrap}
+  .myFormRow .who{flex:1;min-width:140px;font-weight:800;line-height:1.35}
+  .myFormRow .who small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+  .myFormRow button{min-height:48px;border-radius:12px}
   #downloadBtn,#trackBtn{font-weight:800}
   @media (max-width:640px){ .trackBtns{grid-template-columns:1fr} .linkRow button{flex:1} }
   .bulkBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
@@ -1655,7 +1663,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.2 · מילוי כמו טופס דיגיטלי נקי, שדה אחד גדול בכל פעם, העמוד רק תצוגה מקדימה · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.3 · מסך מילוי דחוס: שדה אחד גדול, בלי הסברים מיותרים · יוצר הטופס רושם טלפון פעם אחת ורואה ב«הטפסים שלי» מי מילא · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · נשמר בשרת מיד אחרי כל מילוי</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1876,7 +1884,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg><span data-i18n="badgeNoSignup">בלי הרשמה</span></span>
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.2 · מילוי כמו טופס דיגיטלי נקי, שדה אחד גדול בכל פעם, העמוד רק תצוגה מקדימה · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.3 · מסך מילוי דחוס: שדה אחד גדול, בלי הסברים מיותרים · יוצר הטופס רושם טלפון פעם אחת ורואה ב«הטפסים שלי» מי מילא · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · נשמר בשרת מיד אחרי כל מילוי</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1938,7 +1946,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 1.2 · מילוי כמו טופס דיגיטלי נקי, שדה אחד גדול בכל פעם, העמוד רק תצוגה מקדימה · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · תאריך לשני ההורים על הקו · גרירת אזור ובחירת סוג · ייצוא תקין גם עם ווידג׳טים · נשמר בשרת אוטומטית אחרי כל מילוי · הטלפון הוא מפתח החזרה לטופס · חתימה על רוב המסך עם נקה חתימה</p>
+  <p class="privacy">גרסה 1.3 · מסך מילוי דחוס: שדה אחד גדול, בלי הסברים מיותרים · יוצר הטופס רושם טלפון פעם אחת ורואה ב«הטפסים שלי» מי מילא · אחורה · דלג · סיימתי · הבא — סיימתי גם בלי חתימה · נשמר בשרת מיד אחרי כל מילוי</p>
  </div>
 </section>
 
@@ -5422,6 +5430,37 @@ function cleanPhone(v){
   if(d.startsWith("972")) d="0"+d.slice(3);
   return /^0\d{8,9}$/.test(d)?d:"";
 }
+/* creator phone: registered once on this device when creating a
+   form/link. It is the creator's key back to his forms — with it
+   he finds his links again and sees who filled. No SMS/WhatsApp
+   is sent automatically. The filler never registers as creator. */
+const CREATOR_PHONE_KEY="vrk-pdf-creator-phone";
+function creatorPhone(){
+  try{ return cleanMobilePhone(localStorage.getItem(CREATOR_PHONE_KEY)||""); }
+  catch(e){ return ""; }
+}
+function cleanMobilePhone(v){
+  const d=cleanPhone(v);
+  return /^05\d{8}$/.test(d)?d:"";
+}
+function saveCreatorPhone(v){
+  const p=cleanMobilePhone(v);
+  if(!p) return "";
+  try{ localStorage.setItem(CREATOR_PHONE_KEY,p); }catch(e){}
+  return p;
+}
+function askCreatorPhone(cb){
+  askText("הטלפון שלך — פעם אחת, כדי למצוא את הטפסים שלך ולראות מי מילא. לא נשלח שום SMS או וואטסאפ.",
+    creatorPhone(), v=>{
+      const p=saveCreatorPhone(v);
+      if(!p){ toast("רשמו מספר נייד תקין, למשל 050-1234567"); askCreatorPhone(cb); return; }
+      toast("הטלפון נשמר במכשיר ✓");
+      if(cb) cb(p);
+    });
+  const inp=$("#modalInput");
+  inp.type="tel"; inp.inputMode="tel"; inp.autocomplete="tel";
+  inp.placeholder="050-1234567"; inp.dir="ltr"; inp.style.textAlign="center";
+}
 function progressSigFor(fieldList,confirmed,phone){
   return JSON.stringify((fieldList||[]).map(f=>
       [f.id,f.autoDate?null:(f.value||null)]))+
@@ -6013,14 +6052,13 @@ function renderFillSheet(){
   document.body.classList.add("fillMode");
   /* form above, panel below: input, kind row + size, Next. Nothing else. */
   $("#fillSheetInner").innerHTML=
-    '<div class="fillTop"><span class="ttl">מילוי טופס</span>'+
-    '<span class="cnt" id="fillCountTxt">שדה '+(fillIndex+1)+' מתוך '+q.length+
-    ' · מולאו '+done+' מתוך '+q.length+'</span>'+saveStateHtml()+
+    '<div class="fillTop"><span class="ttl">'+esc(fileName)+'</span>'+
+    '<span class="cnt" id="fillCountTxt">'+(fillIndex+1)+'/'+q.length+'</span>'+saveStateHtml()+
     moreMenuHtml("fill",menuItems)+
     '<button id="fillClose" aria-label="סגירת המילוי וחזרה לעריכה">✕</button></div>'+
     '<div class="fillProg"><div id="fillProgBar" style="width:'+(done/q.length*100)+'%"></div></div>'+
     '<div class="formCard"><div class="formCardLabel">'+esc(f.label)+'</div>'+
-    '<div class="formCardHint">מלאו כאן, כמו טופס דיגיטלי רגיל — זה יופיע על הטופס במקום המסומן.</div>'+
+    (fillIndex===0?'<div class="formCardHint">מלאו כאן — זה יופיע על הטופס במקום המסומן.</div>':"")+
     inputHtml+autoDateNoteHtml(f)+'</div>'+
     ctlHtml("fill",f)+
     '<div class="fillNav">'+
@@ -6144,8 +6182,7 @@ function updateFillProgress(){
   const q=myQueue(fillSigner), done=q.filter(x=>x.value&&!x.autoDate).length;
   const bar=$("#fillProgBar"), next=$("#fillNext"), cnt=$("#fillCountTxt");
   if(bar) bar.style.width=(q.length?done/q.length*100:0)+"%";
-  if(cnt) cnt.textContent="שדה "+(fillIndex+1)+" מתוך "+q.length+
-    " · מולאו "+done+" מתוך "+q.length;
+  if(cnt) cnt.textContent=(fillIndex+1)+"/"+q.length;
   if(next&&q.length) next.textContent="הבא ←";
 }
 /* «נקה חתימה»: whoever signed badly wipes the pad in one tap and
@@ -6511,7 +6548,8 @@ function passLinkRequest(mode){
         fields:fields.map(f=>Object.assign({},f,{value:null,autoDate:false}))})
     : packObject({meta:meta,confirmed:filledBy});
   const sig=mode+"|"+sigHash(JSON.stringify(
-    {t:fileName,d:pack.docId,f:pack.fields,m:pack.meta,c:pack.confirmed}));
+    {t:fileName,d:pack.docId,f:pack.fields,m:pack.meta,c:pack.confirmed,
+     cp:creatorPhone()}));
   return {mode:mode,pack:pack,filledSide:filledSide,next:next,meta:meta,sig:sig};
 }
 function preLinkAllowed(){
@@ -6519,7 +6557,7 @@ function preLinkAllowed(){
      form, or a slot opened from a link, never spawns one here.
      And only once fields exist — merely opening a PDF uploads
      nothing. */
-  return !recipientOnly&&!remoteFormId&&!!pdfDoc&&fields.length>0&&!!API_BASE;
+  return !recipientOnly&&!remoteFormId&&!!pdfDoc&&fields.length>0&&!!API_BASE&&!!creatorPhone();
 }
 function schedulePrecreateLinks(){
   preLinkGen++; preLinkReady=false;
@@ -6604,6 +6642,13 @@ function promotePreLink(rec,req){
 async function createPassLink(mode){
   if(linkBusy) return;
   if(!fields.length){ toast("מקמו שדות קודם"); return; }
+  /* the creator registers his phone once, before the first link —
+     so the form is his and he can find it again. A recipient
+     passing the form on never registers. */
+  if(!recipientOnly&&!remoteFormId&&!creatorPhone()){
+    askCreatorPhone(()=>{ schedulePrecreateLinks(); createPassLink(mode); });
+    return;
+  }
   /* creating the link changes no field: an automatic date nobody
      confirmed is dropped, everything the user entered stays */
   stripUnconfirmedAutoDates();
@@ -7287,7 +7332,9 @@ document.addEventListener("keydown",e=>{
 let modalCb=null;
 function askText(title, initial, cb){
   $("#modalTitle").textContent=title;
-  $("#modalInput").value=initial||"";
+  const mi=$("#modalInput");
+  mi.type="text"; mi.inputMode=""; mi.placeholder=""; mi.dir=""; mi.style.textAlign="";
+  mi.value=initial||"";
   $("#modal").classList.add("on");
   modalCb=cb;
   setTimeout(()=>{ $("#modalInput").focus(); $("#modalInput").select(); },50);
@@ -8037,8 +8084,7 @@ let padState=null;
 function updateCardProgress(){
   const total=signQueue.length, done=signQueue.filter(x=>x.value&&!x.autoDate).length;
   const cnt=$("#cardCountTxt"), bar=$("#cardProgBar");
-  if(cnt) cnt.textContent="שדה "+(signIndex+1)+" מתוך "+total+
-    " · מולאו "+done+" מתוך "+total;
+  if(cnt) cnt.textContent=(signIndex+1)+"/"+total;
   if(bar) bar.style.width=(total?done/total*100:0)+"%";
 }
 async function renderCard(){
@@ -8090,16 +8136,15 @@ async function renderCard(){
        to a context strip on top */
     '<div class="fillScreen'+(f.type==="signature"?" sigBig":"")+'">'+
     '<div class="fillTop">'+(recipientOnly
-      ? '<span style="width:38px;flex:none"></span>'
+      ? ""
       : '<button id="signBack" aria-label="יציאה">→</button>')+
-    '<span class="ttl">מילוי טופס</span>'+
-    '<span class="cnt" id="cardCountTxt">שדה '+(signIndex+1)+' מתוך '+total+
-    ' · מולאו '+filledCount+' מתוך '+total+'</span>'+saveStateHtml()+
+    '<span class="ttl">'+esc(fileName)+'</span>'+
+    '<span class="cnt" id="cardCountTxt">'+(signIndex+1)+'/'+total+'</span>'+saveStateHtml()+
     moreMenuHtml("card",menuItems)+'</div>'+
     '<div class="fillProg"><div id="cardProgBar" style="width:'+(filledCount/total*100)+'%"></div></div>'+
     '<div class="formScroll">'+
     '<div class="formCard"><div class="formCardLabel">'+esc(f.label)+'</div>'+
-    '<div class="formCardHint">מלאו כאן, כמו טופס דיגיטלי רגיל — זה יופיע על הטופס במקום המסומן.</div>'+
+    (signIndex===0?'<div class="formCardHint">מלאו כאן — זה יופיע על הטופס במקום המסומן.</div>':"")+
     inputHtml+autoDateNoteHtml(f)+'</div>'+
     '<div class="previewWrap"><div class="previewCap">כך זה יופיע על הטופס</div>'+
     '<div class="docStage" id="docStage" aria-label="תצוגה מקדימה של הטופס — גרירה מזיזה את התצוגה בלבד">'+
@@ -9282,7 +9327,8 @@ async function sendViaServer(pack,sender,next,mode,opts){
     const data=await apiJson("/api/forms",{method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({pack:pack,title:(pack&&pack.name)||fileName,
-        senderName:sender,mode:mode})});
+        senderName:sender,mode:mode,
+        creatorPhone:(!recipientOnly&&!remoteFormId)?creatorPhone()||undefined:undefined})});
     if(!data||!data.id||!data.ownerToken) throw new Error("bad_response");
     /* the record describes the PACK that was sent, not whatever
        the editor looks like when the answer lands — a link
@@ -9453,6 +9499,65 @@ function recCountersHtml(rec){
   return '<div class="ctlCountLine">מולאו '+dn+' מתוך '+tot+
     (parts.length>1?' · '+parts.join(" · "):"")+'</div>';
 }
+/* «הטפסים שלי»: the creator's phone is his key — from any device
+   he sees his forms, their links and who filled. Lookup returns
+   status only, never the owner token or the document itself. */
+let myFormsCache=null;
+function myFormsHtml(){
+  const p=creatorPhone();
+  let rows="";
+  if(myFormsCache&&myFormsCache.phone===p){
+    if(myFormsCache.error)
+      rows='<div class="sub">'+esc(myFormsCache.error)+'</div>';
+    else if(!myFormsCache.forms.length)
+      rows='<div class="sub">עדיין אין טפסים על המספר הזה. יוצרים טופס וקישור — והוא יופיע כאן.</div>';
+    else rows=myFormsCache.forms.map(r=>{
+      const st=r.mode==="many"
+        ? (r.summary&&r.summary.total
+            ? r.summary.completed+" השלימו, "+r.summary.opened+" פתחו (מתוך "+r.summary.total+")"
+            : "ממתין שיפתחו")
+        : r.status==="completed"?"הושלם ✓":r.status==="opened"?"נפתח, ממלאים":"ממתין שיפתחו";
+      const who=(r.fillers&&r.fillers.length)?" · מילא: "+r.fillers.join(", "):"";
+      return '<div class="myFormRow"><span class="who">'+esc(cleanFormTitle(r.title))+
+        '<small>'+esc(st+who)+'</small></span>'+
+        '<button data-my-copy="'+esc(r.link)+'">העתק קישור</button></div>';
+    }).join("");
+  }
+  return '<div class="myForms"><h3>הטפסים שלי</h3>'+
+    '<div class="sub">הטלפון שלך הוא המפתח: איתו מוצאים את הטפסים והקישורים שלך '+
+    'ורואים מי מילא, גם ממכשיר אחר. לא נשלח שום SMS או וואטסאפ.</div>'+
+    '<div class="linkRow"><input id="myPhone" type="tel" inputmode="tel" autocomplete="tel" '+
+    'placeholder="050-1234567" value="'+esc(p)+'" aria-label="הטלפון שלך" dir="ltr" style="text-align:center" />'+
+    '<button id="myFormsBtn" class="primary">הצג את הטפסים שלי</button></div>'+
+    '<div id="myFormsList">'+rows+'</div></div>';
+}
+function wireMyForms(){
+  const btn=$("#myFormsBtn"); if(!btn) return;
+  btn.addEventListener("click",async()=>{
+    const p=saveCreatorPhone($("#myPhone").value);
+    if(!p){ toast("רשמו מספר נייד תקין, למשל 050-1234567"); $("#myPhone").focus(); return; }
+    btn.disabled=true; btn.textContent="מחפש…";
+    try{
+      const data=await apiJson("/api/forms/mine?phone="+encodeURIComponent(p));
+      myFormsCache={phone:p,forms:Array.isArray(data.forms)?data.forms:[]};
+    }catch(e){
+      myFormsCache={phone:p,error:"לא הצלחנו להביא את הטפסים כרגע. בודקים חיבור ומנסים שוב."};
+    }
+    const host=$("#myFormsList");
+    if(host){
+      const tmp=document.createElement("div"); tmp.innerHTML=myFormsHtml();
+      host.innerHTML=tmp.querySelector("#myFormsList").innerHTML;
+      wireMyCopy();
+    }
+    btn.disabled=false; btn.textContent="הצג את הטפסים שלי";
+    schedulePrecreateLinks();
+  });
+  wireMyCopy();
+}
+function wireMyCopy(){
+  document.querySelectorAll("[data-my-copy]").forEach(b=>
+    b.addEventListener("click",()=>copyLinkText(b.dataset.myCopy,b)));
+}
 function wireTrackList(){
   document.querySelectorAll("[data-track-id]").forEach(b=>
     b.addEventListener("click",()=>openTrackScreen({id:b.dataset.trackId})));
@@ -9473,11 +9578,11 @@ function renderManyTrackScreen(rec,opts){
     '<button id="trackWa" class="primary">💬 שלח בוואטסאפ</button>'+
     '<button id="trackRefresh">↻ בדוק עכשיו מי מילא</button>'+
     '<button id="trackTitleBtn">✎ כותרת לטופס</button></div>'+
-    childrenHtml(rec)+
+    childrenHtml(rec)+myFormsHtml()+
     trackListHtml(rec.id)+'</div>';
   $("#sendInner").innerHTML=html;
   $("#trackClose").addEventListener("click",closeSendCenter);
-  wireTrackList();
+  wireTrackList(); wireMyForms();
   wireChildDownloads($("#manyTrack"),rec);
   $("#trackCopy").addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
   $("#trackWa").addEventListener("click",()=>shareLink(rec));
@@ -9550,10 +9655,11 @@ function renderTrackScreen(rec,opts){
         :"הטבלה מתעדכנת לבד. ההורדה תיפתח כשהממלא יסיים.")+'</div>'+
       '<div id="trackEmailNote"></div>';
   }
-  html+=trackListHtml(rec?rec.id:null);
+  html+=myFormsHtml()+trackListHtml(rec?rec.id:null);
   html+='</div>';
   $("#sendInner").innerHTML=html;
   $("#trackClose").addEventListener("click",closeSendCenter);
+  wireMyForms();
   const fb=$("#trackFallbackFile"); if(fb) fb.addEventListener("click",fallbackSendFile);
   const fd=$("#trackFallbackDl"); if(fd) fd.addEventListener("click",downloadCurrentPdf);
   const rt=$("#trackRetry");
