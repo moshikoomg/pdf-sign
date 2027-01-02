@@ -1682,7 +1682,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <button id="undoBtn" class="iconBtn" title="בטל פעולה אחרונה" aria-label="בטל פעולה אחרונה">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <span class="fileinfo" id="fileInfo"></span>
-    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.4</span>
+    <span class="verTag" title="גרסת האתר — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.5</span>
     <span class="spacer"></span>
     <button id="exportPackBtn" data-i18n="sendToSigner" title="שליטה והגדרות">שליטה</button>
     <button id="toSignBtn" class="primary" data-i18n="toSign" title="סיום — קבלת קישור">סיום ✓</button>
@@ -1904,7 +1904,7 @@ try{if(new URLSearchParams(location.search).get("form"))
     <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="badgePrivate">בלי הרשמה — הקישור מוכן אוטומטית בזמן העבודה</span></span>
   </div>
   <ol class="homeSteps" aria-label="איך זה עובד"><li><b>1</b> מעלים PDF</li><li><b>2</b> מסמנים שדות</li><li><b>3</b> שולחים קישור</li></ol>
-  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.4</span></p>
+  <p class="homeVer"><span class="verTag" title="גרסת האפליקציה — אם לא רואים את התווית הזו, העמוד ישן וצריך רענון">גרסה 1.5</span></p>
 </main>
 
 <section id="moreScreen" aria-label="עוד">
@@ -1966,7 +1966,7 @@ try{if(new URLSearchParams(location.search).get("form"))
   </div>
   <p class="privacy" data-i18n="privacy">עובד מכל טלפון או מחשב עם דפדפן. אחרי שמסמנים שדות, הקישור מוכן אוטומטית בשרת בזמן העבודה — בסיום הוא מופיע מיד, בלי המתנה. כל מילוי נשמר מיד, ובשליטה רואים מי מילא.</p>
   <footer class="siteFoot" data-i18n="footer">שירות חינמי לחתימת חוזים וטפסי PDF · בלי הרשמה · מהטלפון או מהמחשב</footer>
-  <p class="privacy">גרסה 1.4</p>
+  <p class="privacy">גרסה 1.5</p>
  </div>
 </section>
 
@@ -6734,10 +6734,86 @@ function saveAndSendOther(){
 /* one tap from the link screen straight into WhatsApp (no generic
    share sheet in between): wa.me opens WhatsApp with the message
    ready, the sender only picks who. */
-function shareLink(rec){
-  if(rec.workspace){ shareWorkspaceLink(rec); return; }
+/* ---- sending a link must NEVER be a dead tap ----
+   In an in-app webview (Muse / WhatsApp / Facebook) window.open
+   with _blank is blocked SILENTLY: it returns null and nothing
+   happens on screen — that is exactly what Moshe hit. So every
+   send tap now falls through visible steps: WhatsApp window ->
+   system share sheet -> copy with a clear «הועתק» -> the link
+   selected in its field for a long-press copy. */
+async function copyTextRobust(text){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext!==false){
+      await navigator.clipboard.writeText(text); return true;
+    }
+  }catch(e){ /* fall through to the old way */ }
+  try{
+    const ta=document.createElement("textarea");
+    ta.value=text; ta.setAttribute("readonly","");
+    ta.style.position="fixed"; ta.style.top="0"; ta.style.opacity="0";
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try{ ta.setSelectionRange(0,text.length); }catch(e){}
+    const ok=!!(document.execCommand&&document.execCommand("copy"));
+    ta.remove();
+    return ok;
+  }catch(e){ return false; }
+}
+function showLinkForManualCopy(link){
+  const inp=$("#linkInput")||$("#trackLink")||$("#wsLink")||$("#deskLink");
+  if(inp&&inp.value===link){
+    inp.focus(); inp.select();
+    try{ inp.setSelectionRange(0,inp.value.length); }catch(e){}
+    try{ inp.scrollIntoView({block:"center"}); }catch(e){}
+    toast("הקישור מסומן — לחיצה ארוכה עליו והעתקה");
+    return;
+  }
+  askText("הקישור — העתיקו אותו ידנית",link,()=>{});
+}
+async function shareTextFallback(text,link,title){
+  if(navigator.share){
+    try{
+      await navigator.share({title:title||"טופס לחתימה",text:text});
+      return true;
+    }catch(e){
+      if(e&&e.name==="AbortError"){
+        toast("השיתוף בוטל — הקישור כאן להעתקה");
+        if(link) showLinkForManualCopy(link);
+        return false;
+      }
+      /* share sheet failed for another reason: copy instead */
+    }
+  }
+  if(await copyTextRobust(text)){
+    toast("ההודעה עם הקישור הועתקה ✓ הדביקו אותה בוואטסאפ");
+    return true;
+  }
+  if(link) showLinkForManualCopy(link);
+  else toast("לא הצלחנו להעתיק — נסו שוב");
+  return false;
+}
+function openWhatsApp(text,link,phone){
+  const url="https://wa.me/"+(phone||"")+"?text="+encodeURIComponent(text);
+  let win=null;
+  try{ win=window.open(url,"_blank"); }catch(e){ win=null; }
+  if(win){
+    try{ win.opener=null; }catch(e){}
+    toast("נפתח וואטסאפ — בוחרים למי לשלוח");
+    return;
+  }
+  /* blocked silently (in-app webview): share sheet / copy */
+  shareTextFallback(text,link);
+}
+function linkShareText(rec){
+  if(rec.workspace){
+    const who=remainingSigners().map(displaySigner).join(", ");
+    return "שלום, מילאתי את החלק שלי בטופס «"+fileName+
+      "». נשאר למלא את החלק שלך"+(who?" ("+who+")":"")+
+      " באותה משבצת אישית שלנו: "+rec.link+
+      " — בקישור רואים מה כבר מולא ומה ממתין.";
+  }
   const multi=Array.isArray(rec.requiredSigners)&&rec.requiredSigners.length>1;
-  const text=rec.mode==="many"
+  return rec.mode==="many"
     ? (multi
       ? "שלום, טופס למילוי וחתימה: "+rec.title+
         ". זה קישור כללי — כל זוג מקבל משבצת אישית נפרדת. הראשון ממלא את הצד שלו ושולח לבן/בת הזוג את הקישור האישי של המשבצת שלהם: "+rec.link
@@ -6745,19 +6821,23 @@ function shareLink(rec){
         ". הקישור ישר למילוי — כל אחד מקבל משבצת נפרדת משלו: "+rec.link)
     : "שלום, טופס למילוי וחתימה: "+rec.title+
       ". הקישור ישר למילוי: "+rec.link;
-  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+}
+function shareLink(rec){
+  openWhatsApp(linkShareText(rec),rec.link);
+}
+function systemShareLink(rec){
+  shareTextFallback(linkShareText(rec),rec.link,(rec.title||fileName)+" — לחתימה");
 }
 /* copying / sharing a link is pure: it touches no field, fills
    no date and marks nothing filled — clipboard only */
-function copyLinkText(link,btn){
-  const done=()=>{ if(btn){ const t=btn.textContent; btn.textContent="הועתק ✓";
-    setTimeout(()=>{ btn.textContent=t; },1600); } toast("הקישור הועתק ✓"); };
-  if(navigator.clipboard&&navigator.clipboard.writeText)
-    navigator.clipboard.writeText(link).then(done).catch(()=>{
-      const inp=$("#linkInput"); if(inp){ inp.focus(); inp.select(); }
-      toast("הקישור מסומן — העתיקו ידנית"); });
-  else { const inp=$("#linkInput"); if(inp){ inp.focus(); inp.select(); }
-    toast("הקישור מסומן — העתיקו ידנית"); }
+async function copyLinkText(link,btn){
+  if(await copyTextRobust(link)){
+    if(btn){ const t=btn.textContent; btn.textContent="הועתק ✓";
+      setTimeout(()=>{ btn.textContent=t; },1600); }
+    toast("הקישור הועתק ✓");
+    return;
+  }
+  showLinkForManualCopy(link);
 }
 /* the link popup: the link, «העתק קישור», «העבר ישר לוואטסאפ».
    Nothing else — no crowded screen. */
@@ -6787,6 +6867,7 @@ function openLinkScreen(state){
           esc(colorName(rec.next||state.next||"חותם 2"))+
           " שלו — שום שדה לא מולא בשבילו. אצלך בטבלה רואים מי מילא ומי לא.")+'</div>'+
       '<button id="linkShare" class="primary choiceBtn"><span class="choiceTtl">'+(state.workspace?"שלח לבן/בת הזוג בוואטסאפ":"העבר ישר לוואטסאפ")+'</span></button>'+
+      '<button id="linkSystemShare" class="choiceBtn"><span class="choiceTtl">שיתוף… (כל האפליקציות)</span></button>'+
       '<button id="linkCopy" class="choiceBtn"><span class="choiceTtl">'+(state.workspace?"העתק קישור אישי":"העתק קישור")+'</span></button>'+
       '<textarea id="linkInput" class="linkInput" readonly rows="2" aria-label="הקישור" style="margin-top:12px">'+esc(rec.link)+'</textarea>'+
       (recipientOnly?"":titleInputHtml()+
@@ -6805,6 +6886,8 @@ function openLinkScreen(state){
   if(cp) cp.addEventListener("click",e=>copyLinkText(rec.link,e.currentTarget));
   const sh=$("#linkShare");
   if(sh) sh.addEventListener("click",()=>shareLink(rec));
+  const ss=$("#linkSystemShare");
+  if(ss) ss.addEventListener("click",()=>systemShareLink(rec));
   const lt=$("#linkTable");
   if(lt) lt.addEventListener("click",()=>{ closeFinishPop(); openControlScreen(); });
   const rt=$("#linkRetry");
@@ -7119,12 +7202,7 @@ async function ensureWorkspaceLink(){
   finally{ workspaceLinkBusy=null; }
 }
 function shareWorkspaceLink(rec){
-  const who=remainingSigners().map(displaySigner).join(", ");
-  const text="שלום, מילאתי את החלק שלי בטופס «"+fileName+
-    "». נשאר למלא את החלק שלך"+(who?" ("+who+")":"")+
-    " באותה משבצת אישית שלנו: "+rec.link+
-    " — בקישור רואים מה כבר מולא ומה ממתין.";
-  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+  openWhatsApp(linkShareText(rec),rec.link);
 }
 function nextAfterMe(me){
   return requiredSigners().find(n=>n!==me&&!signerFinished(n))||null;
@@ -9352,7 +9430,7 @@ function wireChildDownloads(root,rec){
       const text="שלום"+(nm?" "+nm:"")+", הטופס «"+cleanFormTitle(rec.title)+
         "» עדיין לא הושלם. אפשר להיכנס ולסיים כאן — מה שכבר מולא נשמר"+
         (link?": "+link:"")+". תודה!";
-      window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank");
+      openWhatsApp(text,link,phone);
     }));
 }
 function apiUrl(path){ return API_BASE.replace(/\/+$/,"")+path; }
@@ -9731,24 +9809,16 @@ function renderTrackScreen(rec,opts){
   phoneInp.addEventListener("change",()=>{ rec.toPhone=phoneInp.value.trim(); saveTracked(); });
   emailInp.addEventListener("change",()=>{ rec.toEmail=emailInp.value.trim(); saveTracked(); });
   $("#trackCopy").addEventListener("click",async()=>{
-    const inp=$("#trackLink");
-    try{ await navigator.clipboard.writeText(rec.link); toast("הקישור הועתק ✓"); }
-    catch(e){ inp.focus(); inp.select(); toast("הקישור מסומן — העתיקו אותו ידנית."); }
+    if(await copyTextRobust(rec.link)) toast("הקישור הועתק ✓");
+    else showLinkForManualCopy(rec.link);
   });
   $("#trackWa").addEventListener("click",async()=>{
     rec.toPhone=phoneInp.value.trim(); saveTracked();
     const text="שלום"+(rec.next?" "+rec.next:"")+", טופס למילוי וחתימה: "+rec.title+
       ". הקישור ישר למילוי: "+rec.link;
     const phone=waPhone(rec.toPhone);
-    if(phone){ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank"); return; }
-    try{
-      if(navigator.share){ await navigator.share({title:rec.title+" — לחתימה",text:text,url:rec.link}); return; }
-      throw new Error("no-share");
-    }catch(e){
-      if(e&&e.name==="AbortError") return;
-      try{ await navigator.clipboard.writeText(text); toast("ההודעה עם הקישור הועתקה ✓ הדביקו בוואטסאפ."); }
-      catch(e2){ toast("רשמו מספר טלפון למעלה, או העתיקו את הקישור."); }
-    }
+    if(phone){ openWhatsApp(text,rec.link,phone); return; }
+    await shareTextFallback(text,rec.link,rec.title+" — לחתימה");
   });
   $("#trackRefresh").addEventListener("click",()=>refreshTrackStatus(rec,false));
   const ttb2=$("#trackTitleBtn");
@@ -10743,7 +10813,12 @@ function renderPairList(){
     card.querySelectorAll("[data-pair-send]").forEach(b=>
       b.addEventListener("click",()=>sharePair(pair,b.dataset.pairSend)));
     card.querySelectorAll("[data-pair-wa]").forEach(b=>
-      b.addEventListener("click",()=>window.open(pairWaLink(pair,b.dataset.pairWa),"_blank")));
+      b.addEventListener("click",()=>{
+        const name=b.dataset.pairWa==="a"?pair.aName:pair.bName;
+        const phone=waPhone(b.dataset.pairWa==="a"?pair.aPhone:pair.bPhone);
+        openWhatsApp("שלום"+(name?" "+name:"")+", שולח לך מסמך לחתימה: "+fileName+
+          ". הקובץ מצורף כאן בהודעה הבאה — פותחים אותו בטלפון, ממלאים וחותמים.",null,phone);
+      }));
     const pdfBtn=card.querySelector("[data-pair-pdf]");
     if(pdfBtn) pdfBtn.addEventListener("click",async()=>{
       const pack=pair.returnedPack;
@@ -10904,15 +10979,8 @@ async function deskSendWhatsApp(rec){
   const text="שלום"+(rec.next?" "+rec.next:"")+", טופס למילוי וחתימה: "+rec.title+
     ". הקישור ישר למילוי: "+rec.link;
   const phone=waPhone(rec.toPhone);
-  if(phone){ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank"); return; }
-  try{
-    if(navigator.share){ await navigator.share({title:rec.title+" — לחתימה",text:text,url:rec.link}); return; }
-    throw new Error("no-share");
-  }catch(e){
-    if(e&&e.name==="AbortError") return;
-    try{ await navigator.clipboard.writeText(text); toast("ההודעה עם הקישור הועתקה ✓ הדביקו בוואטסאפ."); }
-    catch(e2){ toast("רשמו מספר טלפון למעלה, או העתיקו את הקישור."); }
-  }
+  if(phone){ openWhatsApp(text,rec.link,phone); return; }
+  await shareTextFallback(text,rec.link,rec.title+" — לחתימה");
 }
 $("#deskWaBtn").addEventListener("click",finishForm);
 $("#deskFillBtn").addEventListener("click",openFillMine);
